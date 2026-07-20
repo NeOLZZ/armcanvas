@@ -1,0 +1,59 @@
+[build-system]
+requires = ["setuptools>=75", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "armcanvas-backend"
+version = "0.1.0"
+description = "ArmCanvas 中文机械臂工作台后端"
+readme = "README.md"
+requires-python = ">=3.12,<3.14"
+license = { text = "Apache-2.0" }
+dependencies = [
+    "alembic>=1.18,<2",
+    "fastapi>=0.139,<0.140",
+    "packaging>=24.2,<27",
+    "sqlalchemy>=2.0.51,<2.1",
+    "uvicorn[standard]>=0.51,<0.52",
+]
+
+[project.optional-dependencies]
+hardware = [
+    "pyserial>=3.5,<4",
+    "opencv-python-headless>=4.9,<4.14",
+]
+lerobot = [
+    "pyserial>=3.5,<4",
+    "opencv-python-headless>=4.9,<4.14",
+    "lerobot[core_scripts,feetech,training] @ git+https://github.com/huggingface/lerobot.git@30da8e687a6dfc617fcd94afc367ac7071c376ce",
+]
+dev = [
+    "httpx2>=2.7,<2.8",
+    "pytest>=8.3,<9",
+    "pytest-cov>=6,<8",
+    "ruff>=0.14,<0.15",
+]
+
+[project.scripts]
+armcanvas-doctor = "armcanvas.cli:doctor_main"
+armcanvas-mock-flow = "armcanvas.cli:mock_flow_main"
+armcanvas-task-smoke = "armcanvas.cli:task_smoke_main"
+armcanvas-api = "armcanvas.api.main:run"
+armcanvas-export-openapi = "armcanvas.api.openapi:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"armcanvas.persistence.migrations" = ["script.py.mako", "versions/*.py"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+target-version = "py312"
+line-length = 110
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]

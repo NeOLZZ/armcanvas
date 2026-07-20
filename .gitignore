@@ -1,0 +1,27 @@
+.venv/
+.pytest_cache/
+.ruff_cache/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.coverage
+htmlcov/
+dist/
+build/
+
+# 本地运行数据与诊断输出
+.armcanvas/
+artifacts/
+phase0-report.json
+
+# 前端依赖与构建产物
+frontend/node_modules/
+frontend/dist/
+frontend/.e2e-data/
+frontend/playwright-report/
+frontend/test-results/
+
+# 编辑器与系统文件
+.idea/
+.vscode/
+.DS_Store

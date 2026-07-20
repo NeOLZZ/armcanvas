@@ -1,0 +1,40 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { render, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+
+import App from "./App";
+import { mockApiFetch } from "./test/fixtures";
+
+function renderRoute(route: string) {
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return render(
+    <QueryClientProvider client={queryClient}>
+      <MemoryRouter initialEntries={[route]}>
+        <App />
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+}
+
+describe("中文新手主路径", () => {
+  it("在总览明确展示起点和安全 Mock 入口", async () => {
+    vi.stubGlobal("fetch", mockApiFetch());
+    renderRoute("/");
+
+    expect(await screen.findByRole("heading", { name: /一步步学会你的机械臂/ })).toBeVisible();
+    expect(screen.getByRole("button", { name: /开始环境体检/ })).toBeVisible();
+    expect(screen.getByRole("button", { name: /启动安全演示/ })).toBeVisible();
+    expect(await screen.findByText("基础环境已就绪")).toBeVisible();
+  });
+
+  it("环境体检解释检查边界并给出中文修复建议", async () => {
+    vi.stubGlobal("fetch", mockApiFetch());
+    renderRoute("/setup/environment");
+
+    expect(await screen.findByRole("heading", { name: "先确认这台电脑准备好了" })).toBeVisible();
+    expect(screen.getByText("只读模式")).toBeVisible();
+    expect(await screen.findByText("有 2 个串口当前不可读写")).toBeVisible();
+    expect(screen.getByText("将当前用户加入 dialout 组，重新登录后再试")).toBeVisible();
+    expect(screen.getByText("/dev/ttyACM0")).toBeVisible();
+  });
+});

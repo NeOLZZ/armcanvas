@@ -1,0 +1,23 @@
+# Phase 0 在 Ubuntu 22.04 x86_64 + NVIDIA GPU 上实际验收的关键版本。
+# 这是首发平台的兼容约束，不代表其他平台必须使用 CUDA 13.0。
+lerobot==0.6.0
+torch==2.11.0
+torchvision==0.26.0
+numpy==2.2.6
+opencv-python-headless==4.13.0.92
+pyserial==3.5
+accelerate==1.14.0
+datasets==4.8.5
+packaging==25.0
+pytest==8.4.2
+pytest-cov==7.1.0
+ruff==0.14.14
+pip==26.1.2
+setuptools==80.10.2
+wheel==0.47.0
+alembic==1.18.5
+fastapi==0.139.2
+httpx==0.28.1
+httpx2==2.7.0
+sqlalchemy==2.0.51
+uvicorn==0.51.0
