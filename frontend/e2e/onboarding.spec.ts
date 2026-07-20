@@ -9,7 +9,7 @@ test("新手能从总览进入只读环境体检", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "先确认这台电脑准备好了" })).toBeVisible();
   await expect(page.getByText("只读模式")).toBeVisible();
   await expect(page.getByText("基础环境已经可以使用")).toBeVisible({ timeout: 30_000 });
-  await expect(page.getByText("USB 串口")).toBeVisible();
+  await expect(page.getByText("USB 串口", { exact: true })).toBeVisible();
 });
 
 test("Mock 长任务在页面刷新后继续并重新订阅", async ({ page }) => {
