@@ -61,3 +61,18 @@ class ResourceLockModel(Base):
     resource_key: Mapped[str] = mapped_column(String(200), primary_key=True)
     job_id: Mapped[str] = mapped_column(ForeignKey("jobs.id", ondelete="CASCADE"), index=True)
     acquired_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class HardwareProfileModel(Base):
+    __tablename__ = "hardware_profiles"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    name: Mapped[str] = mapped_column(String(120))
+    model: Mapped[str] = mapped_column(String(32), index=True)
+    leader_port: Mapped[str] = mapped_column(String(240))
+    follower_port: Mapped[str] = mapped_column(String(240))
+    leader_voltage: Mapped[int] = mapped_column(Integer)
+    follower_voltage: Mapped[int] = mapped_column(Integer)
+    safety_confirmations_json: Mapped[str] = mapped_column(Text, default="{}")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))

@@ -20,6 +20,9 @@ def test_health_system_info_and_openapi_contract(app_client: TestClient) -> None
         "/api/v1/jobs/{job_id}",
         "/api/v1/jobs/{job_id}/events",
         "/api/v1/jobs/{job_id}/cancel",
+        "/api/v1/hardware/serial",
+        "/api/v1/hardware/profiles",
+        "/api/v1/hardware/profiles/{profile_id}/preflight",
     }
     assert required_paths <= schema["paths"].keys()
     assert "JobRead" in schema["components"]["schemas"]

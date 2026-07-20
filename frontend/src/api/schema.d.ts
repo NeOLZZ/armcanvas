@@ -174,6 +174,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/hardware/serial": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Discover Serial Devices */
+        get: operations["discover_serial_devices_api_v1_hardware_serial_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hardware/profiles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Hardware Profiles */
+        get: operations["list_hardware_profiles_api_v1_hardware_profiles_get"];
+        put?: never;
+        /** Create Hardware Profile */
+        post: operations["create_hardware_profile_api_v1_hardware_profiles_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hardware/profiles/{profile_id}/preflight": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Hardware Preflight */
+        get: operations["hardware_preflight_api_v1_hardware_profiles__profile_id__preflight_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -285,6 +337,102 @@ export interface components {
             suggested_actions?: string[];
             /** Trace Id */
             trace_id: string;
+        };
+        /** HardwarePreflightResponse */
+        HardwarePreflightResponse: {
+            profile: components["schemas"]["HardwareProfileRead"];
+            /** Ready */
+            ready: boolean;
+            /** Hardware Writes Enabled */
+            hardware_writes_enabled: boolean;
+            /** Blockers */
+            blockers: string[];
+            /** Warnings */
+            warnings: string[];
+        };
+        /** HardwareProfileCreate */
+        HardwareProfileCreate: {
+            /** Name */
+            name: string;
+            /**
+             * Model
+             * @default so101
+             * @constant
+             */
+            model: "so101";
+            /** Leader Port */
+            leader_port: string;
+            /** Follower Port */
+            follower_port: string;
+            /**
+             * Leader Voltage
+             * @default 5
+             * @constant
+             */
+            leader_voltage: 5;
+            /**
+             * Follower Voltage
+             * @default 12
+             * @constant
+             */
+            follower_voltage: 12;
+            safety_confirmations: components["schemas"]["HardwareSafetyConfirmations"];
+        };
+        /** HardwareProfileListResponse */
+        HardwareProfileListResponse: {
+            /** Items */
+            items: components["schemas"]["HardwareProfileRead"][];
+        };
+        /** HardwareProfileRead */
+        HardwareProfileRead: {
+            /** Name */
+            name: string;
+            /**
+             * Model
+             * @default so101
+             * @constant
+             */
+            model: "so101";
+            /** Leader Port */
+            leader_port: string;
+            /** Follower Port */
+            follower_port: string;
+            /**
+             * Leader Voltage
+             * @default 5
+             * @constant
+             */
+            leader_voltage: 5;
+            /**
+             * Follower Voltage
+             * @default 12
+             * @constant
+             */
+            follower_voltage: 12;
+            safety_confirmations: components["schemas"]["HardwareSafetyConfirmations"];
+            /** Id */
+            id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** HardwareSafetyConfirmations */
+        HardwareSafetyConfirmations: {
+            /** Workspace Clear */
+            workspace_clear: boolean;
+            /** Power Wiring Checked */
+            power_wiring_checked: boolean;
+            /** Voltage Checked */
+            voltage_checked: boolean;
+            /** Emergency Stop Ready */
+            emergency_stop_ready: boolean;
         };
         /** HealthResponse */
         HealthResponse: {
@@ -411,6 +559,15 @@ export interface components {
             /** Serial Number */
             serial_number?: string | null;
         };
+        /** SerialDiscoveryResponse */
+        SerialDiscoveryResponse: {
+            /** Items */
+            items: components["schemas"]["SerialDeviceRead"][];
+            /** Permission Group */
+            permission_group: string;
+            /** Current User Has Permission */
+            current_user_has_permission: boolean;
+        };
         /** SystemInfoResponse */
         SystemInfoResponse: {
             /** App Name */
@@ -421,9 +578,9 @@ export interface components {
             api_version: string;
             /**
              * Mode
-             * @constant
+             * @enum {string}
              */
-            mode: "mock";
+            mode: "mock" | "hardware";
             /** Hardware Writes Enabled */
             hardware_writes_enabled: boolean;
             paths: components["schemas"]["AppPathRead"];
@@ -915,6 +1072,200 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["JobRead"];
+                };
+            };
+            /** @description 资源不存在 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 资源正忙 */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 请求校验失败 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    discover_serial_devices_api_v1_hardware_serial_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SerialDiscoveryResponse"];
+                };
+            };
+            /** @description 资源不存在 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 资源正忙 */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 请求校验失败 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_hardware_profiles_api_v1_hardware_profiles_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HardwareProfileListResponse"];
+                };
+            };
+            /** @description 资源不存在 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 资源正忙 */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 请求校验失败 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    create_hardware_profile_api_v1_hardware_profiles_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HardwareProfileCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HardwareProfileRead"];
+                };
+            };
+            /** @description 资源不存在 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 资源正忙 */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 请求校验失败 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    hardware_preflight_api_v1_hardware_profiles__profile_id__preflight_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                profile_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HardwarePreflightResponse"];
                 };
             };
             /** @description 资源不存在 */

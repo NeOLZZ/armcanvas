@@ -584,6 +584,229 @@
           }
         }
       }
+    },
+    "/api/v1/hardware/serial": {
+      "get": {
+        "tags": [
+          "硬件设置"
+        ],
+        "summary": "Discover Serial Devices",
+        "operationId": "discover_serial_devices_api_v1_hardware_serial_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SerialDiscoveryResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "资源不存在",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "资源正忙",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/hardware/profiles": {
+      "get": {
+        "tags": [
+          "硬件设置"
+        ],
+        "summary": "List Hardware Profiles",
+        "operationId": "list_hardware_profiles_api_v1_hardware_profiles_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HardwareProfileListResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "资源不存在",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "资源正忙",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "硬件设置"
+        ],
+        "summary": "Create Hardware Profile",
+        "operationId": "create_hardware_profile_api_v1_hardware_profiles_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HardwareProfileCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HardwareProfileRead"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "资源不存在",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "资源正忙",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/hardware/profiles/{profile_id}/preflight": {
+      "get": {
+        "tags": [
+          "硬件设置"
+        ],
+        "summary": "Hardware Preflight",
+        "operationId": "hardware_preflight_api_v1_hardware_profiles__profile_id__preflight_get",
+        "parameters": [
+          {
+            "name": "profile_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Profile Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HardwarePreflightResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "资源不存在",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "资源正忙",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -859,6 +1082,207 @@
           "trace_id"
         ],
         "title": "ErrorResponse"
+      },
+      "HardwarePreflightResponse": {
+        "properties": {
+          "profile": {
+            "$ref": "#/components/schemas/HardwareProfileRead"
+          },
+          "ready": {
+            "type": "boolean",
+            "title": "Ready"
+          },
+          "hardware_writes_enabled": {
+            "type": "boolean",
+            "title": "Hardware Writes Enabled"
+          },
+          "blockers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Blockers"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings"
+          }
+        },
+        "type": "object",
+        "required": [
+          "profile",
+          "ready",
+          "hardware_writes_enabled",
+          "blockers",
+          "warnings"
+        ],
+        "title": "HardwarePreflightResponse"
+      },
+      "HardwareProfileCreate": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "model": {
+            "type": "string",
+            "const": "so101",
+            "title": "Model",
+            "default": "so101"
+          },
+          "leader_port": {
+            "type": "string",
+            "maxLength": 240,
+            "minLength": 5,
+            "title": "Leader Port"
+          },
+          "follower_port": {
+            "type": "string",
+            "maxLength": 240,
+            "minLength": 5,
+            "title": "Follower Port"
+          },
+          "leader_voltage": {
+            "type": "integer",
+            "const": 5,
+            "title": "Leader Voltage",
+            "default": 5
+          },
+          "follower_voltage": {
+            "type": "integer",
+            "const": 12,
+            "title": "Follower Voltage",
+            "default": 12
+          },
+          "safety_confirmations": {
+            "$ref": "#/components/schemas/HardwareSafetyConfirmations"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "leader_port",
+          "follower_port",
+          "safety_confirmations"
+        ],
+        "title": "HardwareProfileCreate"
+      },
+      "HardwareProfileListResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/HardwareProfileRead"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "HardwareProfileListResponse"
+      },
+      "HardwareProfileRead": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "model": {
+            "type": "string",
+            "const": "so101",
+            "title": "Model",
+            "default": "so101"
+          },
+          "leader_port": {
+            "type": "string",
+            "maxLength": 240,
+            "minLength": 5,
+            "title": "Leader Port"
+          },
+          "follower_port": {
+            "type": "string",
+            "maxLength": 240,
+            "minLength": 5,
+            "title": "Follower Port"
+          },
+          "leader_voltage": {
+            "type": "integer",
+            "const": 5,
+            "title": "Leader Voltage",
+            "default": 5
+          },
+          "follower_voltage": {
+            "type": "integer",
+            "const": 12,
+            "title": "Follower Voltage",
+            "default": 12
+          },
+          "safety_confirmations": {
+            "$ref": "#/components/schemas/HardwareSafetyConfirmations"
+          },
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "leader_port",
+          "follower_port",
+          "safety_confirmations",
+          "id",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "HardwareProfileRead"
+      },
+      "HardwareSafetyConfirmations": {
+        "properties": {
+          "workspace_clear": {
+            "type": "boolean",
+            "title": "Workspace Clear"
+          },
+          "power_wiring_checked": {
+            "type": "boolean",
+            "title": "Power Wiring Checked"
+          },
+          "voltage_checked": {
+            "type": "boolean",
+            "title": "Voltage Checked"
+          },
+          "emergency_stop_ready": {
+            "type": "boolean",
+            "title": "Emergency Stop Ready"
+          }
+        },
+        "type": "object",
+        "required": [
+          "workspace_clear",
+          "power_wiring_checked",
+          "voltage_checked",
+          "emergency_stop_ready"
+        ],
+        "title": "HardwareSafetyConfirmations"
       },
       "HealthResponse": {
         "properties": {
@@ -1196,6 +1620,32 @@
         ],
         "title": "SerialDeviceRead"
       },
+      "SerialDiscoveryResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/SerialDeviceRead"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "permission_group": {
+            "type": "string",
+            "title": "Permission Group"
+          },
+          "current_user_has_permission": {
+            "type": "boolean",
+            "title": "Current User Has Permission"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "permission_group",
+          "current_user_has_permission"
+        ],
+        "title": "SerialDiscoveryResponse"
+      },
       "SystemInfoResponse": {
         "properties": {
           "app_name": {
@@ -1212,7 +1662,10 @@
           },
           "mode": {
             "type": "string",
-            "const": "mock",
+            "enum": [
+              "mock",
+              "hardware"
+            ],
             "title": "Mode"
           },
           "hardware_writes_enabled": {

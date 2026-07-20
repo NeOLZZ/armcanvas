@@ -16,7 +16,7 @@ from armcanvas.api.routes import router
 from armcanvas.domain.jobs import TERMINAL_JOB_STATES, JobNotFoundError
 from armcanvas.jobs.runner import JobCoordinator
 from armcanvas.paths import AppPaths
-from armcanvas.persistence import Database, JobRepository
+from armcanvas.persistence import Database, HardwareProfileRepository, JobRepository
 from armcanvas.persistence.log_store import JobLogStore
 from armcanvas.settings import Settings
 
@@ -27,6 +27,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     paths = AppPaths.from_environment()
     paths.ensure()
     repository = JobRepository(database, JobLogStore(paths.logs / "jobs"))
+    hardware_repository = HardwareProfileRepository(database)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -53,6 +54,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.settings = resolved_settings
     app.state.database = database
     app.state.repository = repository
+    app.state.hardware_repository = hardware_repository
     app.add_middleware(
         CORSMiddleware,
         allow_origins=list(resolved_settings.allowed_origins),

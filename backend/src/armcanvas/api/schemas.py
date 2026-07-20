@@ -33,7 +33,7 @@ class SystemInfoResponse(BaseModel):
     app_name: str
     app_version: str
     api_version: str
-    mode: Literal["mock"]
+    mode: Literal["mock", "hardware"]
     hardware_writes_enabled: bool
     paths: AppPathRead
 
@@ -145,3 +145,44 @@ class DashboardResponse(BaseModel):
     stages: list[DashboardStageRead]
     job_counts: dict[str, int]
     recent_jobs: list[JobRead]
+
+
+class HardwareSafetyConfirmations(BaseModel):
+    workspace_clear: bool
+    power_wiring_checked: bool
+    voltage_checked: bool
+    emergency_stop_ready: bool
+
+
+class HardwareProfileCreate(BaseModel):
+    name: str = Field(min_length=1, max_length=120)
+    model: Literal["so101"] = "so101"
+    leader_port: str = Field(min_length=5, max_length=240)
+    follower_port: str = Field(min_length=5, max_length=240)
+    leader_voltage: Literal[5] = 5
+    follower_voltage: Literal[12] = 12
+    safety_confirmations: HardwareSafetyConfirmations
+
+
+class HardwareProfileRead(HardwareProfileCreate):
+    id: str
+    created_at: datetime
+    updated_at: datetime
+
+
+class HardwareProfileListResponse(BaseModel):
+    items: list[HardwareProfileRead]
+
+
+class SerialDiscoveryResponse(BaseModel):
+    items: list[SerialDeviceRead]
+    permission_group: str
+    current_user_has_permission: bool
+
+
+class HardwarePreflightResponse(BaseModel):
+    profile: HardwareProfileRead
+    ready: bool
+    hardware_writes_enabled: bool
+    blockers: list[str]
+    warnings: list[str]

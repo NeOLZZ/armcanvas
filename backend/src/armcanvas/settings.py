@@ -19,6 +19,7 @@ class Settings:
     host: str = "127.0.0.1"
     port: int = 8000
     allowed_origins: tuple[str, ...] = DEFAULT_ALLOWED_ORIGINS
+    hardware_writes_enabled: bool = False
     testing: bool = False
 
     @classmethod
@@ -33,6 +34,8 @@ class Settings:
                 if origins
                 else DEFAULT_ALLOWED_ORIGINS
             ),
+            hardware_writes_enabled=os.environ.get("ARMCANVAS_HARDWARE_WRITES_ENABLED", "false").lower()
+            in {"1", "true", "yes"},
         )
 
     def resolved_database_url(self) -> str:

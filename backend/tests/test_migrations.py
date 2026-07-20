@@ -17,9 +17,9 @@ def test_alembic_creates_phase1_schema(tmp_path: Path) -> None:
     )
     database.initialize()
 
-    assert {"jobs", "job_events", "resource_locks", "alembic_version"} <= set(
+    assert {"jobs", "job_events", "resource_locks", "hardware_profiles", "alembic_version"} <= set(
         inspect(database.bind).get_table_names()
     )
     with database.bind.connect() as connection:
-        assert connection.scalar(text("SELECT version_num FROM alembic_version")) == "20260720_0001"
+        assert connection.scalar(text("SELECT version_num FROM alembic_version")) == "20260721_0002"
     database.dispose()
