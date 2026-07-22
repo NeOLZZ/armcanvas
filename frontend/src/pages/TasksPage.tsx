@@ -1,6 +1,7 @@
 import {
   Activity,
   AlertTriangle,
+  ArrowLeft,
   Check,
   Circle,
   Clock3,
@@ -11,14 +12,15 @@ import {
   TerminalSquare,
 } from "lucide-react";
 import { useEffect, useMemo } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 
-import { useCancelJob, useCreateMockJob, useJob, useJobEvents, useJobs, useJobStream } from "../api/queries";
+import { useCancelJob, useCreateMockJob, useJob, useJobEvents, useJobs, useJobStream, useSendJobInput } from "../api/queries";
 import { ErrorPanel, LoadingPanel } from "../components/Feedback";
 import { StatusPill } from "../components/StatusPill";
 import { formatTime, terminalStates } from "../lib/format";
 
 export function TasksPage() {
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const jobs = useJobs();
   const selectedFromUrl = searchParams.get("job") ?? undefined;
@@ -27,6 +29,7 @@ export function TasksPage() {
   const events = useJobEvents(selectedId);
   const cancel = useCancelJob();
   const create = useCreateMockJob();
+  const sendInput = useSendJobInput();
   useJobStream(selectedId);
 
   useEffect(() => {
@@ -38,6 +41,17 @@ export function TasksPage() {
     if (!job.data) return "尚未选择任务";
     return `${job.data.progress}% · ${job.data.message}`;
   }, [job.data]);
+  const telemetry = useMemo(() => {
+    const items = events.data?.items ?? [];
+    return [...items].reverse().find((event) => event.kind === "telemetry")?.payload as
+      | { leader?: Record<string, number>; follower?: Record<string, number>; loop_ms?: number }
+      | undefined;
+  }, [events.data]);
+  const latestPrompt = useMemo(() => {
+    const items = events.data?.items ?? [];
+    return [...items].reverse().find((event) => event.kind === "user_prompt");
+  }, [events.data]);
+  const canRecalibrate = String(latestPrompt?.payload.raw ?? "").toLowerCase().includes("provided calibration file");
 
   const startMock = () => {
     create.mutate(undefined, {
@@ -91,13 +105,32 @@ export function TasksPage() {
             <>
               <div className="job-detail-head">
                 <div><span className="section-kicker">{job.data.kind === "mock_full_workflow" ? "Mock Robot" : job.data.kind}</span><h2>{job.data.title}</h2><p>{formatTime(job.data.created_at)} 创建 · 事件 #{job.data.last_event_sequence}</p></div>
-                <div className="job-head-actions"><StatusPill kind="job" value={job.data.state} />{canCancel && <button className="button button-danger" onClick={() => cancel.mutate(job.data!.id)} disabled={cancel.isPending}><StopCircle size={16} /> 安全停止</button>}</div>
+                <div className="job-head-actions"><StatusPill kind="job" value={job.data.state} />{job.data.kind === "so101_capture" && canCancel && <button className="button button-secondary" onClick={() => navigate(`/capture/session?job=${job.data!.id}`)}>打开采集控制页</button>}{canCancel && <button className="button button-danger" onClick={() => cancel.mutate(job.data!.id)} disabled={cancel.isPending}><StopCircle size={16} /> {job.data.kind === "so101_capture" ? "紧急中断" : "安全停止"}</button>}{terminalStates.has(job.data.state) && job.data.parameters.hardware_access && <button className="button button-secondary" onClick={() => navigate(job.data!.kind === "so101_capture" ? `/datasets?dataset=${String(job.data!.parameters.dataset_id)}` : job.data!.kind === "so101_teleoperate" ? `/operate?profile=${String(job.data!.parameters.profile_id)}` : `/setup/calibration?profile=${String(job.data!.parameters.profile_id)}`)}><ArrowLeft size={15} /> {job.data.kind === "so101_capture" ? "查看数据集" : job.data.kind === "so101_teleoperate" ? "返回遥操作" : "返回校准流程"}</button>}</div>
               </div>
               <div className="job-progress-panel">
                 <div className="job-progress-copy"><strong>{job.data.progress}%</strong><span>{progressLabel}</span></div>
                 <div className="large-progress"><i style={{ width: `${job.data.progress}%` }} /></div>
-                <div className="job-safety-line"><Check size={14} /> hardware_access = false · 不会访问真实机械臂</div>
+                <div className={`job-safety-line ${job.data.parameters.hardware_access ? "hardware-active" : ""}`}><Check size={14} /> {job.data.parameters.hardware_access ? "真实硬件访问：已启用 · 这是机械臂任务" : "真实硬件访问：未启用 · 不会访问机械臂"}</div>
               </div>
+
+              {job.data.state === "waiting_for_user" && (
+                <div className="job-input-panel">
+                  <AlertTriangle size={20} />
+                  <div><strong>任务正在等待你</strong><p>仔细阅读最新一条时间线提示，完成接线或移动后再继续。</p></div>
+                  <button className="button button-secondary" disabled={sendInput.isPending} onClick={() => sendInput.mutate({ jobId: job.data!.id, action: "continue" })}>我已完成，继续</button>
+                  {job.data.kind === "so101_calibrate" && canRecalibrate && <button className="text-button" disabled={sendInput.isPending} onClick={() => sendInput.mutate({ jobId: job.data!.id, action: "recalibrate" })}>忽略旧校准，重新开始</button>}
+                </div>
+              )}
+              {sendInput.error && <ErrorPanel error={sendInput.error} />}
+
+              {telemetry && (
+                <div className="telemetry-panel">
+                  <div className="card-heading"><div><span className="section-kicker">实时遥测</span><h3>Leader / Follower 关节位置</h3></div><span>{telemetry.loop_ms ?? "—"} ms</span></div>
+                  <div className="joint-grid">
+                    {Object.entries(telemetry.leader ?? {}).map(([key, leaderValue]) => <div key={key}><strong>{key.replace(".pos", "")}</strong><span>Leader <b>{Number(leaderValue).toFixed(1)}°</b></span><span>Follower <b>{Number(telemetry.follower?.[key] ?? 0).toFixed(1)}°</b></span></div>)}
+                  </div>
+                </div>
+              )}
 
               <div className="event-heading"><div><span className="section-kicker">实时更新</span><h3>任务时间线</h3></div><span className="stream-indicator"><i /> WebSocket + 补拉</span></div>
               {events.isPending && <div className="inline-loading"><span className="mini-spinner" /> 正在读取事件…</div>}

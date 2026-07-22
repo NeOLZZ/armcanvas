@@ -7,6 +7,7 @@ def _payload(**overrides):
     payload = {
         "name": "我的 SO-101",
         "model": "so101",
+        "kit_variant": "pro",
         "leader_port": "/dev/ttyACM0",
         "follower_port": "/dev/ttyACM1",
         "leader_voltage": 5,
@@ -35,6 +36,13 @@ def test_profile_requires_distinct_ports_and_all_safety_confirmations(app_client
     response = app_client.post("/api/v1/hardware/profiles", json=unsafe)
     assert response.status_code == 409
 
+    wrong_voltage = app_client.post(
+        "/api/v1/hardware/profiles",
+        json=_payload(kit_variant="standard"),
+    )
+    assert wrong_voltage.status_code == 409
+    assert wrong_voltage.json()["code"] == "unsafe_hardware_profile"
+
 
 def test_profile_persists_and_preflight_reports_live_blockers(app_client: TestClient) -> None:
     created = app_client.post("/api/v1/hardware/profiles", json=_payload())
@@ -47,6 +55,10 @@ def test_profile_persists_and_preflight_reports_live_blockers(app_client: TestCl
     preflight = app_client.get(f"/api/v1/hardware/profiles/{profile['id']}/preflight")
     assert preflight.status_code == 200
     assert preflight.json()["hardware_writes_enabled"] is False
+    assert preflight.json()["resolved_ports"] == {
+        "leader": "/dev/ttyACM0",
+        "follower": "/dev/ttyACM1",
+    }
     assert preflight.json()["warnings"]
 
 

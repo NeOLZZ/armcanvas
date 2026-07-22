@@ -1,10 +1,10 @@
 export const dashboardFixture = {
-  phase: "phase_1",
-  phase_title: "工程骨架与 Mock 体验",
+  phase: "phase_2",
+  phase_title: "SO-101 硬件设置、校准与遥操作",
   safe_mode: true,
   stages: [
-    { key: "environment", title: "环境体检", description: "确认运行环境", status: "current" },
-    { key: "hardware", title: "硬件设置", description: "确认版本与电压", status: "locked" },
+    { key: "environment", title: "环境体检", description: "确认运行环境", status: "available" },
+    { key: "hardware", title: "硬件设置", description: "确认版本与电压", status: "current" },
   ],
   job_counts: {},
   recent_jobs: [],
@@ -43,7 +43,7 @@ export const reportFixture = {
         serial_number: "mock-serial",
       },
     ],
-    cameras: [{ path: "/dev/video0", name: "USB Camera", accessible: true }],
+    cameras: [{ path: "/dev/video0", name: "USB Camera", accessible: true, stable_path: null }],
     camera_test: null,
   },
   lerobot_capabilities: null,
@@ -67,7 +67,16 @@ export function mockApiFetch() {
         mode: "mock",
         hardware_writes_enabled: false,
         paths: { data: "/tmp/data", cache: "/tmp/cache", config: "/tmp/config", database: "test" },
+        network: { bind_host: "127.0.0.1", local_only: true, allowed_origins: ["http://127.0.0.1:5173"], authentication_enabled: false },
       };
+    } else if (url.endsWith("/hardware/serial")) {
+      body = {
+        items: reportFixture.devices.serial,
+        permission_group: "dialout",
+        current_user_has_permission: false,
+      };
+    } else if (url.endsWith("/hardware/profiles")) {
+      body = { items: [] };
     } else {
       body = { items: [], total: 0 };
     }

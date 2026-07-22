@@ -2,7 +2,7 @@
 
 > Visual workflows for robot learning. 让机械臂从开箱、校准到数据和模型，都在一张可视化工作台上完成。
 
-- 文档状态：已确认；Phase 0、Phase 1 已于 2026-07-20 完成
+- 文档状态：Phase 0、Phase 1 已验收；Phase 2～Phase 6 已实现、待统一验收
 - 规划日期：2026-07-20
 - 项目目录：`/home/zzl/armcanvas`
 - 建议仓库名：`armcanvas`
@@ -577,7 +577,91 @@ Phase 1 的适配器、诊断和任务系统输入。
 Phase 2 开始，目标是在明确供电和安全确认后，完成 SO-101 的串口绑定、校准、OpenCV
 相机和遥操作。
 
-## 20. 规划依据
+## 20. Phase 2 执行清单
+
+1. [x] 实现 SO-101 Hardware Profile、Standard/Pro 版本化供电约束与四项安全确认；
+2. [x] 实现串口只读发现、拔插识别、USB 序列号重映射、双端口绑定和 `dialout` 诊断；
+3. [x] 实现双重真机安全门、串口资源锁和独立进程组执行器；
+4. [x] 实现 Leader/Follower 舵机 ID 初始化交互向导；
+5. [x] 实现 Leader/Follower 中点/行程校准、枚举 stdin 和刷新恢复；
+6. [x] 实现 OpenCV 视频节点、配置保存、显式取帧和 MJPEG 预览；
+7. [x] 实现 30Hz 遥操作、5° 目标限幅、六关节遥测、停止和 best-effort 卸载扭矩；
+8. [x] 实现纯中文硬件设置、校准、相机、遥操作页面与任务交互面板；
+9. [x] 编写后端、前端和 Playwright 测试代码及 Phase 2 架构/安全文档；
+10. [ ] 按项目所有者安排，后续统一执行自动测试和真机验收。
+
+待验收项见 [Phase 2 待验收清单](docs/reports/PHASE_2_PENDING_ACCEPTANCE.md)。按照当前开发约定，
+先连续完成后续阶段的代码实现，最后再由项目负责人统一启动测试与验收；“已实现”不等同于“已验收”。
+
+## 21. Phase 3 执行清单
+
+1. [x] 实现可复用 Capture Recipe、单任务描述、episode 数量/时长/复位时间与相机选择；
+2. [x] 实现新建与 resume 两种明确写入语义，恢复采集按“本次新增数量”计数；
+3. [x] 实现三秒倒计时、录制、保存、复位、finalize 和可选上传状态机；
+4. [x] 实现提前完成并保存、丢弃并重录、正常停止并 finalize 三种浏览器控制；
+5. [x] 实现异常/取消时丢弃未保存 episode、父进程退出保护和相机/串口/数据集资源锁；
+6. [x] 复用 LeRobot v0.6.0 `record_loop`、`LeRobotDataset.create/resume` 和 schema 兼容检查；
+7. [x] 实现 ArmCanvas 本地 manifest、数据集索引、占用大小和保守磁盘空间预估；
+8. [x] 实现 Hugging Face 本地登录检测，上传保持默认关闭且不读取、记录或传递 token；
+9. [x] 实现纯中文采集配方、采集会话和本地数据集页面，并提供录前相机预览；
+10. [x] 编写 Phase 3 后端、前端与浏览器测试代码及架构/安全文档；
+11. [ ] 按项目所有者安排，后续统一执行自动测试、数据可读性检查和真机验收。
+
+待验收项见 [Phase 3 待验收清单](docs/reports/PHASE_3_PENDING_ACCEPTANCE.md)。接下来继续实现
+Phase 4 数据质检、可视化与回放，所有测试和真实硬件操作仍保持延后。
+
+## 22. Phase 4 执行清单
+
+1. [x] 实现本地数据集与 episode 元数据浏览，并保存独立于原数据的三态质检标签和备注；
+2. [x] 实现合并视频时间偏移、episode 本地播放位置与状态/动作时间轴同步；
+3. [x] 实现 Parquet 按需读取、最大点数降采样和六关节曲线切换；
+4. [x] 实现按 keep/pending 规则创建不可变派生副本，保存来源、筛选和源 episode 映射；
+5. [x] 实现数据集双资源锁、派生中断/失败状态和来源数据保护；
+6. [x] 实现 LeRobot v3、机器人类型和六关节 action schema 预检；
+7. [x] 实现硬件 Profile、校准记录和起始姿态三层回放安全门；
+8. [x] 实现 Follower 5° 限幅、浏览器二次确认、停止与 best-effort 扭矩关闭；
+9. [x] 实现纯中文数据质检、派生与回放会话页面；
+10. [x] 编写 Phase 4 后端与 Playwright 测试代码、架构和安全验收文档；
+11. [ ] 按项目所有者安排，后续统一执行自动测试、真实数据与真机回放验收。
+
+待验收项见 [Phase 4 待验收清单](docs/reports/PHASE_4_PENDING_ACCEPTANCE.md)。接下来继续实现
+Phase 5 训练、模型与评估；测试、GPU 训练和真实硬件操作继续延后。
+
+## 23. Phase 5 执行清单
+
+1. [x] 实现 ACT、Diffusion、SmolVLA、Pi0、Pi0.5、GR00T 动态策略目录与依赖阻塞原因；
+2. [x] 实现数据质检/schema、CUDA/显存建议、磁盘和集成登录训练前检查；
+3. [x] 实现持久化 Training Recipe、保守默认值和按策略隐藏高级参数；
+4. [x] 实现受监督 LeRobot 训练进程、GPU/数据集/模型资源锁和结构化指标；
+5. [x] 实现 resolved config、检查点发现、模型 manifest、取消与检查点恢复；
+6. [x] 实现 W&B 和 Hub 可选集成，token 不进入 API、数据库、参数和日志；
+7. [x] 实现模型/数据/Profile/相机/校准预检与真机评估最终确认；
+8. [x] 实现官方 episodic rollout、5° 限幅、独立评估数据集和安全停止；
+9. [x] 实现人工成功/失败、中文备注、成功率和评估数据复盘入口；
+10. [x] 实现纯中文训练向导、训练会话、模型资产、评估向导与评估会话页面；
+11. [x] 编写 Phase 5 后端与 Playwright 测试代码、架构和待验收文档；
+12. [ ] 按项目所有者安排，后续统一执行自动测试、GPU 训练和真机评估验收。
+
+待验收项见 [Phase 5 待验收清单](docs/reports/PHASE_5_PENDING_ACCEPTANCE.md)。接下来继续实现
+Phase 6 相机、平台诊断与开源发布加固，仍不提前执行测试或硬件验收。
+
+## 24. Phase 6 执行清单
+
+1. [x] 将相机配置扩展为 OpenCV、RealSense、Orbbec 三种显式后端和稳定设备标识；
+2. [x] 实现 RealSense SDK 发现、彩色/可选深度取帧、MJPEG 与 LeRobot 采集/评估分派；
+3. [x] 实现 Orbbec RGB/UVC 接入，并在 API、预检和 worker 明确阻止不受支持的深度采集；
+4. [x] 实现 USB 拓扑、USBFS、已配置相机理论带宽和多设备风险提示；
+5. [x] 实现 Linux/Jetson/Tegra 平台识别与“不夸大未验收能力”的支持级别；
+6. [x] 实现设置与诊断页面、外部集成状态和脱敏诊断 ZIP 下载；
+7. [x] 实现独立安装、生产启动、备份升级、源码发布包与 SHA-256 脚本；
+8. [x] 补齐中英文 README、示例、贡献指南、行为准则、安全政策和故障排查；
+9. [x] 补齐 Issue/PR 模板、tag Release workflow、变更记录、兼容矩阵与已知问题；
+10. [x] 编写 Phase 6 后端与 Playwright 测试代码、Jetson/相机指南和 HIL/发布清单；
+11. [ ] 按项目所有者安排，后续统一执行 Phase 2～Phase 6 软件、数据、GPU 和真机验收。
+
+待验收项见 [Phase 6 待验收清单](docs/reports/PHASE_6_PENDING_ACCEPTANCE.md)。计划内功能实现完成后，下一步是统一生成合约、进行静态审阅，然后由项目负责人决定何时启动验收。
+
+## 25. 规划依据
 
 - [Seeed Studio：基于 LeRobot 的 SO-ARM100/SO-ARM101 入门教程](https://wiki.seeedstudio.com/cn/lerobot_so100m_new/)
 - [Hugging Face LeRobot 官方仓库](https://github.com/huggingface/lerobot)
@@ -587,5 +671,5 @@ Phase 2 开始，目标是在明确供电和安全确认后，完成 SO-101 的�
 
 ---
 
-本文件同时作为项目路线图。Phase 0 和 Phase 1 已完成；后续阶段必须逐个通过各自验收门，不提前承诺
-未经硬件验证的能力。
+本文件同时作为项目路线图。Phase 0 和 Phase 1 已完成验收，Phase 2～Phase 6 已实现、待统一验收；
+所有自动化测试、真实硬件测试和阶段验收统一留到实现完成后执行。

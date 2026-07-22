@@ -1,0 +1,33 @@
+name: 功能建议
+description: 提议新手流程、硬件、数据或训练能力
+title: "[Feature] "
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: 用户问题
+      description: 哪类用户在哪一步被什么问题阻塞？
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 建议方案
+      description: 请描述用户流程，而不只是按钮或 CLI 参数。
+    validations:
+      required: true
+  - type: textarea
+    id: safety
+    attributes:
+      label: 安全与兼容影响
+      description: 是否引入真实动作、外部服务、新格式、迁移或 Token？
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: 范围确认
+      options:
+        - label: 我已检查现有 Issue 和项目规划
+          required: true
+        - label: 我没有在内容中包含敏感数据
+          required: true

@@ -37,4 +37,33 @@ describe("中文新手主路径", () => {
     expect(screen.getByText("将当前用户加入 dialout 组，重新登录后再试")).toBeVisible();
     expect(screen.getByText("/dev/ttyACM0")).toBeVisible();
   });
+
+  it("硬件设置先展示电压和物理安全确认", async () => {
+    vi.stubGlobal("fetch", mockApiFetch());
+    renderRoute("/setup/hardware");
+
+    expect(await screen.findByRole("heading", { name: /先确认供电/ })).toBeVisible();
+    expect(screen.getByText("Leader · 5V")).toBeVisible();
+    expect(screen.getByText("Follower · 5V")).toBeVisible();
+    expect(screen.getByText("Standard 标准版")).toBeVisible();
+    expect(await screen.findByText("当前用户不在 dialout 组")).toBeVisible();
+    expect(screen.getByRole("button", { name: /保存并进入舵机初始化/ })).toBeDisabled();
+  });
+
+  it("没有硬件配置时校准页给出明确回退入口", async () => {
+    vi.stubGlobal("fetch", mockApiFetch());
+    renderRoute("/setup/calibration");
+
+    expect(await screen.findByText("还没有硬件配置")).toBeVisible();
+    expect(screen.getByRole("button", { name: /前往硬件设置/ })).toBeVisible();
+  });
+
+  it("没有硬件配置时采集页直接告诉新手先做什么", async () => {
+    vi.stubGlobal("fetch", mockApiFetch());
+    renderRoute("/capture");
+
+    expect(await screen.findByRole("heading", { name: /把一次示范/ })).toBeVisible();
+    expect(await screen.findByText("还没有硬件配置")).toBeVisible();
+    expect(screen.getByRole("button", { name: /保存采集配方/ })).toBeDisabled();
+  });
 });

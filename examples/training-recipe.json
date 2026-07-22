@@ -1,0 +1,19 @@
+{
+  "name": "ACT 入门训练",
+  "dataset_id": "完成质检后在页面复制",
+  "policy_type": "act",
+  "steps": 100000,
+  "batch_size": 8,
+  "save_freq": 10000,
+  "log_freq": 100,
+  "num_workers": 4,
+  "device": "cuda",
+  "use_amp": true,
+  "wandb_enabled": false,
+  "wandb_project": "armcanvas",
+  "push_to_hub": false,
+  "model_repo_id": null,
+  "pretrained_model": null,
+  "peft_enabled": false,
+  "peft_rank": 16
+}

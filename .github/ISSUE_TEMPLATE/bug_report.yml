@@ -1,0 +1,41 @@
+name: Bug 报告
+description: 报告可复现的软件或硬件流程问题
+title: "[Bug] "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: 请勿提交 Token、私人数据集、模型、完整诊断包或设备序列号。真实运动安全问题请优先按 SECURITY.md 私下报告。
+  - type: textarea
+    id: summary
+    attributes:
+      label: 问题描述
+      description: 预期发生什么，实际发生什么？
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 最小复现步骤
+      placeholder: "1. 打开…\n2. 选择…\n3. 看到…"
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: 已脱敏环境
+      description: ArmCanvas commit/version、OS、架构、Python、LeRobot、机械臂/相机型号；不要写序列号。
+    validations:
+      required: true
+  - type: dropdown
+    id: hardware
+    attributes:
+      label: 是否涉及真实硬件
+      options: ["否，仅 Mock/页面", "是，但没有发生意外运动", "是，存在运动安全风险"]
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: 最小脱敏日志
+      description: 优先粘贴相关错误行；分享诊断包前请再次人工检查。

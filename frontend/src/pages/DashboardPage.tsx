@@ -62,10 +62,10 @@ export function DashboardPage() {
             </button>
             <button className="button button-ghost" onClick={runMock} disabled={createMock.isPending}>
               <Play size={16} fill="currentColor" />
-              {createMock.isPending ? "正在创建…" : "先体验安全演示"}
+              {createMock.isPending ? "正在创建…" : "启动安全演示"}
             </button>
           </div>
-          <div className="safe-note"><ShieldCheck size={16} /> 当前为 Mock 模式，不会移动真实机械臂</div>
+          <div className={`safe-note ${dashboard.data?.safe_mode === false ? "hardware-active" : ""}`}><ShieldCheck size={16} /> {dashboard.data?.safe_mode === false ? "真实硬件模式已启用；每次动作仍需单独确认" : "当前为只读 / Mock 模式，不会移动真实机械臂"}</div>
         </div>
         <RobotIllustration />
       </section>
@@ -76,7 +76,7 @@ export function DashboardPage() {
             <span className="section-kicker">新手路线</span>
             <h2>你的学习进度</h2>
           </div>
-          <span className="phase-label">Phase 1 · 第 1 步</span>
+          <span className="phase-label">Phase 6 · 发布加固</span>
         </div>
         {dashboard.isPending && <LoadingPanel message="正在准备学习路线" />}
         {dashboard.error && <ErrorPanel error={dashboard.error} retry={() => void dashboard.refetch()} />}
@@ -87,17 +87,28 @@ export function DashboardPage() {
                 className={`path-step ${stage.status}`}
                 key={stage.key}
                 disabled={stage.status === "locked"}
-                onClick={() => stage.key === "environment" && navigate("/setup/environment")}
+                onClick={() => {
+                  const routes: Record<string, string> = {
+                    environment: "/setup/environment",
+                    hardware: "/setup/hardware",
+                    calibration: "/setup/calibration",
+                    capture: "/capture",
+                    review: "/datasets",
+                    training: "/training",
+                    diagnostics: "/settings",
+                  };
+                  if (routes[stage.key]) navigate(routes[stage.key]);
+                }}
               >
                 <span className="path-number">
                   {stage.status === "current" ? <Circle size={9} fill="currentColor" /> : index + 1}
                 </span>
                 <span className="path-copy">
-                  <small>{stage.status === "current" ? "现在开始" : "后续步骤"}</small>
+                  <small>{stage.status === "current" ? "现在开始" : stage.status === "available" ? "可以继续" : "后续步骤"}</small>
                   <strong>{stage.title}</strong>
                   <span>{stage.description}</span>
                 </span>
-                {stage.status === "current" ? <ArrowRight size={18} /> : <span className="lock-text">未开放</span>}
+                {stage.status !== "locked" ? <ArrowRight size={18} /> : <span className="lock-text">未开放</span>}
               </button>
             ))}
           </div>
@@ -163,7 +174,7 @@ export function DashboardPage() {
         )}
         <div className="recent-jobs-list">
           {dashboard.data?.recent_jobs.map((job) => (
-            <RecentJob key={job.id} job={job} onOpen={() => navigate(`/tasks?job=${job.id}`)} />
+            <RecentJob key={job.id} job={job} onOpen={() => navigate(job.kind === "so101_capture" ? `/capture/session?job=${job.id}` : job.kind === "policy_training" ? `/training/session?job=${job.id}` : job.kind === "policy_evaluation" ? `/evaluation/session?job=${job.id}` : `/tasks?job=${job.id}`)} />
           ))}
         </div>
       </section>

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -12,6 +13,11 @@ def test_command_builder_uses_allowlist_and_preserves_argument_boundaries(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setattr(module.shutil, "which", lambda _command: "/opt/armcanvas/bin/lerobot-train")
+    monkeypatch.setattr(
+        module,
+        "assert_safe_lerobot_installation",
+        lambda: SimpleNamespace(installed=True, version="0.6.0"),
+    )
 
     command = LeRobotAdapter().build_command("train", ("--steps=2", "value;not-a-shell-command"))
 

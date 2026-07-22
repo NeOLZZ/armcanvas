@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 安全漏洞
+    url: https://github.com/NeOLZZ/armcanvas/security/advisories/new
+    about: 可能导致危险运动、命令执行或密钥泄漏的问题请私下报告

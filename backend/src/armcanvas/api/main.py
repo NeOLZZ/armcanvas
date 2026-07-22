@@ -13,12 +13,24 @@ from fastapi.middleware.cors import CORSMiddleware
 from armcanvas import __version__
 from armcanvas.api.errors import install_error_handlers
 from armcanvas.api.routes import router
+from armcanvas.cameras.preview import CameraPreviewService
+from armcanvas.datasets.index import DatasetIndex
+from armcanvas.datasets.inspection import DatasetInspectionService
+from armcanvas.evaluation.index import EvaluationIndex
 from armcanvas.domain.jobs import TERMINAL_JOB_STATES, JobNotFoundError
 from armcanvas.jobs.runner import JobCoordinator
 from armcanvas.paths import AppPaths
-from armcanvas.persistence import Database, HardwareProfileRepository, JobRepository
+from armcanvas.persistence import (
+    CameraConfigRepository,
+    CaptureRecipeRepository,
+    Database,
+    HardwareProfileRepository,
+    JobRepository,
+    TrainingRecipeRepository,
+)
 from armcanvas.persistence.log_store import JobLogStore
 from armcanvas.settings import Settings
+from armcanvas.training.model_index import ModelIndex
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -28,12 +40,71 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     paths.ensure()
     repository = JobRepository(database, JobLogStore(paths.logs / "jobs"))
     hardware_repository = HardwareProfileRepository(database)
+    camera_repository = CameraConfigRepository(database)
+    capture_repository = CaptureRecipeRepository(database)
+    training_repository = TrainingRecipeRepository(database)
+    dataset_index = DatasetIndex(paths)
+    dataset_inspection = DatasetInspectionService(dataset_index)
+    model_index = ModelIndex(paths)
+    evaluation_index = EvaluationIndex(paths)
+    camera_preview = CameraPreviewService()
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         await asyncio.to_thread(database.initialize)
+        active_jobs = await asyncio.to_thread(repository.list_jobs, limit=200)
+        active_jobs = [
+            job
+            for job in active_jobs
+            if job["state"] in {"queued", "preparing", "waiting_for_user", "running", "finalizing"}
+        ]
         await asyncio.to_thread(repository.interrupt_active_jobs)
-        coordinator = JobCoordinator(repository)
+        for job in active_jobs:
+            parameters = job["parameters"]
+            dataset_id = parameters.get("dataset_id")
+            if dataset_id and job["kind"] in {
+                "so101_capture",
+                "dataset_derive",
+                "policy_evaluation",
+            }:
+                try:
+                    await asyncio.to_thread(
+                        dataset_index.update,
+                        str(dataset_id),
+                        status="interrupted",
+                        last_error="后端重启时写入任务仍在运行",
+                    )
+                except Exception:  # noqa: BLE001 - 启动恢复不能阻止 API 启动
+                    pass
+            model_id = parameters.get("model_id")
+            if model_id and job["kind"] == "policy_training":
+                try:
+                    await asyncio.to_thread(
+                        model_index.update,
+                        str(model_id),
+                        status="interrupted",
+                        last_error="后端重启时训练任务仍在运行",
+                    )
+                except Exception:  # noqa: BLE001 - 可能尚未写出模型清单
+                    pass
+            evaluation_id = parameters.get("evaluation_id")
+            if evaluation_id and job["kind"] == "policy_evaluation":
+                try:
+                    await asyncio.to_thread(
+                        evaluation_index.update,
+                        str(evaluation_id),
+                        status="interrupted",
+                        last_error="后端重启时评估任务仍在运行",
+                    )
+                except Exception:  # noqa: BLE001 - 可能尚未写出评估清单
+                    pass
+        coordinator = JobCoordinator(
+            repository,
+            dataset_index=dataset_index,
+            camera_preview=camera_preview,
+            model_index=model_index,
+            evaluation_index=evaluation_index,
+        )
         app.state.coordinator = coordinator
         try:
             yield
@@ -44,7 +115,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app = FastAPI(
         title="ArmCanvas API",
         summary="面向 LeRobot 新手的中文机械臂工作台 API",
-        description="Phase 1 仅开放只读诊断和 Mock Robot，不执行真实硬件动作。",
+        description=(
+            "Phase 6 提供受安全门保护的 SO-101 数据、训练、评估、深度相机与诊断闭环；默认仍为只读/Mock 模式。"
+        ),
         version=__version__,
         lifespan=lifespan,
         docs_url="/api/docs",
@@ -55,6 +128,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.database = database
     app.state.repository = repository
     app.state.hardware_repository = hardware_repository
+    app.state.camera_repository = camera_repository
+    app.state.capture_repository = capture_repository
+    app.state.training_repository = training_repository
+    app.state.dataset_index = dataset_index
+    app.state.dataset_inspection = dataset_inspection
+    app.state.model_index = model_index
+    app.state.evaluation_index = evaluation_index
+    app.state.camera_preview = camera_preview
     app.add_middleware(
         CORSMiddleware,
         allow_origins=list(resolved_settings.allowed_origins),

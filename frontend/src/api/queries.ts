@@ -1,16 +1,57 @@
 import { useEffect, useRef } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { api, jobStreamUrl, type Job, type JobEventList } from "./client";
+import {
+  api,
+  jobStreamUrl,
+  type CameraConfigCreate,
+  type CaptureRecipeCreate,
+  type HardwareProfileCreate,
+  type Job,
+  type JobEventList,
+  type TrainingRecipeCreate,
+} from "./client";
 
 export const queryKeys = {
   health: ["health"] as const,
   dashboard: ["dashboard"] as const,
   systemInfo: ["system-info"] as const,
   systemChecks: ["system-checks"] as const,
+  compatibility: ["compatibility"] as const,
   jobs: ["jobs"] as const,
   job: (jobId: string) => ["job", jobId] as const,
   events: (jobId: string) => ["job-events", jobId] as const,
+  serial: ["hardware-serial"] as const,
+  profiles: ["hardware-profiles"] as const,
+  preflight: (profileId: string) => ["hardware-preflight", profileId] as const,
+  progress: (profileId: string) => ["hardware-progress", profileId] as const,
+  cameras: (profileId: string) => ["hardware-cameras", profileId] as const,
+  cameraDiscovery: ["camera-discovery"] as const,
+  platformDiagnostics: ["platform-diagnostics"] as const,
+  usbDiagnostics: ["usb-diagnostics"] as const,
+  recipes: (profileId: string) => ["capture-recipes", profileId] as const,
+  estimate: (recipeId: string) => ["capture-estimate", recipeId] as const,
+  datasets: ["datasets"] as const,
+  dataset: (datasetId: string) => ["dataset", datasetId] as const,
+  episodes: (datasetId: string) => ["dataset-episodes", datasetId] as const,
+  timeline: (datasetId: string, episodeIndex: number) =>
+    ["dataset-timeline", datasetId, episodeIndex] as const,
+  schema: (datasetId: string) => ["dataset-schema", datasetId] as const,
+  replayPreflight: (datasetId: string, profileId: string) =>
+    ["replay-preflight", datasetId, profileId] as const,
+  huggingFace: ["hugging-face-status"] as const,
+  wandb: ["wandb-status"] as const,
+  policies: ["policies"] as const,
+  trainingResources: (policyType: string, device: string) =>
+    ["training-resources", policyType, device] as const,
+  trainingDataset: (datasetId: string) => ["training-dataset", datasetId] as const,
+  trainingRecipes: (datasetId: string) => ["training-recipes", datasetId] as const,
+  models: ["models"] as const,
+  model: (modelId: string) => ["model", modelId] as const,
+  evaluationPreflight: (modelId: string, profileId: string) =>
+    ["evaluation-preflight", modelId, profileId] as const,
+  evaluations: ["evaluations"] as const,
+  evaluation: (evaluationId: string) => ["evaluation", evaluationId] as const,
 };
 
 export function useBackendHealth() {
@@ -37,6 +78,10 @@ export function useSystemChecks() {
     staleTime: 30_000,
     retry: false,
   });
+}
+
+export function useCompatibility() {
+  return useQuery({ queryKey: queryKeys.compatibility, queryFn: api.compatibility, staleTime: 60_000 });
 }
 
 export function useJobs() {
@@ -86,6 +131,432 @@ export function useCancelJob() {
       queryClient.setQueryData(queryKeys.job(job.id), job);
       void queryClient.invalidateQueries({ queryKey: queryKeys.events(job.id) });
       void queryClient.invalidateQueries({ queryKey: queryKeys.jobs });
+    },
+  });
+}
+
+export function useSendJobInput() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      jobId,
+      action,
+    }: {
+      jobId: string;
+      action:
+        | "continue"
+        | "recalibrate"
+        | "finish_episode"
+        | "discard_episode"
+        | "stop_session"
+        | "begin_replay"
+        | "stop_replay"
+        | "begin_evaluation"
+        | "stop_evaluation";
+    }) =>
+      api.sendJobInput(jobId, action),
+    onSuccess: (job) => {
+      queryClient.setQueryData(queryKeys.job(job.id), job);
+      void queryClient.invalidateQueries({ queryKey: queryKeys.events(job.id) });
+    },
+  });
+}
+
+export function useSerialDiscovery() {
+  return useQuery({
+    queryKey: queryKeys.serial,
+    queryFn: api.discoverSerial,
+    refetchInterval: 3_000,
+  });
+}
+
+export function useHardwareProfiles() {
+  return useQuery({ queryKey: queryKeys.profiles, queryFn: api.listHardwareProfiles });
+}
+
+export function useCreateHardwareProfile() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (profile: HardwareProfileCreate) => api.createHardwareProfile(profile),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.profiles });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.dashboard });
+    },
+  });
+}
+
+export function useHardwarePreflight(profileId?: string) {
+  return useQuery({
+    queryKey: queryKeys.preflight(profileId ?? ""),
+    queryFn: () => api.hardwarePreflight(profileId!),
+    enabled: Boolean(profileId),
+    refetchInterval: 3_000,
+  });
+}
+
+export function useHardwareProgress(profileId?: string) {
+  return useQuery({
+    queryKey: queryKeys.progress(profileId ?? ""),
+    queryFn: () => api.hardwareProgress(profileId!),
+    enabled: Boolean(profileId),
+    refetchInterval: 2_000,
+  });
+}
+
+export function useStartHardwareJob() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: {
+      operation: "setup" | "calibrate" | "teleoperate";
+      profileId: string;
+      role?: "leader" | "follower";
+    }) => {
+      if (input.operation === "setup") {
+        return api.startMotorSetup(input.profileId, input.role!, true);
+      }
+      if (input.operation === "calibrate") {
+        return api.startCalibration(input.profileId, input.role!, true);
+      }
+      return api.startTeleoperation(input.profileId, true);
+    },
+    onSuccess: (job) => {
+      queryClient.setQueryData(queryKeys.job(job.id), job);
+      void queryClient.invalidateQueries({ queryKey: queryKeys.jobs });
+    },
+  });
+}
+
+export function useCameraConfigs(profileId?: string) {
+  return useQuery({
+    queryKey: queryKeys.cameras(profileId ?? ""),
+    queryFn: () => api.listCameraConfigs(profileId),
+    enabled: Boolean(profileId),
+  });
+}
+
+export function useCreateCameraConfig() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (config: CameraConfigCreate) => api.createCameraConfig(config),
+    onSuccess: (config) =>
+      void queryClient.invalidateQueries({ queryKey: queryKeys.cameras(config.profile_id) }),
+  });
+}
+
+export function useProbeCamera() {
+  return useMutation({ mutationFn: api.probeCamera });
+}
+
+export function useCameraDiscovery() {
+  return useQuery({
+    queryKey: queryKeys.cameraDiscovery,
+    queryFn: api.discoverCameras,
+    staleTime: 15_000,
+  });
+}
+
+export function usePlatformDiagnostics() {
+  return useQuery({
+    queryKey: queryKeys.platformDiagnostics,
+    queryFn: api.platformDiagnostics,
+    staleTime: 30_000,
+  });
+}
+
+export function useUsbDiagnostics() {
+  return useQuery({
+    queryKey: queryKeys.usbDiagnostics,
+    queryFn: api.usbDiagnostics,
+    staleTime: 15_000,
+  });
+}
+
+export function useCreateDiagnosticBundle() {
+  return useMutation({ mutationFn: api.createDiagnosticBundle });
+}
+
+export function useCaptureRecipes(profileId?: string) {
+  return useQuery({
+    queryKey: queryKeys.recipes(profileId ?? ""),
+    queryFn: () => api.listCaptureRecipes(profileId),
+    enabled: Boolean(profileId),
+  });
+}
+
+export function useCreateCaptureRecipe() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (recipe: CaptureRecipeCreate) => api.createCaptureRecipe(recipe),
+    onSuccess: (recipe) => {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.recipes(recipe.profile_id) });
+    },
+  });
+}
+
+export function useCaptureEstimate(recipeId?: string) {
+  return useQuery({
+    queryKey: queryKeys.estimate(recipeId ?? ""),
+    queryFn: () => api.captureEstimate(recipeId!),
+    enabled: Boolean(recipeId),
+  });
+}
+
+export function useHuggingFaceStatus() {
+  return useQuery({ queryKey: queryKeys.huggingFace, queryFn: api.huggingFaceStatus });
+}
+
+export function useDatasets() {
+  return useQuery({ queryKey: queryKeys.datasets, queryFn: api.listDatasets, refetchInterval: 3_000 });
+}
+
+export function useDataset(datasetId?: string) {
+  return useQuery({
+    queryKey: queryKeys.dataset(datasetId ?? ""),
+    queryFn: () => api.getDataset(datasetId!),
+    enabled: Boolean(datasetId),
+    refetchInterval: 2_000,
+  });
+}
+
+export function useDatasetEpisodes(datasetId?: string) {
+  return useQuery({
+    queryKey: queryKeys.episodes(datasetId ?? ""),
+    queryFn: () => api.listEpisodes(datasetId!),
+    enabled: Boolean(datasetId),
+  });
+}
+
+export function useReviewEpisode() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: {
+      datasetId: string;
+      episodeIndex: number;
+      label: "keep" | "discard" | "pending";
+      note: string;
+    }) => api.reviewEpisode(input.datasetId, input.episodeIndex, input.label, input.note),
+    onSuccess: (episode, input) => {
+      queryClient.setQueryData(queryKeys.episodes(input.datasetId), (current: Awaited<ReturnType<typeof api.listEpisodes>> | undefined) => {
+        if (!current) return current;
+        const items = current.items.map((item) =>
+          item.episode_index === episode.episode_index ? episode : item,
+        );
+        const review_counts = { keep: 0, discard: 0, pending: 0 };
+        for (const item of items) review_counts[item.label] += 1;
+        return { ...current, items, review_counts };
+      });
+    },
+  });
+}
+
+export function useEpisodeTimeline(datasetId?: string, episodeIndex?: number) {
+  return useQuery({
+    queryKey: queryKeys.timeline(datasetId ?? "", episodeIndex ?? -1),
+    queryFn: () => api.episodeTimeline(datasetId!, episodeIndex!),
+    enabled: Boolean(datasetId) && episodeIndex !== undefined,
+    staleTime: 5 * 60_000,
+  });
+}
+
+export function useDatasetSchema(datasetId?: string) {
+  return useQuery({
+    queryKey: queryKeys.schema(datasetId ?? ""),
+    queryFn: () => api.datasetSchema(datasetId!),
+    enabled: Boolean(datasetId),
+    staleTime: 60_000,
+  });
+}
+
+export function useDeriveDataset() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: {
+      datasetId: string;
+      repoId: string;
+      includeLabels: Array<"keep" | "pending">;
+    }) => api.deriveDataset(input.datasetId, input.repoId, input.includeLabels),
+    onSuccess: (job) => {
+      queryClient.setQueryData(queryKeys.job(job.id), job);
+      void queryClient.invalidateQueries({ queryKey: queryKeys.datasets });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.jobs });
+    },
+  });
+}
+
+export function useReplayPreflight(datasetId?: string, profileId?: string) {
+  return useQuery({
+    queryKey: queryKeys.replayPreflight(datasetId ?? "", profileId ?? ""),
+    queryFn: () => api.replayPreflight(datasetId!, profileId!),
+    enabled: Boolean(datasetId && profileId),
+    refetchInterval: 3_000,
+  });
+}
+
+export function useStartReplay() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: {
+      datasetId: string;
+      episodeIndex: number;
+      profileId: string;
+    }) => api.startReplay(input.datasetId, input.episodeIndex, input.profileId, true),
+    onSuccess: (job) => {
+      queryClient.setQueryData(queryKeys.job(job.id), job);
+      void queryClient.invalidateQueries({ queryKey: queryKeys.jobs });
+    },
+  });
+}
+
+export function useStartCapture() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      recipeId,
+      mode,
+      datasetId,
+    }: {
+      recipeId: string;
+      mode: "new" | "resume";
+      datasetId?: string;
+    }) => api.startCapture(recipeId, mode, datasetId, true),
+    onSuccess: (job) => {
+      queryClient.setQueryData(queryKeys.job(job.id), job);
+      void queryClient.invalidateQueries({ queryKey: queryKeys.jobs });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.datasets });
+    },
+  });
+}
+
+export function usePolicies() {
+  return useQuery({ queryKey: queryKeys.policies, queryFn: api.listPolicies, staleTime: 60_000 });
+}
+
+export function useTrainingResources(policyType?: string, device: "cuda" | "cpu" = "cuda") {
+  return useQuery({
+    queryKey: queryKeys.trainingResources(policyType ?? "", device),
+    queryFn: () => api.trainingResources(policyType!, device),
+    enabled: Boolean(policyType),
+    refetchInterval: 5_000,
+  });
+}
+
+export function useTrainingDatasetPreflight(datasetId?: string) {
+  return useQuery({
+    queryKey: queryKeys.trainingDataset(datasetId ?? ""),
+    queryFn: () => api.trainingDatasetPreflight(datasetId!),
+    enabled: Boolean(datasetId),
+    staleTime: 30_000,
+  });
+}
+
+export function useWandbStatus() {
+  return useQuery({ queryKey: queryKeys.wandb, queryFn: api.wandbStatus, staleTime: 30_000 });
+}
+
+export function useTrainingRecipes(datasetId?: string) {
+  return useQuery({
+    queryKey: queryKeys.trainingRecipes(datasetId ?? ""),
+    queryFn: () => api.listTrainingRecipes(datasetId),
+    enabled: Boolean(datasetId),
+  });
+}
+
+export function useCreateTrainingRecipe() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (recipe: TrainingRecipeCreate) => api.createTrainingRecipe(recipe),
+    onSuccess: (recipe) => {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.trainingRecipes(recipe.dataset_id) });
+    },
+  });
+}
+
+export function useStartTraining() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (recipeId: string) => api.startTraining(recipeId),
+    onSuccess: (job) => {
+      queryClient.setQueryData(queryKeys.job(job.id), job);
+      void queryClient.invalidateQueries({ queryKey: queryKeys.jobs });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.models });
+    },
+  });
+}
+
+export function useModels() {
+  return useQuery({ queryKey: queryKeys.models, queryFn: api.listModels, refetchInterval: 3_000 });
+}
+
+export function useModel(modelId?: string) {
+  return useQuery({
+    queryKey: queryKeys.model(modelId ?? ""),
+    queryFn: () => api.getModel(modelId!),
+    enabled: Boolean(modelId),
+    refetchInterval: 2_000,
+  });
+}
+
+export function useResumeTraining() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (modelId: string) => api.resumeTraining(modelId),
+    onSuccess: (job) => {
+      queryClient.setQueryData(queryKeys.job(job.id), job);
+      void queryClient.invalidateQueries({ queryKey: queryKeys.models });
+    },
+  });
+}
+
+export function useEvaluationPreflight(modelId?: string, profileId?: string) {
+  return useQuery({
+    queryKey: queryKeys.evaluationPreflight(modelId ?? "", profileId ?? ""),
+    queryFn: () => api.evaluationPreflight(modelId!, profileId!),
+    enabled: Boolean(modelId && profileId),
+    refetchInterval: 3_000,
+  });
+}
+
+export function useEvaluations() {
+  return useQuery({
+    queryKey: queryKeys.evaluations,
+    queryFn: api.listEvaluations,
+    refetchInterval: 3_000,
+  });
+}
+
+export function useEvaluation(evaluationId?: string) {
+  return useQuery({
+    queryKey: queryKeys.evaluation(evaluationId ?? ""),
+    queryFn: () => api.getEvaluation(evaluationId!),
+    enabled: Boolean(evaluationId),
+    refetchInterval: 2_000,
+  });
+}
+
+export function useStartEvaluation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: api.startEvaluation,
+    onSuccess: (job) => {
+      queryClient.setQueryData(queryKeys.job(job.id), job);
+      void queryClient.invalidateQueries({ queryKey: queryKeys.evaluations });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.datasets });
+    },
+  });
+}
+
+export function useRecordEvaluationResult() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: {
+      evaluationId: string;
+      episodeIndex: number;
+      success: boolean;
+      note: string;
+    }) => api.recordEvaluationResult(input.evaluationId, input.episodeIndex, input.success, input.note),
+    onSuccess: (evaluation) => {
+      queryClient.setQueryData(queryKeys.evaluation(evaluation.id), evaluation);
+      void queryClient.invalidateQueries({ queryKey: queryKeys.evaluations });
     },
   });
 }

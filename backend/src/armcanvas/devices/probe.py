@@ -23,6 +23,7 @@ class CameraDevice:
     path: str
     name: str
     accessible: bool
+    stable_path: str | None = None
 
     def to_dict(self) -> dict[str, object]:
         return asdict(self)
@@ -33,9 +34,7 @@ class DeviceProbe:
 
     @staticmethod
     def _is_external_serial_port(path: str, vendor_id: int | None) -> bool:
-        return vendor_id is not None or path.startswith(
-            ("/dev/ttyACM", "/dev/ttyUSB", "/dev/cu.")
-        )
+        return vendor_id is not None or path.startswith(("/dev/ttyACM", "/dev/ttyUSB", "/dev/cu."))
 
     def serial_ports(self) -> tuple[SerialDevice, ...]:
         try:
@@ -43,8 +42,7 @@ class DeviceProbe:
         except ImportError:
             candidates = sorted(set(glob.glob("/dev/ttyACM*") + glob.glob("/dev/ttyUSB*")))
             return tuple(
-                SerialDevice(path=item, accessible=os.access(item, os.R_OK | os.W_OK))
-                for item in candidates
+                SerialDevice(path=item, accessible=os.access(item, os.R_OK | os.W_OK)) for item in candidates
             )
 
         devices = []
@@ -66,6 +64,14 @@ class DeviceProbe:
         return tuple(sorted(devices, key=lambda item: item.path))
 
     def cameras(self) -> tuple[CameraDevice, ...]:
+        stable_by_device: dict[str, str] = {}
+        for link_name in sorted(glob.glob("/dev/v4l/by-id/*")):
+            link = Path(link_name)
+            try:
+                target = str(link.resolve(strict=True))
+            except (OSError, RuntimeError):
+                continue
+            stable_by_device.setdefault(target, link_name)
         devices: list[CameraDevice] = []
         for item in sorted(glob.glob("/dev/video*")):
             path = Path(item)
@@ -74,7 +80,14 @@ class DeviceProbe:
                 name = name_path.read_text(encoding="utf-8").strip()
             except OSError:
                 name = path.name
-            devices.append(CameraDevice(item, name, os.access(item, os.R_OK | os.W_OK)))
+            devices.append(
+                CameraDevice(
+                    item,
+                    name,
+                    os.access(item, os.R_OK | os.W_OK),
+                    stable_path=stable_by_device.get(str(path.resolve(strict=False))),
+                )
+            )
         return tuple(devices)
 
     def test_opencv_camera(self, path: str, timeout_frames: int = 5) -> dict[str, object]:

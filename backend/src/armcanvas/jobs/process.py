@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+import selectors
 import signal
 import subprocess
 import threading
@@ -39,6 +40,7 @@ class ManagedSubprocess:
         cwd: Path | None = None,
         env: Mapping[str, str] | None = None,
         on_log: LogCallback | None = None,
+        interactive: bool = False,
     ) -> None:
         if not command or not command[0]:
             raise ValueError("command 不能为空")
@@ -49,7 +51,8 @@ class ManagedSubprocess:
         self.cwd = cwd
         self.env = dict(env) if env is not None else None
         self.on_log = on_log
-        self._process: subprocess.Popen[str] | None = None
+        self.interactive = interactive
+        self._process: subprocess.Popen[bytes] | None = None
         self._state: TaskState = "created"
         self._started_at: float | None = None
         self._finished_at: float | None = None
@@ -64,11 +67,11 @@ class ManagedSubprocess:
                 self.command,
                 cwd=self.cwd,
                 env=self.env,
-                stdin=subprocess.DEVNULL,
+                stdin=subprocess.PIPE if self.interactive else subprocess.DEVNULL,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.STDOUT,
-                text=True,
-                bufsize=1,
+                text=False,
+                bufsize=0,
                 shell=False,
                 start_new_session=(os.name != "nt"),
             )
@@ -78,13 +81,49 @@ class ManagedSubprocess:
             self._reader.start()
             return self.snapshot()
 
+    def send_input(self, value: str) -> None:
+        if "\x00" in value or "\n" in value or "\r" in value:
+            raise ValueError("交互输入不能包含换行或 NUL")
+        process = self._require_process()
+        with self._lock:
+            if not self.interactive or process.stdin is None:
+                raise RuntimeError("这个任务不接受交互输入")
+            if process.poll() is not None:
+                raise RuntimeError("任务已经结束")
+            process.stdin.write((value + "\n").encode("utf-8"))
+            process.stdin.flush()
+
     def _drain_output(self) -> None:
         process = self._process
         if process is None or process.stdout is None:
             return
-        for line in process.stdout:
-            if self.on_log:
-                self.on_log(line.rstrip("\n"))
+        selector = selectors.DefaultSelector()
+        selector.register(process.stdout, selectors.EVENT_READ)
+        buffer = b""
+        try:
+            while True:
+                ready = selector.select(timeout=0.15)
+                if ready:
+                    chunk = os.read(process.stdout.fileno(), 4096)
+                    if not chunk:
+                        break
+                    buffer += chunk
+                    while b"\n" in buffer:
+                        line, buffer = buffer.split(b"\n", 1)
+                        if self.on_log:
+                            self.on_log(line.decode("utf-8", errors="replace").rstrip("\r"))
+                elif buffer:
+                    # Python input() prompts do not end with a newline. Emit a quiet partial
+                    # buffer so the browser can present the prompt before sending stdin.
+                    if self.on_log:
+                        self.on_log(buffer.decode("utf-8", errors="replace").rstrip("\r"))
+                    buffer = b""
+                elif process.poll() is not None:
+                    break
+            if buffer and self.on_log:
+                self.on_log(buffer.decode("utf-8", errors="replace").rstrip("\r\n"))
+        finally:
+            selector.close()
 
     def poll(self) -> TaskSnapshot:
         with self._lock:
@@ -155,7 +194,7 @@ class ManagedSubprocess:
         else:
             self._state = "succeeded" if code == 0 else "failed"
 
-    def _require_process(self) -> subprocess.Popen[str]:
+    def _require_process(self) -> subprocess.Popen[bytes]:
         if self._process is None:
             raise RuntimeError("任务尚未启动")
         return self._process

@@ -13,6 +13,26 @@ class AppPaths:
     logs: Path
     outputs: Path
 
+    @property
+    def datasets(self) -> Path:
+        return self.data / "datasets"
+
+    @property
+    def capture_specs(self) -> Path:
+        return self.outputs / "capture-specs"
+
+    @property
+    def models(self) -> Path:
+        return self.data / "models"
+
+    @property
+    def evaluations(self) -> Path:
+        return self.data / "evaluations"
+
+    @property
+    def diagnostics(self) -> Path:
+        return self.outputs / "diagnostics"
+
     @classmethod
     def from_environment(cls) -> AppPaths:
         home = Path.home()
@@ -22,7 +42,18 @@ class AppPaths:
         return cls(data=data, cache=cache, config=config, logs=data / "logs", outputs=data / "outputs")
 
     def ensure(self) -> None:
-        for path in (self.data, self.cache, self.config, self.logs, self.outputs):
+        for path in (
+            self.data,
+            self.cache,
+            self.config,
+            self.logs,
+            self.outputs,
+            self.datasets,
+            self.capture_specs,
+            self.models,
+            self.evaluations,
+            self.diagnostics,
+        ):
             path.mkdir(parents=True, exist_ok=True)
 
 
@@ -48,5 +79,6 @@ def isolated_subprocess_environment(paths: AppPaths | None = None) -> dict[str, 
     env["TORCH_HOME"] = str(paths.cache / "torch")
     env["WANDB_DIR"] = str(paths.data / "wandb")
     env["PYTHONNOUSERSITE"] = "1"
+    env["PYTHONUNBUFFERED"] = "1"
     env.pop("PYTHONPATH", None)
     return env

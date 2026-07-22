@@ -27,6 +27,9 @@ lerobot = [
     "opencv-python-headless>=4.9,<4.14",
     "lerobot[core_scripts,feetech,training] @ git+https://github.com/huggingface/lerobot.git@30da8e687a6dfc617fcd94afc367ac7071c376ce",
 ]
+realsense = [
+    "pyrealsense2>=2.55.1.6486,<2.57",
+]
 dev = [
     "httpx2>=2.7,<2.8",
     "pytest>=8.3,<9",

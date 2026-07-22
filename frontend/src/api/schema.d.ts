@@ -72,6 +72,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/diagnostics/platform": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Diagnose Platform */
+        get: operations["diagnose_platform_api_v1_diagnostics_platform_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/diagnostics/usb": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Diagnose Usb */
+        get: operations["diagnose_usb_api_v1_diagnostics_usb_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/diagnostics/bundles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Diagnostic Bundle */
+        post: operations["create_diagnostic_bundle_api_v1_diagnostics_bundles_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/diagnostics/bundles/{bundle_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download Diagnostic Bundle */
+        get: operations["download_diagnostic_bundle_api_v1_diagnostics_bundles__bundle_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/dashboard": {
         parameters: {
             query?: never;
@@ -226,6 +294,638 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/hardware/profiles/{profile_id}/progress": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Hardware Progress */
+        get: operations["hardware_progress_api_v1_hardware_profiles__profile_id__progress_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hardware/jobs/setup-motors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start Motor Setup */
+        post: operations["start_motor_setup_api_v1_hardware_jobs_setup_motors_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hardware/jobs/calibrate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start Calibration */
+        post: operations["start_calibration_api_v1_hardware_jobs_calibrate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hardware/jobs/teleoperate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start Teleoperation */
+        post: operations["start_teleoperation_api_v1_hardware_jobs_teleoperate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/jobs/{job_id}/input": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send Job Input */
+        post: operations["send_job_input_api_v1_jobs__job_id__input_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hardware/cameras": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Camera Configs */
+        get: operations["list_camera_configs_api_v1_hardware_cameras_get"];
+        put?: never;
+        /** Create Camera Config */
+        post: operations["create_camera_config_api_v1_hardware_cameras_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hardware/cameras/discovery": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Discover Camera Backends */
+        get: operations["discover_camera_backends_api_v1_hardware_cameras_discovery_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hardware/cameras/probe": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Probe Camera */
+        post: operations["probe_camera_api_v1_hardware_cameras_probe_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hardware/cameras/{camera_id}/preview.mjpg": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Preview Camera */
+        get: operations["preview_camera_api_v1_hardware_cameras__camera_id__preview_mjpg_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/capture/recipes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Capture Recipes */
+        get: operations["list_capture_recipes_api_v1_capture_recipes_get"];
+        put?: never;
+        /** Create Capture Recipe */
+        post: operations["create_capture_recipe_api_v1_capture_recipes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/capture/recipes/{recipe_id}/estimate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Estimate Capture */
+        get: operations["estimate_capture_api_v1_capture_recipes__recipe_id__estimate_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/capture/hugging-face/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Hugging Face Status */
+        get: operations["hugging_face_status_api_v1_capture_hugging_face_status_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/datasets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Datasets */
+        get: operations["list_datasets_api_v1_datasets_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/datasets/{dataset_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Dataset */
+        get: operations["get_dataset_api_v1_datasets__dataset_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/datasets/{dataset_id}/episodes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Dataset Episodes */
+        get: operations["list_dataset_episodes_api_v1_datasets__dataset_id__episodes_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/datasets/{dataset_id}/episodes/{episode_index}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Review Dataset Episode */
+        post: operations["review_dataset_episode_api_v1_datasets__dataset_id__episodes__episode_index__review_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/datasets/{dataset_id}/episodes/{episode_index}/timeline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Episode Timeline */
+        get: operations["get_episode_timeline_api_v1_datasets__dataset_id__episodes__episode_index__timeline_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/datasets/{dataset_id}/episodes/{episode_index}/video": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Episode Video */
+        get: operations["get_episode_video_api_v1_datasets__dataset_id__episodes__episode_index__video_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/datasets/{dataset_id}/schema": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Inspect Dataset Schema */
+        get: operations["inspect_dataset_schema_api_v1_datasets__dataset_id__schema_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/datasets/{dataset_id}/derive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Derive Dataset */
+        post: operations["derive_dataset_api_v1_datasets__dataset_id__derive_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/datasets/{dataset_id}/replay-preflight": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Replay Preflight */
+        get: operations["replay_preflight_api_v1_datasets__dataset_id__replay_preflight_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hardware/jobs/replay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start Replay */
+        post: operations["start_replay_api_v1_hardware_jobs_replay_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/training/integrations/wandb": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Wandb Status */
+        get: operations["wandb_status_api_v1_training_integrations_wandb_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/policies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Policies */
+        get: operations["list_policies_api_v1_policies_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/training/resources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Training Resources */
+        get: operations["training_resources_api_v1_training_resources_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/training/recipes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Training Recipes */
+        get: operations["list_training_recipes_api_v1_training_recipes_get"];
+        put?: never;
+        /** Create Training Recipe */
+        post: operations["create_training_recipe_api_v1_training_recipes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/datasets/{dataset_id}/training-preflight": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Training Dataset Preflight */
+        get: operations["training_dataset_preflight_api_v1_datasets__dataset_id__training_preflight_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/training/jobs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start Training */
+        post: operations["start_training_api_v1_training_jobs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/models": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Models */
+        get: operations["list_models_api_v1_models_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/models/{model_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Model */
+        get: operations["get_model_api_v1_models__model_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/models/{model_id}/resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Resume Training */
+        post: operations["resume_training_api_v1_models__model_id__resume_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/models/{model_id}/evaluation-preflight": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Evaluation Preflight */
+        get: operations["evaluation_preflight_api_v1_models__model_id__evaluation_preflight_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/evaluation/jobs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start Evaluation */
+        post: operations["start_evaluation_api_v1_evaluation_jobs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/evaluations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Evaluations */
+        get: operations["list_evaluations_api_v1_evaluations_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/evaluations/{evaluation_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Evaluation */
+        get: operations["get_evaluation_api_v1_evaluations__evaluation_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/evaluations/{evaluation_id}/episodes/{episode_index}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record Evaluation Result */
+        post: operations["record_evaluation_result_api_v1_evaluations__evaluation_id__episodes__episode_index__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/capture/jobs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start Capture */
+        post: operations["start_capture_api_v1_capture_jobs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -241,6 +941,142 @@ export interface components {
             /** Database */
             database: string;
         };
+        /** CameraBackendRead */
+        CameraBackendRead: {
+            /**
+             * Id
+             * @enum {string}
+             */
+            id: "opencv" | "realsense" | "orbbec";
+            /** Title */
+            title: string;
+            /** Dependency Available */
+            dependency_available: boolean;
+            /** Supports Rgb */
+            supports_rgb: boolean;
+            /** Supports Depth */
+            supports_depth: boolean;
+            /**
+             * Recording Support
+             * @enum {string}
+             */
+            recording_support: "full" | "rgb_only";
+            /** Note */
+            note: string;
+        };
+        /** CameraConfigCreate */
+        CameraConfigCreate: {
+            /** Profile Id */
+            profile_id: string;
+            /** Name */
+            name: string;
+            /**
+             * Backend
+             * @default opencv
+             * @enum {string}
+             */
+            backend: "opencv" | "realsense" | "orbbec";
+            /** Path */
+            path: string;
+            /** Device Id */
+            device_id?: string | null;
+            /**
+             * Use Depth
+             * @default false
+             */
+            use_depth: boolean;
+            /**
+             * Width
+             * @default 640
+             */
+            width: number;
+            /**
+             * Height
+             * @default 480
+             */
+            height: number;
+            /**
+             * Fps
+             * @default 30
+             */
+            fps: number;
+            /**
+             * Fourcc
+             * @default MJPG
+             */
+            fourcc: string | null;
+            /**
+             * Rotation
+             * @default 0
+             * @enum {integer}
+             */
+            rotation: 0 | 90 | 180 | 270;
+        };
+        /** CameraConfigListResponse */
+        CameraConfigListResponse: {
+            /** Items */
+            items: components["schemas"]["CameraConfigRead"][];
+        };
+        /** CameraConfigRead */
+        CameraConfigRead: {
+            /** Profile Id */
+            profile_id: string;
+            /** Name */
+            name: string;
+            /**
+             * Backend
+             * @default opencv
+             * @enum {string}
+             */
+            backend: "opencv" | "realsense" | "orbbec";
+            /** Path */
+            path: string;
+            /** Device Id */
+            device_id?: string | null;
+            /**
+             * Use Depth
+             * @default false
+             */
+            use_depth: boolean;
+            /**
+             * Width
+             * @default 640
+             */
+            width: number;
+            /**
+             * Height
+             * @default 480
+             */
+            height: number;
+            /**
+             * Fps
+             * @default 30
+             */
+            fps: number;
+            /**
+             * Fourcc
+             * @default MJPG
+             */
+            fourcc: string | null;
+            /**
+             * Rotation
+             * @default 0
+             * @enum {integer}
+             */
+            rotation: 0 | 90 | 180 | 270;
+            /** Id */
+            id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
         /** CameraDeviceRead */
         CameraDeviceRead: {
             /** Path */
@@ -249,6 +1085,235 @@ export interface components {
             name: string;
             /** Accessible */
             accessible: boolean;
+            /** Stable Path */
+            stable_path?: string | null;
+        };
+        /** CameraDiscoveredRead */
+        CameraDiscoveredRead: {
+            /**
+             * Backend
+             * @enum {string}
+             */
+            backend: "opencv" | "realsense" | "orbbec";
+            /** Device Id */
+            device_id: string;
+            /** Path */
+            path: string;
+            /** Name */
+            name: string;
+            /** Firmware */
+            firmware?: string | null;
+            /** Supports Depth */
+            supports_depth: boolean;
+            /** Accessible */
+            accessible: boolean;
+        };
+        /** CameraDiscoveryResponse */
+        CameraDiscoveryResponse: {
+            /** Backends */
+            backends: components["schemas"]["CameraBackendRead"][];
+            /** Devices */
+            devices: components["schemas"]["CameraDiscoveredRead"][];
+        };
+        /** CameraProbeRequest */
+        CameraProbeRequest: {
+            /**
+             * Backend
+             * @default opencv
+             * @enum {string}
+             */
+            backend: "opencv" | "realsense" | "orbbec";
+            /** Path */
+            path: string;
+            /** Device Id */
+            device_id?: string | null;
+            /**
+             * Use Depth
+             * @default false
+             */
+            use_depth: boolean;
+            /**
+             * Width
+             * @default 640
+             */
+            width: number;
+            /**
+             * Height
+             * @default 480
+             */
+            height: number;
+            /**
+             * Fps
+             * @default 30
+             */
+            fps: number;
+            /**
+             * Fourcc
+             * @default MJPG
+             */
+            fourcc: string | null;
+            /**
+             * Rotation
+             * @default 0
+             * @enum {integer}
+             */
+            rotation: 0 | 90 | 180 | 270;
+        };
+        /** CameraProbeResponse */
+        CameraProbeResponse: {
+            /** Frame Received */
+            frame_received: boolean;
+            /**
+             * Depth Frame Received
+             * @default false
+             */
+            depth_frame_received: boolean;
+            /**
+             * Backend
+             * @enum {string}
+             */
+            backend: "opencv" | "realsense" | "orbbec";
+            /** Dependency Available */
+            dependency_available: boolean;
+            /** Width */
+            width: number;
+            /** Height */
+            height: number;
+            /** Fps */
+            fps: number;
+            /** Fourcc */
+            fourcc: string;
+        };
+        /** CaptureEstimateResponse */
+        CaptureEstimateResponse: {
+            /** Estimated Bytes */
+            estimated_bytes: number;
+            /** Available Bytes */
+            available_bytes: number;
+            /** Enough Space */
+            enough_space: boolean;
+            /** Basis */
+            basis: string;
+        };
+        /** CaptureRecipeCreate */
+        CaptureRecipeCreate: {
+            /** Name */
+            name: string;
+            /** Profile Id */
+            profile_id: string;
+            /** Repo Id */
+            repo_id: string;
+            /** Task */
+            task: string;
+            /**
+             * Episode Count
+             * @default 5
+             */
+            episode_count: number;
+            /**
+             * Episode Duration S
+             * @default 30
+             */
+            episode_duration_s: number;
+            /**
+             * Reset Duration S
+             * @default 10
+             */
+            reset_duration_s: number;
+            /**
+             * Fps
+             * @default 30
+             * @enum {integer}
+             */
+            fps: 15 | 20 | 30 | 60;
+            /** Camera Ids */
+            camera_ids: string[];
+            /**
+             * Push To Hub
+             * @default false
+             */
+            push_to_hub: boolean;
+            /**
+             * Hub Private
+             * @default true
+             */
+            hub_private: boolean;
+        };
+        /** CaptureRecipeListResponse */
+        CaptureRecipeListResponse: {
+            /** Items */
+            items: components["schemas"]["CaptureRecipeRead"][];
+        };
+        /** CaptureRecipeRead */
+        CaptureRecipeRead: {
+            /** Name */
+            name: string;
+            /** Profile Id */
+            profile_id: string;
+            /** Repo Id */
+            repo_id: string;
+            /** Task */
+            task: string;
+            /**
+             * Episode Count
+             * @default 5
+             */
+            episode_count: number;
+            /**
+             * Episode Duration S
+             * @default 30
+             */
+            episode_duration_s: number;
+            /**
+             * Reset Duration S
+             * @default 10
+             */
+            reset_duration_s: number;
+            /**
+             * Fps
+             * @default 30
+             * @enum {integer}
+             */
+            fps: 15 | 20 | 30 | 60;
+            /** Camera Ids */
+            camera_ids: string[];
+            /**
+             * Push To Hub
+             * @default false
+             */
+            push_to_hub: boolean;
+            /**
+             * Hub Private
+             * @default true
+             */
+            hub_private: boolean;
+            /** Id */
+            id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** CaptureStart */
+        CaptureStart: {
+            /** Recipe Id */
+            recipe_id: string;
+            /**
+             * Mode
+             * @default new
+             * @enum {string}
+             */
+            mode: "new" | "resume";
+            /** Dataset Id */
+            dataset_id?: string | null;
+            /** Confirm Safety */
+            confirm_safety: boolean;
         };
         /** CheckRead */
         CheckRead: {
@@ -312,6 +1377,136 @@ export interface components {
              */
             status: "current" | "locked" | "available";
         };
+        /** DatasetCameraRead */
+        DatasetCameraRead: {
+            /** Config Id */
+            config_id: string;
+            /** Feature Key */
+            feature_key: string;
+            /** Depth Feature Key */
+            depth_feature_key?: string | null;
+            /** Name */
+            name: string;
+            /**
+             * Backend
+             * @default opencv
+             * @enum {string}
+             */
+            backend: "opencv" | "realsense" | "orbbec";
+            /** Path */
+            path: string;
+            /** Device Id */
+            device_id?: string | null;
+            /**
+             * Use Depth
+             * @default false
+             */
+            use_depth: boolean;
+            /** Width */
+            width: number;
+            /** Height */
+            height: number;
+            /** Fps */
+            fps: number;
+        };
+        /** DatasetListResponse */
+        DatasetListResponse: {
+            /** Items */
+            items: components["schemas"]["DatasetRead"][];
+        };
+        /** DatasetRead */
+        DatasetRead: {
+            /** Schema Version */
+            schema_version: number;
+            /** Id */
+            id: string;
+            /** Repo Id */
+            repo_id: string;
+            /** Root */
+            root: string;
+            /** Task */
+            task: string;
+            /** Profile Id */
+            profile_id: string;
+            /** Recipe Id */
+            recipe_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "preparing" | "recording" | "finalizing" | "ready" | "interrupted" | "failed" | "uploading" | "uploaded";
+            /** Num Episodes */
+            num_episodes: number;
+            /** Num Frames */
+            num_frames: number;
+            /** Size Bytes */
+            size_bytes: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Last Job Id */
+            last_job_id?: string | null;
+            /** Hub Url */
+            hub_url?: string | null;
+            /** Last Error */
+            last_error?: string | null;
+            /** Camera Bindings */
+            camera_bindings?: components["schemas"]["DatasetCameraRead"][];
+            /**
+             * Last Session Planned Episodes
+             * @default 0
+             */
+            last_session_planned_episodes: number;
+            /**
+             * Last Session Saved Episodes
+             * @default 0
+             */
+            last_session_saved_episodes: number;
+            /** Source Dataset Id */
+            source_dataset_id?: string | null;
+            /** Derivation */
+            derivation?: {
+                [key: string]: unknown;
+            } | null;
+        };
+        /** DatasetSchemaCheckRead */
+        DatasetSchemaCheckRead: {
+            /** Code */
+            code: string;
+            /** Title */
+            title: string;
+            /** Passed */
+            passed: boolean;
+            /** Summary */
+            summary: string;
+        };
+        /** DatasetSchemaResponse */
+        DatasetSchemaResponse: {
+            /** Dataset Id */
+            dataset_id: string;
+            /** Profile Id */
+            profile_id: string;
+            /** Compatible */
+            compatible: boolean;
+            /** Checks */
+            checks: components["schemas"]["DatasetSchemaCheckRead"][];
+        };
+        /** DerivedDatasetCreate */
+        DerivedDatasetCreate: {
+            /** Repo Id */
+            repo_id: string;
+            /** Include Labels */
+            include_labels?: ("keep" | "pending")[];
+            /** Confirm Exclusions */
+            confirm_exclusions: boolean;
+        };
         /** DevicesRead */
         DevicesRead: {
             /** Serial */
@@ -322,6 +1517,100 @@ export interface components {
             camera_test?: {
                 [key: string]: unknown;
             } | null;
+        };
+        /** DiagnosticBundleRead */
+        DiagnosticBundleRead: {
+            /** Id */
+            id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Filename */
+            filename: string;
+            /** Size Bytes */
+            size_bytes: number;
+            /** Redacted */
+            redacted: boolean;
+            /** Download Url */
+            download_url: string;
+        };
+        /** EpisodeListResponse */
+        EpisodeListResponse: {
+            /** Dataset Id */
+            dataset_id: string;
+            /** Fps */
+            fps: number;
+            /** Items */
+            items: components["schemas"]["EpisodeRead"][];
+            /** Review Counts */
+            review_counts: {
+                [key: string]: number;
+            };
+        };
+        /** EpisodeRead */
+        EpisodeRead: {
+            /** Episode Index */
+            episode_index: number;
+            /** Length */
+            length: number;
+            /** Duration S */
+            duration_s: number;
+            /** Tasks */
+            tasks: string[];
+            /**
+             * Label
+             * @enum {string}
+             */
+            label: "keep" | "discard" | "pending";
+            /** Note */
+            note: string;
+            /** Video Streams */
+            video_streams: components["schemas"]["EpisodeVideoRead"][];
+        };
+        /** EpisodeReviewCreate */
+        EpisodeReviewCreate: {
+            /**
+             * Label
+             * @enum {string}
+             */
+            label: "keep" | "discard" | "pending";
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+        };
+        /** EpisodeTimelineResponse */
+        EpisodeTimelineResponse: {
+            /** Dataset Id */
+            dataset_id: string;
+            /** Episode Index */
+            episode_index: number;
+            /** Fps */
+            fps: number;
+            /** Total Frames */
+            total_frames: number;
+            /** Sampled Frames */
+            sampled_frames: number;
+            /** State Names */
+            state_names: string[];
+            /** Action Names */
+            action_names: string[];
+            /** Samples */
+            samples: components["schemas"]["TimelineSampleRead"][];
+        };
+        /** EpisodeVideoRead */
+        EpisodeVideoRead: {
+            /** Key */
+            key: string;
+            /** Name */
+            name: string;
+            /** From Timestamp */
+            from_timestamp: number;
+            /** To Timestamp */
+            to_timestamp: number;
         };
         /** ErrorResponse */
         ErrorResponse: {
@@ -338,9 +1627,139 @@ export interface components {
             /** Trace Id */
             trace_id: string;
         };
+        /** EvaluationEpisodeResultRead */
+        EvaluationEpisodeResultRead: {
+            /** Episode Index */
+            episode_index: number;
+            /** Success */
+            success: boolean;
+            /** Note */
+            note: string;
+        };
+        /** EvaluationListResponse */
+        EvaluationListResponse: {
+            /** Items */
+            items: components["schemas"]["EvaluationRead"][];
+        };
+        /** EvaluationRead */
+        EvaluationRead: {
+            /** Schema Version */
+            schema_version: number;
+            /** Id */
+            id: string;
+            /** Model Id */
+            model_id: string;
+            /** Profile Id */
+            profile_id: string;
+            /** Dataset Id */
+            dataset_id: string;
+            /** Task */
+            task: string;
+            /** Num Episodes */
+            num_episodes: number;
+            /** Episode Duration S */
+            episode_duration_s: number;
+            /** Reset Duration S */
+            reset_duration_s: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "preparing" | "waiting_for_user" | "running" | "awaiting_review" | "completed" | "interrupted" | "failed";
+            /** Results */
+            results: components["schemas"]["EvaluationEpisodeResultRead"][];
+            /** Success Rate */
+            success_rate?: number | null;
+            /** Last Job Id */
+            last_job_id?: string | null;
+            /** Last Error */
+            last_error?: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** EvaluationResultCreate */
+        EvaluationResultCreate: {
+            /** Success */
+            success: boolean;
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+        };
+        /** EvaluationStart */
+        EvaluationStart: {
+            /** Model Id */
+            model_id: string;
+            /** Profile Id */
+            profile_id: string;
+            /** Repo Id */
+            repo_id: string;
+            /** Task */
+            task: string;
+            /**
+             * Num Episodes
+             * @default 5
+             */
+            num_episodes: number;
+            /**
+             * Episode Duration S
+             * @default 30
+             */
+            episode_duration_s: number;
+            /**
+             * Reset Duration S
+             * @default 10
+             */
+            reset_duration_s: number;
+            /** Confirm Safety */
+            confirm_safety: boolean;
+        };
+        /** HardwareCheckpointRead */
+        HardwareCheckpointRead: {
+            /**
+             * Operation
+             * @enum {string}
+             */
+            operation: "setup_motors" | "calibrate" | "teleoperate";
+            /** Role */
+            role: ("leader" | "follower") | null;
+            /** Completed */
+            completed: boolean;
+            latest_job?: components["schemas"]["JobRead"] | null;
+        };
+        /** HardwareJobInput */
+        HardwareJobInput: {
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "continue" | "recalibrate" | "finish_episode" | "discard_episode" | "stop_session" | "begin_replay" | "stop_replay" | "begin_evaluation" | "stop_evaluation";
+        };
+        /** HardwareJobStart */
+        HardwareJobStart: {
+            /** Profile Id */
+            profile_id: string;
+            /** Role */
+            role?: ("leader" | "follower") | null;
+            /** Confirm Safety */
+            confirm_safety: boolean;
+        };
         /** HardwarePreflightResponse */
         HardwarePreflightResponse: {
             profile: components["schemas"]["HardwareProfileRead"];
+            /** Resolved Ports */
+            resolved_ports: {
+                [key: string]: string;
+            };
             /** Ready */
             ready: boolean;
             /** Hardware Writes Enabled */
@@ -360,10 +1779,20 @@ export interface components {
              * @constant
              */
             model: "so101";
+            /**
+             * Kit Variant
+             * @default standard
+             * @enum {string}
+             */
+            kit_variant: "standard" | "pro";
             /** Leader Port */
             leader_port: string;
             /** Follower Port */
             follower_port: string;
+            /** Leader Serial Number */
+            leader_serial_number?: string | null;
+            /** Follower Serial Number */
+            follower_serial_number?: string | null;
             /**
              * Leader Voltage
              * @default 5
@@ -372,10 +1801,10 @@ export interface components {
             leader_voltage: 5;
             /**
              * Follower Voltage
-             * @default 12
-             * @constant
+             * @default 5
+             * @enum {integer}
              */
-            follower_voltage: 12;
+            follower_voltage: 5 | 12;
             safety_confirmations: components["schemas"]["HardwareSafetyConfirmations"];
         };
         /** HardwareProfileListResponse */
@@ -393,10 +1822,20 @@ export interface components {
              * @constant
              */
             model: "so101";
+            /**
+             * Kit Variant
+             * @default standard
+             * @enum {string}
+             */
+            kit_variant: "standard" | "pro";
             /** Leader Port */
             leader_port: string;
             /** Follower Port */
             follower_port: string;
+            /** Leader Serial Number */
+            leader_serial_number?: string | null;
+            /** Follower Serial Number */
+            follower_serial_number?: string | null;
             /**
              * Leader Voltage
              * @default 5
@@ -405,10 +1844,10 @@ export interface components {
             leader_voltage: 5;
             /**
              * Follower Voltage
-             * @default 12
-             * @constant
+             * @default 5
+             * @enum {integer}
              */
-            follower_voltage: 12;
+            follower_voltage: 5 | 12;
             safety_confirmations: components["schemas"]["HardwareSafetyConfirmations"];
             /** Id */
             id: string;
@@ -422,6 +1861,13 @@ export interface components {
              * Format: date-time
              */
             updated_at: string;
+        };
+        /** HardwareProgressResponse */
+        HardwareProgressResponse: {
+            /** Profile Id */
+            profile_id: string;
+            /** Checkpoints */
+            checkpoints: components["schemas"]["HardwareCheckpointRead"][];
         };
         /** HardwareSafetyConfirmations */
         HardwareSafetyConfirmations: {
@@ -445,6 +1891,34 @@ export interface components {
             service: string;
             /** Version */
             version: string;
+        };
+        /** HuggingFaceStatusResponse */
+        HuggingFaceStatusResponse: {
+            /** Package Available */
+            package_available: boolean;
+            /** Authenticated */
+            authenticated: boolean;
+            /**
+             * Token Source
+             * @enum {string}
+             */
+            token_source: "environment_or_cache" | "none";
+            /** Note */
+            note: string;
+        };
+        /** IntegrationStatusResponse */
+        IntegrationStatusResponse: {
+            /** Package Available */
+            package_available: boolean;
+            /** Authenticated */
+            authenticated: boolean;
+            /**
+             * Token Source
+             * @enum {string}
+             */
+            token_source: "environment_or_cache" | "none";
+            /** Note */
+            note: string;
         };
         /** JobEventListResponse */
         JobEventListResponse: {
@@ -546,6 +2020,149 @@ export interface components {
              */
             step_delay_ms: number;
         };
+        /** ModelListResponse */
+        ModelListResponse: {
+            /** Items */
+            items: components["schemas"]["ModelRead"][];
+        };
+        /** ModelRead */
+        ModelRead: {
+            /** Schema Version */
+            schema_version: number;
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Training Recipe Id */
+            training_recipe_id: string;
+            /** Dataset Id */
+            dataset_id: string;
+            /** Dataset Repo Id */
+            dataset_repo_id: string;
+            /** Profile Id */
+            profile_id: string;
+            /** Policy Type */
+            policy_type: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "preparing" | "training" | "ready" | "interrupted" | "failed" | "uploaded";
+            /** Output Dir */
+            output_dir: string;
+            /** Resolved Config Path */
+            resolved_config_path: string;
+            /** Latest Checkpoint */
+            latest_checkpoint?: string | null;
+            /** Metrics */
+            metrics: {
+                [key: string]: unknown;
+            };
+            /** Hub Url */
+            hub_url?: string | null;
+            /** Last Job Id */
+            last_job_id?: string | null;
+            /** Last Error */
+            last_error?: string | null;
+            /** Size Bytes */
+            size_bytes: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** ModelResume */
+        ModelResume: {
+            /** Confirm Resources */
+            confirm_resources: boolean;
+        };
+        /** NetworkRead */
+        NetworkRead: {
+            /** Bind Host */
+            bind_host: string;
+            /** Local Only */
+            local_only: boolean;
+            /** Allowed Origins */
+            allowed_origins: string[];
+            /** Authentication Enabled */
+            authentication_enabled: boolean;
+        };
+        /** PlatformReportResponse */
+        PlatformReportResponse: {
+            /** System */
+            system: string;
+            /** Architecture */
+            architecture: string;
+            /** Kernel */
+            kernel: string;
+            /** Distribution */
+            distribution: string;
+            /** Is Jetson */
+            is_jetson: boolean;
+            /** Device Model */
+            device_model?: string | null;
+            /** Tegra Release */
+            tegra_release?: string | null;
+            /**
+             * Support Level
+             * @enum {string}
+             */
+            support_level: "supported_x86_64" | "documented_unverified" | "unsupported";
+            /** Blockers */
+            blockers: string[];
+            /** Warnings */
+            warnings: string[];
+            /** Guide */
+            guide: string;
+        };
+        /** PolicyListResponse */
+        PolicyListResponse: {
+            /** Items */
+            items: components["schemas"]["PolicyRead"][];
+        };
+        /** PolicyRead */
+        PolicyRead: {
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "act" | "diffusion" | "smolvla" | "pi0" | "pi05" | "groot";
+            /** Name */
+            name: string;
+            /** Family */
+            family: string;
+            /** Summary */
+            summary: string;
+            /** Minimum Vram Gb */
+            minimum_vram_gb: number;
+            /** Supports Fresh Training */
+            supports_fresh_training: boolean;
+            /** Supports Peft */
+            supports_peft: boolean;
+            /** Beginner Recommended */
+            beginner_recommended: boolean;
+            /** Available */
+            available: boolean;
+            /** Missing Dependencies */
+            missing_dependencies: string[];
+        };
+        /** ReplayStart */
+        ReplayStart: {
+            /** Dataset Id */
+            dataset_id: string;
+            /** Episode Index */
+            episode_index: number;
+            /** Profile Id */
+            profile_id: string;
+            /** Confirm Safety */
+            confirm_safety: boolean;
+        };
         /** SerialDeviceRead */
         SerialDeviceRead: {
             /** Path */
@@ -584,6 +2201,7 @@ export interface components {
             /** Hardware Writes Enabled */
             hardware_writes_enabled: boolean;
             paths: components["schemas"]["AppPathRead"];
+            network: components["schemas"]["NetworkRead"];
         };
         /** SystemReportResponse */
         SystemReportResponse: {
@@ -609,6 +2227,234 @@ export interface components {
             lerobot_capabilities?: {
                 [key: string]: unknown;
             } | null;
+        };
+        /** TimelineSampleRead */
+        TimelineSampleRead: {
+            /** T */
+            t: number;
+            /** State */
+            state?: number[] | null;
+            /** Action */
+            action?: number[] | null;
+        };
+        /** TrainingRecipeCreate */
+        TrainingRecipeCreate: {
+            /** Name */
+            name: string;
+            /** Dataset Id */
+            dataset_id: string;
+            /**
+             * Policy Type
+             * @default act
+             * @enum {string}
+             */
+            policy_type: "act" | "diffusion" | "smolvla" | "pi0" | "pi05" | "groot";
+            /**
+             * Steps
+             * @default 100000
+             */
+            steps: number;
+            /**
+             * Batch Size
+             * @default 8
+             */
+            batch_size: number;
+            /**
+             * Save Freq
+             * @default 20000
+             */
+            save_freq: number;
+            /**
+             * Log Freq
+             * @default 200
+             */
+            log_freq: number;
+            /**
+             * Num Workers
+             * @default 4
+             */
+            num_workers: number;
+            /**
+             * Device
+             * @default cuda
+             * @enum {string}
+             */
+            device: "cuda" | "cpu";
+            /**
+             * Use Amp
+             * @default false
+             */
+            use_amp: boolean;
+            /**
+             * Wandb Enabled
+             * @default false
+             */
+            wandb_enabled: boolean;
+            /**
+             * Wandb Project
+             * @default armcanvas
+             */
+            wandb_project: string;
+            /**
+             * Push To Hub
+             * @default false
+             */
+            push_to_hub: boolean;
+            /** Model Repo Id */
+            model_repo_id?: string | null;
+            /** Pretrained Model */
+            pretrained_model?: string | null;
+            /**
+             * Peft Enabled
+             * @default false
+             */
+            peft_enabled: boolean;
+            /**
+             * Peft Rank
+             * @default 16
+             */
+            peft_rank: number;
+        };
+        /** TrainingRecipeListResponse */
+        TrainingRecipeListResponse: {
+            /** Items */
+            items: components["schemas"]["TrainingRecipeRead"][];
+        };
+        /** TrainingRecipeRead */
+        TrainingRecipeRead: {
+            /** Name */
+            name: string;
+            /** Dataset Id */
+            dataset_id: string;
+            /**
+             * Policy Type
+             * @default act
+             * @enum {string}
+             */
+            policy_type: "act" | "diffusion" | "smolvla" | "pi0" | "pi05" | "groot";
+            /**
+             * Steps
+             * @default 100000
+             */
+            steps: number;
+            /**
+             * Batch Size
+             * @default 8
+             */
+            batch_size: number;
+            /**
+             * Save Freq
+             * @default 20000
+             */
+            save_freq: number;
+            /**
+             * Log Freq
+             * @default 200
+             */
+            log_freq: number;
+            /**
+             * Num Workers
+             * @default 4
+             */
+            num_workers: number;
+            /**
+             * Device
+             * @default cuda
+             * @enum {string}
+             */
+            device: "cuda" | "cpu";
+            /**
+             * Use Amp
+             * @default false
+             */
+            use_amp: boolean;
+            /**
+             * Wandb Enabled
+             * @default false
+             */
+            wandb_enabled: boolean;
+            /**
+             * Wandb Project
+             * @default armcanvas
+             */
+            wandb_project: string;
+            /**
+             * Push To Hub
+             * @default false
+             */
+            push_to_hub: boolean;
+            /** Model Repo Id */
+            model_repo_id?: string | null;
+            /** Pretrained Model */
+            pretrained_model?: string | null;
+            /**
+             * Peft Enabled
+             * @default false
+             */
+            peft_enabled: boolean;
+            /**
+             * Peft Rank
+             * @default 16
+             */
+            peft_rank: number;
+            /** Id */
+            id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** TrainingResourceResponse */
+        TrainingResourceResponse: {
+            /** Policy Type */
+            policy_type: string;
+            /** Device */
+            device: string;
+            /** Ready */
+            ready: boolean;
+            /** Checks */
+            checks: components["schemas"]["DatasetSchemaCheckRead"][];
+        };
+        /** TrainingStart */
+        TrainingStart: {
+            /** Recipe Id */
+            recipe_id: string;
+            /** Confirm Resources */
+            confirm_resources: boolean;
+        };
+        /** UsbCameraEstimateRead */
+        UsbCameraEstimateRead: {
+            /** Id */
+            id?: string | null;
+            /** Name */
+            name?: string | null;
+            /** Backend */
+            backend: string;
+            /** Estimated Mbps */
+            estimated_mbps: number;
+        };
+        /** UsbReportResponse */
+        UsbReportResponse: {
+            /** Usbfs Memory Mb */
+            usbfs_memory_mb?: number | null;
+            /** Recommended Usbfs Memory Mb */
+            recommended_usbfs_memory_mb: number;
+            /** Configured Cameras */
+            configured_cameras: components["schemas"]["UsbCameraEstimateRead"][];
+            /** Estimated Total Mbps */
+            estimated_total_mbps: number;
+            /** Estimate Note */
+            estimate_note: string;
+            /** Topology */
+            topology?: string | null;
+            /** Warnings */
+            warnings: string[];
         };
     };
     responses: never;
@@ -776,6 +2622,196 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CompatibilityResponse"];
+                };
+            };
+            /** @description 资源不存在 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 资源正忙 */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 请求校验失败 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    diagnose_platform_api_v1_diagnostics_platform_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformReportResponse"];
+                };
+            };
+            /** @description 资源不存在 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 资源正忙 */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 请求校验失败 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    diagnose_usb_api_v1_diagnostics_usb_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UsbReportResponse"];
+                };
+            };
+            /** @description 资源不存在 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 资源正忙 */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 请求校验失败 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    create_diagnostic_bundle_api_v1_diagnostics_bundles_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DiagnosticBundleRead"];
+                };
+            };
+            /** @description 资源不存在 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 资源正忙 */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 请求校验失败 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    download_diagnostic_bundle_api_v1_diagnostics_bundles__bundle_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bundle_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
                 };
             };
             /** @description 资源不存在 */
@@ -1266,6 +3302,2007 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HardwarePreflightResponse"];
+                };
+            };
+            /** @description 资源不存在 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 资源正忙 */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 请求校验失败 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    hardware_progress_api_v1_hardware_profiles__profile_id__progress_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                profile_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HardwareProgressResponse"];
+                };
+            };
+            /** @description 资源不存在 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 资源正忙 */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 请求校验失败 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    start_motor_setup_api_v1_hardware_jobs_setup_motors_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HardwareJobStart"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobRead"];
+                };
+            };
+            /** @description 资源不存在 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 资源正忙 */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 请求校验失败 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    start_calibration_api_v1_hardware_jobs_calibrate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HardwareJobStart"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobRead"];
+                };
+            };
+            /** @description 资源不存在 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 资源正忙 */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 请求校验失败 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    start_teleoperation_api_v1_hardware_jobs_teleoperate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HardwareJobStart"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobRead"];
+                };
+            };
+            /** @description 资源不存在 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 资源正忙 */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 请求校验失败 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    send_job_input_api_v1_jobs__job_id__input_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HardwareJobInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobRead"];
+                };
+            };
+            /** @description 资源不存在 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 资源正忙 */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 请求校验失败 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_camera_configs_api_v1_hardware_cameras_get: {
+        parameters: {
+            query?: {
+                profile_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CameraConfigListResponse"];
+                };
+            };
+            /** @description 资源不存在 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 资源正忙 */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 请求校验失败 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    create_camera_config_api_v1_hardware_cameras_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CameraConfigCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CameraConfigRead"];
+                };
+            };
+            /** @description 资源不存在 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 资源正忙 */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 请求校验失败 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    discover_camera_backends_api_v1_hardware_cameras_discovery_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CameraDiscoveryResponse"];
+                };
+            };
+            /** @description 资源不存在 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 资源正忙 */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 请求校验失败 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    probe_camera_api_v1_hardware_cameras_probe_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CameraProbeRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CameraProbeResponse"];
+                };
+            };
+            /** @description 资源不存在 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 资源正忙 */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 请求校验失败 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    preview_camera_api_v1_hardware_cameras__camera_id__preview_mjpg_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                camera_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description 资源不存在 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 资源正忙 */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 请求校验失败 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_capture_recipes_api_v1_capture_recipes_get: {
+        parameters: {
+            query?: {
+                profile_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaptureRecipeListResponse"];
+                };
+            };
+            /** @description 资源不存在 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 资源正忙 */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 请求校验失败 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    create_capture_recipe_api_v1_capture_recipes_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CaptureRecipeCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaptureRecipeRead"];
+                };
+            };
+            /** @description 资源不存在 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 资源正忙 */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 请求校验失败 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    estimate_capture_api_v1_capture_recipes__recipe_id__estimate_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recipe_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaptureEstimateResponse"];
+                };
+            };
+            /** @description 资源不存在 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 资源正忙 */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 请求校验失败 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    hugging_face_status_api_v1_capture_hugging_face_status_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HuggingFaceStatusResponse"];
+                };
+            };
+            /** @description 资源不存在 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 资源正忙 */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 请求校验失败 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_datasets_api_v1_datasets_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DatasetListResponse"];
+                };
+            };
+            /** @description 资源不存在 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 资源正忙 */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 请求校验失败 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_dataset_api_v1_datasets__dataset_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dataset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DatasetRead"];
+                };
+            };
+            /** @description 资源不存在 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 资源正忙 */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 请求校验失败 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_dataset_episodes_api_v1_datasets__dataset_id__episodes_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dataset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EpisodeListResponse"];
+                };
+            };
+            /** @description 资源不存在 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 资源正忙 */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 请求校验失败 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    review_dataset_episode_api_v1_datasets__dataset_id__episodes__episode_index__review_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dataset_id: string;
+                episode_index: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EpisodeReviewCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EpisodeRead"];
+                };
+            };
+            /** @description 资源不存在 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 资源正忙 */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 请求校验失败 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_episode_timeline_api_v1_datasets__dataset_id__episodes__episode_index__timeline_get: {
+        parameters: {
+            query?: {
+                max_points?: number;
+            };
+            header?: never;
+            path: {
+                dataset_id: string;
+                episode_index: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EpisodeTimelineResponse"];
+                };
+            };
+            /** @description 资源不存在 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 资源正忙 */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 请求校验失败 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_episode_video_api_v1_datasets__dataset_id__episodes__episode_index__video_get: {
+        parameters: {
+            query: {
+                key: string;
+            };
+            header?: never;
+            path: {
+                dataset_id: string;
+                episode_index: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description 资源不存在 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 资源正忙 */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 请求校验失败 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    inspect_dataset_schema_api_v1_datasets__dataset_id__schema_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dataset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DatasetSchemaResponse"];
+                };
+            };
+            /** @description 资源不存在 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 资源正忙 */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 请求校验失败 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    derive_dataset_api_v1_datasets__dataset_id__derive_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dataset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DerivedDatasetCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobRead"];
+                };
+            };
+            /** @description 资源不存在 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 资源正忙 */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 请求校验失败 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    replay_preflight_api_v1_datasets__dataset_id__replay_preflight_get: {
+        parameters: {
+            query: {
+                profile_id: string;
+            };
+            header?: never;
+            path: {
+                dataset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DatasetSchemaResponse"];
+                };
+            };
+            /** @description 资源不存在 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 资源正忙 */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 请求校验失败 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    start_replay_api_v1_hardware_jobs_replay_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReplayStart"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobRead"];
+                };
+            };
+            /** @description 资源不存在 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 资源正忙 */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 请求校验失败 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    wandb_status_api_v1_training_integrations_wandb_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntegrationStatusResponse"];
+                };
+            };
+            /** @description 资源不存在 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 资源正忙 */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 请求校验失败 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_policies_api_v1_policies_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PolicyListResponse"];
+                };
+            };
+            /** @description 资源不存在 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 资源正忙 */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 请求校验失败 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    training_resources_api_v1_training_resources_get: {
+        parameters: {
+            query: {
+                policy_type: string;
+                device?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrainingResourceResponse"];
+                };
+            };
+            /** @description 资源不存在 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 资源正忙 */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 请求校验失败 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_training_recipes_api_v1_training_recipes_get: {
+        parameters: {
+            query?: {
+                dataset_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrainingRecipeListResponse"];
+                };
+            };
+            /** @description 资源不存在 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 资源正忙 */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 请求校验失败 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    create_training_recipe_api_v1_training_recipes_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TrainingRecipeCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrainingRecipeRead"];
+                };
+            };
+            /** @description 资源不存在 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 资源正忙 */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 请求校验失败 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    training_dataset_preflight_api_v1_datasets__dataset_id__training_preflight_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dataset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DatasetSchemaResponse"];
+                };
+            };
+            /** @description 资源不存在 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 资源正忙 */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 请求校验失败 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    start_training_api_v1_training_jobs_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TrainingStart"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobRead"];
+                };
+            };
+            /** @description 资源不存在 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 资源正忙 */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 请求校验失败 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_models_api_v1_models_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModelListResponse"];
+                };
+            };
+            /** @description 资源不存在 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 资源正忙 */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 请求校验失败 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_model_api_v1_models__model_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                model_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModelRead"];
+                };
+            };
+            /** @description 资源不存在 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 资源正忙 */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 请求校验失败 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    resume_training_api_v1_models__model_id__resume_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                model_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ModelResume"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobRead"];
+                };
+            };
+            /** @description 资源不存在 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 资源正忙 */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 请求校验失败 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    evaluation_preflight_api_v1_models__model_id__evaluation_preflight_get: {
+        parameters: {
+            query: {
+                profile_id: string;
+            };
+            header?: never;
+            path: {
+                model_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DatasetSchemaResponse"];
+                };
+            };
+            /** @description 资源不存在 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 资源正忙 */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 请求校验失败 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    start_evaluation_api_v1_evaluation_jobs_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EvaluationStart"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobRead"];
+                };
+            };
+            /** @description 资源不存在 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 资源正忙 */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 请求校验失败 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_evaluations_api_v1_evaluations_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvaluationListResponse"];
+                };
+            };
+            /** @description 资源不存在 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 资源正忙 */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 请求校验失败 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_evaluation_api_v1_evaluations__evaluation_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                evaluation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvaluationRead"];
+                };
+            };
+            /** @description 资源不存在 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 资源正忙 */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 请求校验失败 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    record_evaluation_result_api_v1_evaluations__evaluation_id__episodes__episode_index__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                evaluation_id: string;
+                episode_index: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EvaluationResultCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvaluationRead"];
+                };
+            };
+            /** @description 资源不存在 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 资源正忙 */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 请求校验失败 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    start_capture_api_v1_capture_jobs_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CaptureStart"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobRead"];
                 };
             };
             /** @description 资源不存在 */

@@ -17,7 +17,7 @@ test("Mock 长任务在页面刷新后继续并重新订阅", async ({ page }) =
   await page.getByRole("button", { name: "启动安全演示" }).click();
   await expect(page).toHaveURL(/\/tasks\?job=/);
   await expect(page.getByRole("heading", { name: "任务中心" })).toBeVisible();
-  await expect(page.getByText("hardware_access = false", { exact: false })).toBeVisible();
+  await expect(page.getByText("真实硬件访问：未启用", { exact: false })).toBeVisible();
 
   await page.reload();
   await expect(page.getByRole("heading", { name: "任务中心" })).toBeVisible();

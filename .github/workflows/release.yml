@@ -1,0 +1,57 @@
+name: Release
+
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+
+permissions:
+  contents: write
+
+jobs:
+  verify-and-package:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/pyproject.toml
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: 安装软件验收依赖
+        run: |
+          python -m pip install -e './backend[dev]'
+          npm --prefix frontend ci
+      - name: 软件验收
+        run: |
+          pytest backend/tests
+          ruff check backend/src backend/tests
+          armcanvas-export-openapi --output /tmp/openapi.json
+          cmp /tmp/openapi.json backend/openapi.json
+          npm --prefix frontend run typecheck
+          npm --prefix frontend run lint
+          npm --prefix frontend run test
+          npm --prefix frontend run build
+      - name: 生成源码包和校验值
+        run: ./scripts/package_release.sh "${GITHUB_REF_NAME}"
+      - name: 创建 GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            printf '# ArmCanvas %s\n\n' "$GITHUB_REF_NAME"
+            printf '## 变更\n\n'
+            cat CHANGELOG.md
+            printf '\n## 兼容矩阵\n\n'
+            cat docs/compatibility.md
+            printf '\n## 已知问题\n\n'
+            cat docs/releases/known-issues.md
+            printf '\n## 升级、迁移与回滚\n\n'
+            cat docs/releases/upgrade-and-rollback.md
+          } > /tmp/armcanvas-release-notes.md
+          gh release create "$GITHUB_REF_NAME" dist/*.tar.gz dist/*.sha256 \
+            --notes-file /tmp/armcanvas-release-notes.md --verify-tag

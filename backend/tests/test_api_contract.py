@@ -16,6 +16,10 @@ def test_health_system_info_and_openapi_contract(app_client: TestClient) -> None
     schema = app_client.get("/api/openapi.json").json()
     required_paths = {
         "/api/v1/system/checks",
+        "/api/v1/diagnostics/platform",
+        "/api/v1/diagnostics/usb",
+        "/api/v1/diagnostics/bundles",
+        "/api/v1/diagnostics/bundles/{bundle_id}",
         "/api/v1/jobs/mock",
         "/api/v1/jobs/{job_id}",
         "/api/v1/jobs/{job_id}/events",
@@ -23,6 +27,21 @@ def test_health_system_info_and_openapi_contract(app_client: TestClient) -> None
         "/api/v1/hardware/serial",
         "/api/v1/hardware/profiles",
         "/api/v1/hardware/profiles/{profile_id}/preflight",
+        "/api/v1/hardware/profiles/{profile_id}/progress",
+        "/api/v1/hardware/jobs/setup-motors",
+        "/api/v1/hardware/jobs/calibrate",
+        "/api/v1/hardware/jobs/teleoperate",
+        "/api/v1/jobs/{job_id}/input",
+        "/api/v1/hardware/cameras",
+        "/api/v1/hardware/cameras/discovery",
+        "/api/v1/hardware/cameras/probe",
+        "/api/v1/hardware/cameras/{camera_id}/preview.mjpg",
+        "/api/v1/capture/recipes",
+        "/api/v1/capture/recipes/{recipe_id}/estimate",
+        "/api/v1/capture/hugging-face/status",
+        "/api/v1/capture/jobs",
+        "/api/v1/datasets",
+        "/api/v1/datasets/{dataset_id}",
     }
     assert required_paths <= schema["paths"].keys()
     assert "JobRead" in schema["components"]["schemas"]

@@ -17,14 +17,12 @@ type JobState = Literal[
 ACTIVE_JOB_STATES: frozenset[JobState] = frozenset(
     {"queued", "preparing", "waiting_for_user", "running", "finalizing"}
 )
-TERMINAL_JOB_STATES: frozenset[JobState] = frozenset(
-    {"succeeded", "failed", "cancelled", "interrupted"}
-)
+TERMINAL_JOB_STATES: frozenset[JobState] = frozenset({"succeeded", "failed", "cancelled", "interrupted"})
 
 ALLOWED_TRANSITIONS: dict[JobState, frozenset[JobState]] = {
     "queued": frozenset({"preparing", "cancelled", "failed", "interrupted"}),
-    "preparing": frozenset({"running", "cancelled", "failed", "interrupted"}),
-    "waiting_for_user": frozenset({"running", "cancelled", "failed", "interrupted"}),
+    "preparing": frozenset({"waiting_for_user", "running", "cancelled", "failed", "interrupted"}),
+    "waiting_for_user": frozenset({"running", "finalizing", "cancelled", "failed", "interrupted"}),
     "running": frozenset({"running", "waiting_for_user", "finalizing", "cancelled", "failed", "interrupted"}),
     "finalizing": frozenset({"succeeded", "failed", "cancelled", "interrupted"}),
     "succeeded": frozenset(),

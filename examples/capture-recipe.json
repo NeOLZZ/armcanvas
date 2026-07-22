@@ -1,0 +1,13 @@
+{
+  "name": "桌面抓取入门",
+  "profile_id": "在页面创建硬件配置后替换",
+  "repo_id": "local/desktop-pick",
+  "task": "把桌面中央的积木放入左侧盒子",
+  "episode_count": 5,
+  "episode_duration_s": 30,
+  "reset_duration_s": 15,
+  "fps": 30,
+  "camera_ids": ["在相机向导保存后替换"],
+  "push_to_hub": false,
+  "hub_private": true
+}

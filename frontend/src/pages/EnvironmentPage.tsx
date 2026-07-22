@@ -144,7 +144,7 @@ export function EnvironmentPage() {
                   {report.data.devices.cameras.length === 0 && <p className="device-empty">暂未发现摄像头节点</p>}
                   {report.data.devices.cameras.map((device) => (
                     <div className="device-row" key={device.path}>
-                      <span><strong>{device.path}</strong><small>{device.name}</small></span>
+                      <span><strong>{device.path}</strong><small>{device.name}{device.stable_path ? ` · 稳定路径 ${device.stable_path}` : ""}</small></span>
                       <span className={device.accessible ? "access-ok" : "access-warning"}>{device.accessible ? "权限正常" : "不可访问"}</span>
                     </div>
                   ))}
@@ -154,8 +154,8 @@ export function EnvironmentPage() {
           </section>
 
           <section className="next-step-card">
-            <div><span className="step-complete"><Check size={18} /></span><div><strong>环境体检已记录</strong><p>Phase 2 将开放硬件版本、电压和端口角色向导。</p></div></div>
-            <button className="button button-disabled" disabled>下一步：硬件设置 <ArrowRight size={16} /></button>
+            <div><span className="step-complete"><Check size={18} /></span><div><strong>环境体检已记录</strong><p>下一步选择套件版本，核对供电并绑定 Leader/Follower。</p></div></div>
+            <button className="button button-primary" onClick={() => navigate("/setup/hardware")}>下一步：硬件设置 <ArrowRight size={16} /></button>
           </section>
         </>
       )}

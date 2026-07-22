@@ -37,6 +37,19 @@ export function formatTime(value?: string | null): string {
   }).format(new Date(value));
 }
 
+export function formatBytes(value?: number | null): string {
+  if (value === undefined || value === null) return "—";
+  if (value < 1024) return `${value} B`;
+  const units = ["KB", "MB", "GB", "TB"];
+  let size = value / 1024;
+  let index = 0;
+  while (size >= 1024 && index < units.length - 1) {
+    size /= 1024;
+    index += 1;
+  }
+  return `${size.toFixed(size >= 10 ? 1 : 2)} ${units[index]}`;
+}
+
 export function countChecks(checks: Check[]) {
   return checks.reduce(
     (counts, check) => {

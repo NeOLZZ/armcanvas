@@ -3,7 +3,7 @@
   "info": {
     "title": "ArmCanvas API",
     "summary": "面向 LeRobot 新手的中文机械臂工作台 API",
-    "description": "Phase 1 仅开放只读诊断和 Mock Robot，不执行真实硬件动作。",
+    "description": "Phase 6 提供受安全门保护的 SO-101 数据、训练、评估、深度相机与诊断闭环；默认仍为只读/Mock 模式。",
     "version": "0.1.0"
   },
   "paths": {
@@ -175,6 +175,219 @@
                 "schema": {
                   "$ref": "#/components/schemas/CompatibilityResponse"
                 }
+              }
+            }
+          },
+          "404": {
+            "description": "资源不存在",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "资源正忙",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/diagnostics/platform": {
+      "get": {
+        "tags": [
+          "诊断"
+        ],
+        "summary": "Diagnose Platform",
+        "operationId": "diagnose_platform_api_v1_diagnostics_platform_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformReportResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "资源不存在",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "资源正忙",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/diagnostics/usb": {
+      "get": {
+        "tags": [
+          "诊断"
+        ],
+        "summary": "Diagnose Usb",
+        "operationId": "diagnose_usb_api_v1_diagnostics_usb_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsbReportResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "资源不存在",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "资源正忙",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/diagnostics/bundles": {
+      "post": {
+        "tags": [
+          "诊断"
+        ],
+        "summary": "Create Diagnostic Bundle",
+        "operationId": "create_diagnostic_bundle_api_v1_diagnostics_bundles_post",
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiagnosticBundleRead"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "资源不存在",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "资源正忙",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/diagnostics/bundles/{bundle_id}": {
+      "get": {
+        "tags": [
+          "诊断"
+        ],
+        "summary": "Download Diagnostic Bundle",
+        "operationId": "download_diagnostic_bundle_api_v1_diagnostics_bundles__bundle_id__get",
+        "parameters": [
+          {
+            "name": "bundle_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Bundle Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
               }
             }
           },
@@ -807,6 +1020,2544 @@
           }
         }
       }
+    },
+    "/api/v1/hardware/profiles/{profile_id}/progress": {
+      "get": {
+        "tags": [
+          "硬件设置"
+        ],
+        "summary": "Hardware Progress",
+        "operationId": "hardware_progress_api_v1_hardware_profiles__profile_id__progress_get",
+        "parameters": [
+          {
+            "name": "profile_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Profile Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HardwareProgressResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "资源不存在",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "资源正忙",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/hardware/jobs/setup-motors": {
+      "post": {
+        "tags": [
+          "硬件设置"
+        ],
+        "summary": "Start Motor Setup",
+        "operationId": "start_motor_setup_api_v1_hardware_jobs_setup_motors_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HardwareJobStart"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobRead"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "资源不存在",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "资源正忙",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/hardware/jobs/calibrate": {
+      "post": {
+        "tags": [
+          "校准"
+        ],
+        "summary": "Start Calibration",
+        "operationId": "start_calibration_api_v1_hardware_jobs_calibrate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HardwareJobStart"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobRead"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "资源不存在",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "资源正忙",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/hardware/jobs/teleoperate": {
+      "post": {
+        "tags": [
+          "遥操作"
+        ],
+        "summary": "Start Teleoperation",
+        "operationId": "start_teleoperation_api_v1_hardware_jobs_teleoperate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HardwareJobStart"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobRead"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "资源不存在",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "资源正忙",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/jobs/{job_id}/input": {
+      "post": {
+        "tags": [
+          "任务"
+        ],
+        "summary": "Send Job Input",
+        "operationId": "send_job_input_api_v1_jobs__job_id__input_post",
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HardwareJobInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobRead"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "资源不存在",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "资源正忙",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/hardware/cameras": {
+      "get": {
+        "tags": [
+          "相机"
+        ],
+        "summary": "List Camera Configs",
+        "operationId": "list_camera_configs_api_v1_hardware_cameras_get",
+        "parameters": [
+          {
+            "name": "profile_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Profile Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CameraConfigListResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "资源不存在",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "资源正忙",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "相机"
+        ],
+        "summary": "Create Camera Config",
+        "operationId": "create_camera_config_api_v1_hardware_cameras_post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CameraConfigCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CameraConfigRead"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "资源不存在",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "资源正忙",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/hardware/cameras/discovery": {
+      "get": {
+        "tags": [
+          "相机"
+        ],
+        "summary": "Discover Camera Backends",
+        "operationId": "discover_camera_backends_api_v1_hardware_cameras_discovery_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CameraDiscoveryResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "资源不存在",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "资源正忙",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/hardware/cameras/probe": {
+      "post": {
+        "tags": [
+          "相机"
+        ],
+        "summary": "Probe Camera",
+        "operationId": "probe_camera_api_v1_hardware_cameras_probe_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CameraProbeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CameraProbeResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "资源不存在",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "资源正忙",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/hardware/cameras/{camera_id}/preview.mjpg": {
+      "get": {
+        "tags": [
+          "相机"
+        ],
+        "summary": "Preview Camera",
+        "operationId": "preview_camera_api_v1_hardware_cameras__camera_id__preview_mjpg_get",
+        "parameters": [
+          {
+            "name": "camera_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Camera Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "404": {
+            "description": "资源不存在",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "资源正忙",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/capture/recipes": {
+      "get": {
+        "tags": [
+          "数据采集"
+        ],
+        "summary": "List Capture Recipes",
+        "operationId": "list_capture_recipes_api_v1_capture_recipes_get",
+        "parameters": [
+          {
+            "name": "profile_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Profile Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaptureRecipeListResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "资源不存在",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "资源正忙",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "数据采集"
+        ],
+        "summary": "Create Capture Recipe",
+        "operationId": "create_capture_recipe_api_v1_capture_recipes_post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CaptureRecipeCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaptureRecipeRead"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "资源不存在",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "资源正忙",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/capture/recipes/{recipe_id}/estimate": {
+      "get": {
+        "tags": [
+          "数据采集"
+        ],
+        "summary": "Estimate Capture",
+        "operationId": "estimate_capture_api_v1_capture_recipes__recipe_id__estimate_get",
+        "parameters": [
+          {
+            "name": "recipe_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Recipe Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaptureEstimateResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "资源不存在",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "资源正忙",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/capture/hugging-face/status": {
+      "get": {
+        "tags": [
+          "数据采集"
+        ],
+        "summary": "Hugging Face Status",
+        "operationId": "hugging_face_status_api_v1_capture_hugging_face_status_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HuggingFaceStatusResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "资源不存在",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "资源正忙",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/datasets": {
+      "get": {
+        "tags": [
+          "数据集"
+        ],
+        "summary": "List Datasets",
+        "operationId": "list_datasets_api_v1_datasets_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatasetListResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "资源不存在",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "资源正忙",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/datasets/{dataset_id}": {
+      "get": {
+        "tags": [
+          "数据集"
+        ],
+        "summary": "Get Dataset",
+        "operationId": "get_dataset_api_v1_datasets__dataset_id__get",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Dataset Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatasetRead"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "资源不存在",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "资源正忙",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/datasets/{dataset_id}/episodes": {
+      "get": {
+        "tags": [
+          "数据质检"
+        ],
+        "summary": "List Dataset Episodes",
+        "operationId": "list_dataset_episodes_api_v1_datasets__dataset_id__episodes_get",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Dataset Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EpisodeListResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "资源不存在",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "资源正忙",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/datasets/{dataset_id}/episodes/{episode_index}/review": {
+      "post": {
+        "tags": [
+          "数据质检"
+        ],
+        "summary": "Review Dataset Episode",
+        "operationId": "review_dataset_episode_api_v1_datasets__dataset_id__episodes__episode_index__review_post",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Dataset Id"
+            }
+          },
+          {
+            "name": "episode_index",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Episode Index"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EpisodeReviewCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EpisodeRead"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "资源不存在",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "资源正忙",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/datasets/{dataset_id}/episodes/{episode_index}/timeline": {
+      "get": {
+        "tags": [
+          "数据质检"
+        ],
+        "summary": "Get Episode Timeline",
+        "operationId": "get_episode_timeline_api_v1_datasets__dataset_id__episodes__episode_index__timeline_get",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Dataset Id"
+            }
+          },
+          {
+            "name": "episode_index",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Episode Index"
+            }
+          },
+          {
+            "name": "max_points",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 2000,
+              "minimum": 50,
+              "default": 600,
+              "title": "Max Points"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EpisodeTimelineResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "资源不存在",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "资源正忙",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/datasets/{dataset_id}/episodes/{episode_index}/video": {
+      "get": {
+        "tags": [
+          "数据质检"
+        ],
+        "summary": "Get Episode Video",
+        "operationId": "get_episode_video_api_v1_datasets__dataset_id__episodes__episode_index__video_get",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Dataset Id"
+            }
+          },
+          {
+            "name": "episode_index",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Episode Index"
+            }
+          },
+          {
+            "name": "key",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "404": {
+            "description": "资源不存在",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "资源正忙",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/datasets/{dataset_id}/schema": {
+      "get": {
+        "tags": [
+          "数据质检"
+        ],
+        "summary": "Inspect Dataset Schema",
+        "operationId": "inspect_dataset_schema_api_v1_datasets__dataset_id__schema_get",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Dataset Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatasetSchemaResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "资源不存在",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "资源正忙",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/datasets/{dataset_id}/derive": {
+      "post": {
+        "tags": [
+          "数据质检"
+        ],
+        "summary": "Derive Dataset",
+        "operationId": "derive_dataset_api_v1_datasets__dataset_id__derive_post",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Dataset Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DerivedDatasetCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobRead"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "资源不存在",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "资源正忙",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/datasets/{dataset_id}/replay-preflight": {
+      "get": {
+        "tags": [
+          "真机回放"
+        ],
+        "summary": "Replay Preflight",
+        "operationId": "replay_preflight_api_v1_datasets__dataset_id__replay_preflight_get",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Dataset Id"
+            }
+          },
+          {
+            "name": "profile_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Profile Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatasetSchemaResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "资源不存在",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "资源正忙",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/hardware/jobs/replay": {
+      "post": {
+        "tags": [
+          "真机回放"
+        ],
+        "summary": "Start Replay",
+        "operationId": "start_replay_api_v1_hardware_jobs_replay_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplayStart"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobRead"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "资源不存在",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "资源正忙",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/training/integrations/wandb": {
+      "get": {
+        "tags": [
+          "训练"
+        ],
+        "summary": "Wandb Status",
+        "operationId": "wandb_status_api_v1_training_integrations_wandb_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntegrationStatusResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "资源不存在",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "资源正忙",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/policies": {
+      "get": {
+        "tags": [
+          "训练"
+        ],
+        "summary": "List Policies",
+        "operationId": "list_policies_api_v1_policies_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolicyListResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "资源不存在",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "资源正忙",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/training/resources": {
+      "get": {
+        "tags": [
+          "训练"
+        ],
+        "summary": "Training Resources",
+        "operationId": "training_resources_api_v1_training_resources_get",
+        "parameters": [
+          {
+            "name": "policy_type",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Policy Type"
+            }
+          },
+          {
+            "name": "device",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "cuda",
+              "title": "Device"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingResourceResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "资源不存在",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "资源正忙",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/training/recipes": {
+      "get": {
+        "tags": [
+          "训练"
+        ],
+        "summary": "List Training Recipes",
+        "operationId": "list_training_recipes_api_v1_training_recipes_get",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dataset Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingRecipeListResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "资源不存在",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "资源正忙",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "训练"
+        ],
+        "summary": "Create Training Recipe",
+        "operationId": "create_training_recipe_api_v1_training_recipes_post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainingRecipeCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingRecipeRead"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "资源不存在",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "资源正忙",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/datasets/{dataset_id}/training-preflight": {
+      "get": {
+        "tags": [
+          "训练"
+        ],
+        "summary": "Training Dataset Preflight",
+        "operationId": "training_dataset_preflight_api_v1_datasets__dataset_id__training_preflight_get",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Dataset Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatasetSchemaResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "资源不存在",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "资源正忙",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/training/jobs": {
+      "post": {
+        "tags": [
+          "训练"
+        ],
+        "summary": "Start Training",
+        "operationId": "start_training_api_v1_training_jobs_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainingStart"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobRead"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "资源不存在",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "资源正忙",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/models": {
+      "get": {
+        "tags": [
+          "模型"
+        ],
+        "summary": "List Models",
+        "operationId": "list_models_api_v1_models_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelListResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "资源不存在",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "资源正忙",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/models/{model_id}": {
+      "get": {
+        "tags": [
+          "模型"
+        ],
+        "summary": "Get Model",
+        "operationId": "get_model_api_v1_models__model_id__get",
+        "parameters": [
+          {
+            "name": "model_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Model Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelRead"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "资源不存在",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "资源正忙",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/models/{model_id}/resume": {
+      "post": {
+        "tags": [
+          "模型"
+        ],
+        "summary": "Resume Training",
+        "operationId": "resume_training_api_v1_models__model_id__resume_post",
+        "parameters": [
+          {
+            "name": "model_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Model Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModelResume"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobRead"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "资源不存在",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "资源正忙",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/models/{model_id}/evaluation-preflight": {
+      "get": {
+        "tags": [
+          "评估"
+        ],
+        "summary": "Evaluation Preflight",
+        "operationId": "evaluation_preflight_api_v1_models__model_id__evaluation_preflight_get",
+        "parameters": [
+          {
+            "name": "model_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Model Id"
+            }
+          },
+          {
+            "name": "profile_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Profile Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatasetSchemaResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "资源不存在",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "资源正忙",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/evaluation/jobs": {
+      "post": {
+        "tags": [
+          "评估"
+        ],
+        "summary": "Start Evaluation",
+        "operationId": "start_evaluation_api_v1_evaluation_jobs_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EvaluationStart"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobRead"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "资源不存在",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "资源正忙",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/evaluations": {
+      "get": {
+        "tags": [
+          "评估"
+        ],
+        "summary": "List Evaluations",
+        "operationId": "list_evaluations_api_v1_evaluations_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvaluationListResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "资源不存在",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "资源正忙",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/evaluations/{evaluation_id}": {
+      "get": {
+        "tags": [
+          "评估"
+        ],
+        "summary": "Get Evaluation",
+        "operationId": "get_evaluation_api_v1_evaluations__evaluation_id__get",
+        "parameters": [
+          {
+            "name": "evaluation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Evaluation Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvaluationRead"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "资源不存在",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "资源正忙",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/evaluations/{evaluation_id}/episodes/{episode_index}": {
+      "post": {
+        "tags": [
+          "评估"
+        ],
+        "summary": "Record Evaluation Result",
+        "operationId": "record_evaluation_result_api_v1_evaluations__evaluation_id__episodes__episode_index__post",
+        "parameters": [
+          {
+            "name": "evaluation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Evaluation Id"
+            }
+          },
+          {
+            "name": "episode_index",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Episode Index"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EvaluationResultCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvaluationRead"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "资源不存在",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "资源正忙",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/capture/jobs": {
+      "post": {
+        "tags": [
+          "数据采集"
+        ],
+        "summary": "Start Capture",
+        "operationId": "start_capture_api_v1_capture_jobs_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CaptureStart"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobRead"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "资源不存在",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "资源正忙",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -839,6 +3590,291 @@
         ],
         "title": "AppPathRead"
       },
+      "CameraBackendRead": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "enum": [
+              "opencv",
+              "realsense",
+              "orbbec"
+            ],
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "dependency_available": {
+            "type": "boolean",
+            "title": "Dependency Available"
+          },
+          "supports_rgb": {
+            "type": "boolean",
+            "title": "Supports Rgb"
+          },
+          "supports_depth": {
+            "type": "boolean",
+            "title": "Supports Depth"
+          },
+          "recording_support": {
+            "type": "string",
+            "enum": [
+              "full",
+              "rgb_only"
+            ],
+            "title": "Recording Support"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "dependency_available",
+          "supports_rgb",
+          "supports_depth",
+          "recording_support",
+          "note"
+        ],
+        "title": "CameraBackendRead"
+      },
+      "CameraConfigCreate": {
+        "properties": {
+          "profile_id": {
+            "type": "string",
+            "title": "Profile Id"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "backend": {
+            "type": "string",
+            "enum": [
+              "opencv",
+              "realsense",
+              "orbbec"
+            ],
+            "title": "Backend",
+            "default": "opencv"
+          },
+          "path": {
+            "type": "string",
+            "maxLength": 240,
+            "minLength": 1,
+            "title": "Path"
+          },
+          "device_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 240
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Device Id"
+          },
+          "use_depth": {
+            "type": "boolean",
+            "title": "Use Depth",
+            "default": false
+          },
+          "width": {
+            "type": "integer",
+            "maximum": 7680.0,
+            "minimum": 160.0,
+            "title": "Width",
+            "default": 640
+          },
+          "height": {
+            "type": "integer",
+            "maximum": 4320.0,
+            "minimum": 120.0,
+            "title": "Height",
+            "default": 480
+          },
+          "fps": {
+            "type": "integer",
+            "maximum": 240.0,
+            "minimum": 1.0,
+            "title": "Fps",
+            "default": 30
+          },
+          "fourcc": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 4,
+                "minLength": 4
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fourcc",
+            "default": "MJPG"
+          },
+          "rotation": {
+            "type": "integer",
+            "enum": [
+              0,
+              90,
+              180,
+              270
+            ],
+            "title": "Rotation",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "profile_id",
+          "name",
+          "path"
+        ],
+        "title": "CameraConfigCreate"
+      },
+      "CameraConfigListResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CameraConfigRead"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "CameraConfigListResponse"
+      },
+      "CameraConfigRead": {
+        "properties": {
+          "profile_id": {
+            "type": "string",
+            "title": "Profile Id"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "backend": {
+            "type": "string",
+            "enum": [
+              "opencv",
+              "realsense",
+              "orbbec"
+            ],
+            "title": "Backend",
+            "default": "opencv"
+          },
+          "path": {
+            "type": "string",
+            "maxLength": 240,
+            "minLength": 1,
+            "title": "Path"
+          },
+          "device_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 240
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Device Id"
+          },
+          "use_depth": {
+            "type": "boolean",
+            "title": "Use Depth",
+            "default": false
+          },
+          "width": {
+            "type": "integer",
+            "maximum": 7680.0,
+            "minimum": 160.0,
+            "title": "Width",
+            "default": 640
+          },
+          "height": {
+            "type": "integer",
+            "maximum": 4320.0,
+            "minimum": 120.0,
+            "title": "Height",
+            "default": 480
+          },
+          "fps": {
+            "type": "integer",
+            "maximum": 240.0,
+            "minimum": 1.0,
+            "title": "Fps",
+            "default": 30
+          },
+          "fourcc": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 4,
+                "minLength": 4
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fourcc",
+            "default": "MJPG"
+          },
+          "rotation": {
+            "type": "integer",
+            "enum": [
+              0,
+              90,
+              180,
+              270
+            ],
+            "title": "Rotation",
+            "default": 0
+          },
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "profile_id",
+          "name",
+          "path",
+          "id",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "CameraConfigRead"
+      },
       "CameraDeviceRead": {
         "properties": {
           "path": {
@@ -852,6 +3888,17 @@
           "accessible": {
             "type": "boolean",
             "title": "Accessible"
+          },
+          "stable_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stable Path"
           }
         },
         "type": "object",
@@ -861,6 +3908,496 @@
           "accessible"
         ],
         "title": "CameraDeviceRead"
+      },
+      "CameraDiscoveredRead": {
+        "properties": {
+          "backend": {
+            "type": "string",
+            "enum": [
+              "opencv",
+              "realsense",
+              "orbbec"
+            ],
+            "title": "Backend"
+          },
+          "device_id": {
+            "type": "string",
+            "title": "Device Id"
+          },
+          "path": {
+            "type": "string",
+            "title": "Path"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "firmware": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Firmware"
+          },
+          "supports_depth": {
+            "type": "boolean",
+            "title": "Supports Depth"
+          },
+          "accessible": {
+            "type": "boolean",
+            "title": "Accessible"
+          }
+        },
+        "type": "object",
+        "required": [
+          "backend",
+          "device_id",
+          "path",
+          "name",
+          "supports_depth",
+          "accessible"
+        ],
+        "title": "CameraDiscoveredRead"
+      },
+      "CameraDiscoveryResponse": {
+        "properties": {
+          "backends": {
+            "items": {
+              "$ref": "#/components/schemas/CameraBackendRead"
+            },
+            "type": "array",
+            "title": "Backends"
+          },
+          "devices": {
+            "items": {
+              "$ref": "#/components/schemas/CameraDiscoveredRead"
+            },
+            "type": "array",
+            "title": "Devices"
+          }
+        },
+        "type": "object",
+        "required": [
+          "backends",
+          "devices"
+        ],
+        "title": "CameraDiscoveryResponse"
+      },
+      "CameraProbeRequest": {
+        "properties": {
+          "backend": {
+            "type": "string",
+            "enum": [
+              "opencv",
+              "realsense",
+              "orbbec"
+            ],
+            "title": "Backend",
+            "default": "opencv"
+          },
+          "path": {
+            "type": "string",
+            "maxLength": 240,
+            "minLength": 1,
+            "title": "Path"
+          },
+          "device_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 240
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Device Id"
+          },
+          "use_depth": {
+            "type": "boolean",
+            "title": "Use Depth",
+            "default": false
+          },
+          "width": {
+            "type": "integer",
+            "maximum": 7680.0,
+            "minimum": 160.0,
+            "title": "Width",
+            "default": 640
+          },
+          "height": {
+            "type": "integer",
+            "maximum": 4320.0,
+            "minimum": 120.0,
+            "title": "Height",
+            "default": 480
+          },
+          "fps": {
+            "type": "integer",
+            "maximum": 240.0,
+            "minimum": 1.0,
+            "title": "Fps",
+            "default": 30
+          },
+          "fourcc": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 4,
+                "minLength": 4
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fourcc",
+            "default": "MJPG"
+          },
+          "rotation": {
+            "type": "integer",
+            "enum": [
+              0,
+              90,
+              180,
+              270
+            ],
+            "title": "Rotation",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "path"
+        ],
+        "title": "CameraProbeRequest"
+      },
+      "CameraProbeResponse": {
+        "properties": {
+          "frame_received": {
+            "type": "boolean",
+            "title": "Frame Received"
+          },
+          "depth_frame_received": {
+            "type": "boolean",
+            "title": "Depth Frame Received",
+            "default": false
+          },
+          "backend": {
+            "type": "string",
+            "enum": [
+              "opencv",
+              "realsense",
+              "orbbec"
+            ],
+            "title": "Backend"
+          },
+          "dependency_available": {
+            "type": "boolean",
+            "title": "Dependency Available"
+          },
+          "width": {
+            "type": "integer",
+            "title": "Width"
+          },
+          "height": {
+            "type": "integer",
+            "title": "Height"
+          },
+          "fps": {
+            "type": "number",
+            "title": "Fps"
+          },
+          "fourcc": {
+            "type": "string",
+            "title": "Fourcc"
+          }
+        },
+        "type": "object",
+        "required": [
+          "frame_received",
+          "backend",
+          "dependency_available",
+          "width",
+          "height",
+          "fps",
+          "fourcc"
+        ],
+        "title": "CameraProbeResponse"
+      },
+      "CaptureEstimateResponse": {
+        "properties": {
+          "estimated_bytes": {
+            "type": "integer",
+            "title": "Estimated Bytes"
+          },
+          "available_bytes": {
+            "type": "integer",
+            "title": "Available Bytes"
+          },
+          "enough_space": {
+            "type": "boolean",
+            "title": "Enough Space"
+          },
+          "basis": {
+            "type": "string",
+            "title": "Basis"
+          }
+        },
+        "type": "object",
+        "required": [
+          "estimated_bytes",
+          "available_bytes",
+          "enough_space",
+          "basis"
+        ],
+        "title": "CaptureEstimateResponse"
+      },
+      "CaptureRecipeCreate": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "profile_id": {
+            "type": "string",
+            "title": "Profile Id"
+          },
+          "repo_id": {
+            "type": "string",
+            "maxLength": 200,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*/[A-Za-z0-9][A-Za-z0-9._-]*$",
+            "title": "Repo Id"
+          },
+          "task": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Task"
+          },
+          "episode_count": {
+            "type": "integer",
+            "maximum": 1000.0,
+            "minimum": 1.0,
+            "title": "Episode Count",
+            "default": 5
+          },
+          "episode_duration_s": {
+            "type": "integer",
+            "maximum": 3600.0,
+            "minimum": 2.0,
+            "title": "Episode Duration S",
+            "default": 30
+          },
+          "reset_duration_s": {
+            "type": "integer",
+            "maximum": 600.0,
+            "minimum": 0.0,
+            "title": "Reset Duration S",
+            "default": 10
+          },
+          "fps": {
+            "type": "integer",
+            "enum": [
+              15,
+              20,
+              30,
+              60
+            ],
+            "title": "Fps",
+            "default": 30
+          },
+          "camera_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Camera Ids"
+          },
+          "push_to_hub": {
+            "type": "boolean",
+            "title": "Push To Hub",
+            "default": false
+          },
+          "hub_private": {
+            "type": "boolean",
+            "title": "Hub Private",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "profile_id",
+          "repo_id",
+          "task",
+          "camera_ids"
+        ],
+        "title": "CaptureRecipeCreate"
+      },
+      "CaptureRecipeListResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CaptureRecipeRead"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "CaptureRecipeListResponse"
+      },
+      "CaptureRecipeRead": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "profile_id": {
+            "type": "string",
+            "title": "Profile Id"
+          },
+          "repo_id": {
+            "type": "string",
+            "maxLength": 200,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*/[A-Za-z0-9][A-Za-z0-9._-]*$",
+            "title": "Repo Id"
+          },
+          "task": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Task"
+          },
+          "episode_count": {
+            "type": "integer",
+            "maximum": 1000.0,
+            "minimum": 1.0,
+            "title": "Episode Count",
+            "default": 5
+          },
+          "episode_duration_s": {
+            "type": "integer",
+            "maximum": 3600.0,
+            "minimum": 2.0,
+            "title": "Episode Duration S",
+            "default": 30
+          },
+          "reset_duration_s": {
+            "type": "integer",
+            "maximum": 600.0,
+            "minimum": 0.0,
+            "title": "Reset Duration S",
+            "default": 10
+          },
+          "fps": {
+            "type": "integer",
+            "enum": [
+              15,
+              20,
+              30,
+              60
+            ],
+            "title": "Fps",
+            "default": 30
+          },
+          "camera_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Camera Ids"
+          },
+          "push_to_hub": {
+            "type": "boolean",
+            "title": "Push To Hub",
+            "default": false
+          },
+          "hub_private": {
+            "type": "boolean",
+            "title": "Hub Private",
+            "default": true
+          },
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "profile_id",
+          "repo_id",
+          "task",
+          "camera_ids",
+          "id",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "CaptureRecipeRead"
+      },
+      "CaptureStart": {
+        "properties": {
+          "recipe_id": {
+            "type": "string",
+            "title": "Recipe Id"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "new",
+              "resume"
+            ],
+            "title": "Mode",
+            "default": "new"
+          },
+          "dataset_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dataset Id"
+          },
+          "confirm_safety": {
+            "type": "boolean",
+            "title": "Confirm Safety"
+          }
+        },
+        "type": "object",
+        "required": [
+          "recipe_id",
+          "confirm_safety"
+        ],
+        "title": "CaptureStart"
       },
       "CheckRead": {
         "properties": {
@@ -1012,6 +4549,352 @@
         ],
         "title": "DashboardStageRead"
       },
+      "DatasetCameraRead": {
+        "properties": {
+          "config_id": {
+            "type": "string",
+            "title": "Config Id"
+          },
+          "feature_key": {
+            "type": "string",
+            "title": "Feature Key"
+          },
+          "depth_feature_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Depth Feature Key"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "backend": {
+            "type": "string",
+            "enum": [
+              "opencv",
+              "realsense",
+              "orbbec"
+            ],
+            "title": "Backend",
+            "default": "opencv"
+          },
+          "path": {
+            "type": "string",
+            "title": "Path"
+          },
+          "device_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Device Id"
+          },
+          "use_depth": {
+            "type": "boolean",
+            "title": "Use Depth",
+            "default": false
+          },
+          "width": {
+            "type": "integer",
+            "title": "Width"
+          },
+          "height": {
+            "type": "integer",
+            "title": "Height"
+          },
+          "fps": {
+            "type": "integer",
+            "title": "Fps"
+          }
+        },
+        "type": "object",
+        "required": [
+          "config_id",
+          "feature_key",
+          "name",
+          "path",
+          "width",
+          "height",
+          "fps"
+        ],
+        "title": "DatasetCameraRead"
+      },
+      "DatasetListResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/DatasetRead"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "DatasetListResponse"
+      },
+      "DatasetRead": {
+        "properties": {
+          "schema_version": {
+            "type": "integer",
+            "title": "Schema Version"
+          },
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "repo_id": {
+            "type": "string",
+            "title": "Repo Id"
+          },
+          "root": {
+            "type": "string",
+            "title": "Root"
+          },
+          "task": {
+            "type": "string",
+            "title": "Task"
+          },
+          "profile_id": {
+            "type": "string",
+            "title": "Profile Id"
+          },
+          "recipe_id": {
+            "type": "string",
+            "title": "Recipe Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "preparing",
+              "recording",
+              "finalizing",
+              "ready",
+              "interrupted",
+              "failed",
+              "uploading",
+              "uploaded"
+            ],
+            "title": "Status"
+          },
+          "num_episodes": {
+            "type": "integer",
+            "title": "Num Episodes"
+          },
+          "num_frames": {
+            "type": "integer",
+            "title": "Num Frames"
+          },
+          "size_bytes": {
+            "type": "integer",
+            "title": "Size Bytes"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "last_job_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Job Id"
+          },
+          "hub_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hub Url"
+          },
+          "last_error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Error"
+          },
+          "camera_bindings": {
+            "items": {
+              "$ref": "#/components/schemas/DatasetCameraRead"
+            },
+            "type": "array",
+            "title": "Camera Bindings"
+          },
+          "last_session_planned_episodes": {
+            "type": "integer",
+            "title": "Last Session Planned Episodes",
+            "default": 0
+          },
+          "last_session_saved_episodes": {
+            "type": "integer",
+            "title": "Last Session Saved Episodes",
+            "default": 0
+          },
+          "source_dataset_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Dataset Id"
+          },
+          "derivation": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Derivation"
+          }
+        },
+        "type": "object",
+        "required": [
+          "schema_version",
+          "id",
+          "repo_id",
+          "root",
+          "task",
+          "profile_id",
+          "recipe_id",
+          "status",
+          "num_episodes",
+          "num_frames",
+          "size_bytes",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "DatasetRead"
+      },
+      "DatasetSchemaCheckRead": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "passed": {
+            "type": "boolean",
+            "title": "Passed"
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "title",
+          "passed",
+          "summary"
+        ],
+        "title": "DatasetSchemaCheckRead"
+      },
+      "DatasetSchemaResponse": {
+        "properties": {
+          "dataset_id": {
+            "type": "string",
+            "title": "Dataset Id"
+          },
+          "profile_id": {
+            "type": "string",
+            "title": "Profile Id"
+          },
+          "compatible": {
+            "type": "boolean",
+            "title": "Compatible"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/DatasetSchemaCheckRead"
+            },
+            "type": "array",
+            "title": "Checks"
+          }
+        },
+        "type": "object",
+        "required": [
+          "dataset_id",
+          "profile_id",
+          "compatible",
+          "checks"
+        ],
+        "title": "DatasetSchemaResponse"
+      },
+      "DerivedDatasetCreate": {
+        "properties": {
+          "repo_id": {
+            "type": "string",
+            "maxLength": 200,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*/[A-Za-z0-9][A-Za-z0-9._-]*$",
+            "title": "Repo Id"
+          },
+          "include_labels": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "keep",
+                "pending"
+              ]
+            },
+            "type": "array",
+            "maxItems": 2,
+            "minItems": 1,
+            "title": "Include Labels"
+          },
+          "confirm_exclusions": {
+            "type": "boolean",
+            "title": "Confirm Exclusions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "repo_id",
+          "confirm_exclusions"
+        ],
+        "title": "DerivedDatasetCreate"
+      },
       "DevicesRead": {
         "properties": {
           "serial": {
@@ -1048,6 +4931,242 @@
         ],
         "title": "DevicesRead"
       },
+      "DiagnosticBundleRead": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "filename": {
+            "type": "string",
+            "title": "Filename"
+          },
+          "size_bytes": {
+            "type": "integer",
+            "title": "Size Bytes"
+          },
+          "redacted": {
+            "type": "boolean",
+            "title": "Redacted"
+          },
+          "download_url": {
+            "type": "string",
+            "title": "Download Url"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "created_at",
+          "filename",
+          "size_bytes",
+          "redacted",
+          "download_url"
+        ],
+        "title": "DiagnosticBundleRead"
+      },
+      "EpisodeListResponse": {
+        "properties": {
+          "dataset_id": {
+            "type": "string",
+            "title": "Dataset Id"
+          },
+          "fps": {
+            "type": "integer",
+            "title": "Fps"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/EpisodeRead"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "review_counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Review Counts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "dataset_id",
+          "fps",
+          "items",
+          "review_counts"
+        ],
+        "title": "EpisodeListResponse"
+      },
+      "EpisodeRead": {
+        "properties": {
+          "episode_index": {
+            "type": "integer",
+            "title": "Episode Index"
+          },
+          "length": {
+            "type": "integer",
+            "title": "Length"
+          },
+          "duration_s": {
+            "type": "number",
+            "title": "Duration S"
+          },
+          "tasks": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Tasks"
+          },
+          "label": {
+            "type": "string",
+            "enum": [
+              "keep",
+              "discard",
+              "pending"
+            ],
+            "title": "Label"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          },
+          "video_streams": {
+            "items": {
+              "$ref": "#/components/schemas/EpisodeVideoRead"
+            },
+            "type": "array",
+            "title": "Video Streams"
+          }
+        },
+        "type": "object",
+        "required": [
+          "episode_index",
+          "length",
+          "duration_s",
+          "tasks",
+          "label",
+          "note",
+          "video_streams"
+        ],
+        "title": "EpisodeRead"
+      },
+      "EpisodeReviewCreate": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "enum": [
+              "keep",
+              "discard",
+              "pending"
+            ],
+            "title": "Label"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Note",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "label"
+        ],
+        "title": "EpisodeReviewCreate"
+      },
+      "EpisodeTimelineResponse": {
+        "properties": {
+          "dataset_id": {
+            "type": "string",
+            "title": "Dataset Id"
+          },
+          "episode_index": {
+            "type": "integer",
+            "title": "Episode Index"
+          },
+          "fps": {
+            "type": "integer",
+            "title": "Fps"
+          },
+          "total_frames": {
+            "type": "integer",
+            "title": "Total Frames"
+          },
+          "sampled_frames": {
+            "type": "integer",
+            "title": "Sampled Frames"
+          },
+          "state_names": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "State Names"
+          },
+          "action_names": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Action Names"
+          },
+          "samples": {
+            "items": {
+              "$ref": "#/components/schemas/TimelineSampleRead"
+            },
+            "type": "array",
+            "title": "Samples"
+          }
+        },
+        "type": "object",
+        "required": [
+          "dataset_id",
+          "episode_index",
+          "fps",
+          "total_frames",
+          "sampled_frames",
+          "state_names",
+          "action_names",
+          "samples"
+        ],
+        "title": "EpisodeTimelineResponse"
+      },
+      "EpisodeVideoRead": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "from_timestamp": {
+            "type": "number",
+            "title": "From Timestamp"
+          },
+          "to_timestamp": {
+            "type": "number",
+            "title": "To Timestamp"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "name",
+          "from_timestamp",
+          "to_timestamp"
+        ],
+        "title": "EpisodeVideoRead"
+      },
       "ErrorResponse": {
         "properties": {
           "code": {
@@ -1083,10 +5202,359 @@
         ],
         "title": "ErrorResponse"
       },
+      "EvaluationEpisodeResultRead": {
+        "properties": {
+          "episode_index": {
+            "type": "integer",
+            "title": "Episode Index"
+          },
+          "success": {
+            "type": "boolean",
+            "title": "Success"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "episode_index",
+          "success",
+          "note"
+        ],
+        "title": "EvaluationEpisodeResultRead"
+      },
+      "EvaluationListResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/EvaluationRead"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "EvaluationListResponse"
+      },
+      "EvaluationRead": {
+        "properties": {
+          "schema_version": {
+            "type": "integer",
+            "title": "Schema Version"
+          },
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "model_id": {
+            "type": "string",
+            "title": "Model Id"
+          },
+          "profile_id": {
+            "type": "string",
+            "title": "Profile Id"
+          },
+          "dataset_id": {
+            "type": "string",
+            "title": "Dataset Id"
+          },
+          "task": {
+            "type": "string",
+            "title": "Task"
+          },
+          "num_episodes": {
+            "type": "integer",
+            "title": "Num Episodes"
+          },
+          "episode_duration_s": {
+            "type": "integer",
+            "title": "Episode Duration S"
+          },
+          "reset_duration_s": {
+            "type": "integer",
+            "title": "Reset Duration S"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "preparing",
+              "waiting_for_user",
+              "running",
+              "awaiting_review",
+              "completed",
+              "interrupted",
+              "failed"
+            ],
+            "title": "Status"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/EvaluationEpisodeResultRead"
+            },
+            "type": "array",
+            "title": "Results"
+          },
+          "success_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Success Rate"
+          },
+          "last_job_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Job Id"
+          },
+          "last_error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Error"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "schema_version",
+          "id",
+          "model_id",
+          "profile_id",
+          "dataset_id",
+          "task",
+          "num_episodes",
+          "episode_duration_s",
+          "reset_duration_s",
+          "status",
+          "results",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "EvaluationRead"
+      },
+      "EvaluationResultCreate": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Note",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "success"
+        ],
+        "title": "EvaluationResultCreate"
+      },
+      "EvaluationStart": {
+        "properties": {
+          "model_id": {
+            "type": "string",
+            "title": "Model Id"
+          },
+          "profile_id": {
+            "type": "string",
+            "title": "Profile Id"
+          },
+          "repo_id": {
+            "type": "string",
+            "maxLength": 200,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*/rollout_[A-Za-z0-9][A-Za-z0-9._-]*$",
+            "title": "Repo Id"
+          },
+          "task": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Task"
+          },
+          "num_episodes": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 1.0,
+            "title": "Num Episodes",
+            "default": 5
+          },
+          "episode_duration_s": {
+            "type": "integer",
+            "maximum": 600.0,
+            "minimum": 2.0,
+            "title": "Episode Duration S",
+            "default": 30
+          },
+          "reset_duration_s": {
+            "type": "integer",
+            "maximum": 300.0,
+            "minimum": 0.0,
+            "title": "Reset Duration S",
+            "default": 10
+          },
+          "confirm_safety": {
+            "type": "boolean",
+            "title": "Confirm Safety"
+          }
+        },
+        "type": "object",
+        "required": [
+          "model_id",
+          "profile_id",
+          "repo_id",
+          "task",
+          "confirm_safety"
+        ],
+        "title": "EvaluationStart"
+      },
+      "HardwareCheckpointRead": {
+        "properties": {
+          "operation": {
+            "type": "string",
+            "enum": [
+              "setup_motors",
+              "calibrate",
+              "teleoperate"
+            ],
+            "title": "Operation"
+          },
+          "role": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "leader",
+                  "follower"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Role"
+          },
+          "completed": {
+            "type": "boolean",
+            "title": "Completed"
+          },
+          "latest_job": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/JobRead"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "operation",
+          "role",
+          "completed"
+        ],
+        "title": "HardwareCheckpointRead"
+      },
+      "HardwareJobInput": {
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "continue",
+              "recalibrate",
+              "finish_episode",
+              "discard_episode",
+              "stop_session",
+              "begin_replay",
+              "stop_replay",
+              "begin_evaluation",
+              "stop_evaluation"
+            ],
+            "title": "Action"
+          }
+        },
+        "type": "object",
+        "required": [
+          "action"
+        ],
+        "title": "HardwareJobInput"
+      },
+      "HardwareJobStart": {
+        "properties": {
+          "profile_id": {
+            "type": "string",
+            "title": "Profile Id"
+          },
+          "role": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "leader",
+                  "follower"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Role"
+          },
+          "confirm_safety": {
+            "type": "boolean",
+            "title": "Confirm Safety"
+          }
+        },
+        "type": "object",
+        "required": [
+          "profile_id",
+          "confirm_safety"
+        ],
+        "title": "HardwareJobStart"
+      },
       "HardwarePreflightResponse": {
         "properties": {
           "profile": {
             "$ref": "#/components/schemas/HardwareProfileRead"
+          },
+          "resolved_ports": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Resolved Ports"
           },
           "ready": {
             "type": "boolean",
@@ -1114,6 +5582,7 @@
         "type": "object",
         "required": [
           "profile",
+          "resolved_ports",
           "ready",
           "hardware_writes_enabled",
           "blockers",
@@ -1135,6 +5604,15 @@
             "title": "Model",
             "default": "so101"
           },
+          "kit_variant": {
+            "type": "string",
+            "enum": [
+              "standard",
+              "pro"
+            ],
+            "title": "Kit Variant",
+            "default": "standard"
+          },
           "leader_port": {
             "type": "string",
             "maxLength": 240,
@@ -1147,6 +5625,30 @@
             "minLength": 5,
             "title": "Follower Port"
           },
+          "leader_serial_number": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 240
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Leader Serial Number"
+          },
+          "follower_serial_number": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 240
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Follower Serial Number"
+          },
           "leader_voltage": {
             "type": "integer",
             "const": 5,
@@ -1155,9 +5657,12 @@
           },
           "follower_voltage": {
             "type": "integer",
-            "const": 12,
+            "enum": [
+              5,
+              12
+            ],
             "title": "Follower Voltage",
-            "default": 12
+            "default": 5
           },
           "safety_confirmations": {
             "$ref": "#/components/schemas/HardwareSafetyConfirmations"
@@ -1202,6 +5707,15 @@
             "title": "Model",
             "default": "so101"
           },
+          "kit_variant": {
+            "type": "string",
+            "enum": [
+              "standard",
+              "pro"
+            ],
+            "title": "Kit Variant",
+            "default": "standard"
+          },
           "leader_port": {
             "type": "string",
             "maxLength": 240,
@@ -1214,6 +5728,30 @@
             "minLength": 5,
             "title": "Follower Port"
           },
+          "leader_serial_number": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 240
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Leader Serial Number"
+          },
+          "follower_serial_number": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 240
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Follower Serial Number"
+          },
           "leader_voltage": {
             "type": "integer",
             "const": 5,
@@ -1222,9 +5760,12 @@
           },
           "follower_voltage": {
             "type": "integer",
-            "const": 12,
+            "enum": [
+              5,
+              12
+            ],
             "title": "Follower Voltage",
-            "default": 12
+            "default": 5
           },
           "safety_confirmations": {
             "$ref": "#/components/schemas/HardwareSafetyConfirmations"
@@ -1255,6 +5796,27 @@
           "updated_at"
         ],
         "title": "HardwareProfileRead"
+      },
+      "HardwareProgressResponse": {
+        "properties": {
+          "profile_id": {
+            "type": "string",
+            "title": "Profile Id"
+          },
+          "checkpoints": {
+            "items": {
+              "$ref": "#/components/schemas/HardwareCheckpointRead"
+            },
+            "type": "array",
+            "title": "Checkpoints"
+          }
+        },
+        "type": "object",
+        "required": [
+          "profile_id",
+          "checkpoints"
+        ],
+        "title": "HardwareProgressResponse"
       },
       "HardwareSafetyConfirmations": {
         "properties": {
@@ -1307,6 +5869,70 @@
           "version"
         ],
         "title": "HealthResponse"
+      },
+      "HuggingFaceStatusResponse": {
+        "properties": {
+          "package_available": {
+            "type": "boolean",
+            "title": "Package Available"
+          },
+          "authenticated": {
+            "type": "boolean",
+            "title": "Authenticated"
+          },
+          "token_source": {
+            "type": "string",
+            "enum": [
+              "environment_or_cache",
+              "none"
+            ],
+            "title": "Token Source"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "package_available",
+          "authenticated",
+          "token_source",
+          "note"
+        ],
+        "title": "HuggingFaceStatusResponse"
+      },
+      "IntegrationStatusResponse": {
+        "properties": {
+          "package_available": {
+            "type": "boolean",
+            "title": "Package Available"
+          },
+          "authenticated": {
+            "type": "boolean",
+            "title": "Authenticated"
+          },
+          "token_source": {
+            "type": "string",
+            "enum": [
+              "environment_or_cache",
+              "none"
+            ],
+            "title": "Token Source"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "package_available",
+          "authenticated",
+          "token_source",
+          "note"
+        ],
+        "title": "IntegrationStatusResponse"
       },
       "JobEventListResponse": {
         "properties": {
@@ -1569,6 +6195,404 @@
         "type": "object",
         "title": "MockJobCreate"
       },
+      "ModelListResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ModelRead"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "ModelListResponse"
+      },
+      "ModelRead": {
+        "properties": {
+          "schema_version": {
+            "type": "integer",
+            "title": "Schema Version"
+          },
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "training_recipe_id": {
+            "type": "string",
+            "title": "Training Recipe Id"
+          },
+          "dataset_id": {
+            "type": "string",
+            "title": "Dataset Id"
+          },
+          "dataset_repo_id": {
+            "type": "string",
+            "title": "Dataset Repo Id"
+          },
+          "profile_id": {
+            "type": "string",
+            "title": "Profile Id"
+          },
+          "policy_type": {
+            "type": "string",
+            "title": "Policy Type"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "preparing",
+              "training",
+              "ready",
+              "interrupted",
+              "failed",
+              "uploaded"
+            ],
+            "title": "Status"
+          },
+          "output_dir": {
+            "type": "string",
+            "title": "Output Dir"
+          },
+          "resolved_config_path": {
+            "type": "string",
+            "title": "Resolved Config Path"
+          },
+          "latest_checkpoint": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Checkpoint"
+          },
+          "metrics": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Metrics"
+          },
+          "hub_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hub Url"
+          },
+          "last_job_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Job Id"
+          },
+          "last_error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Error"
+          },
+          "size_bytes": {
+            "type": "integer",
+            "title": "Size Bytes"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "schema_version",
+          "id",
+          "name",
+          "training_recipe_id",
+          "dataset_id",
+          "dataset_repo_id",
+          "profile_id",
+          "policy_type",
+          "status",
+          "output_dir",
+          "resolved_config_path",
+          "metrics",
+          "size_bytes",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "ModelRead"
+      },
+      "ModelResume": {
+        "properties": {
+          "confirm_resources": {
+            "type": "boolean",
+            "title": "Confirm Resources"
+          }
+        },
+        "type": "object",
+        "required": [
+          "confirm_resources"
+        ],
+        "title": "ModelResume"
+      },
+      "NetworkRead": {
+        "properties": {
+          "bind_host": {
+            "type": "string",
+            "title": "Bind Host"
+          },
+          "local_only": {
+            "type": "boolean",
+            "title": "Local Only"
+          },
+          "allowed_origins": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Allowed Origins"
+          },
+          "authentication_enabled": {
+            "type": "boolean",
+            "title": "Authentication Enabled"
+          }
+        },
+        "type": "object",
+        "required": [
+          "bind_host",
+          "local_only",
+          "allowed_origins",
+          "authentication_enabled"
+        ],
+        "title": "NetworkRead"
+      },
+      "PlatformReportResponse": {
+        "properties": {
+          "system": {
+            "type": "string",
+            "title": "System"
+          },
+          "architecture": {
+            "type": "string",
+            "title": "Architecture"
+          },
+          "kernel": {
+            "type": "string",
+            "title": "Kernel"
+          },
+          "distribution": {
+            "type": "string",
+            "title": "Distribution"
+          },
+          "is_jetson": {
+            "type": "boolean",
+            "title": "Is Jetson"
+          },
+          "device_model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Device Model"
+          },
+          "tegra_release": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tegra Release"
+          },
+          "support_level": {
+            "type": "string",
+            "enum": [
+              "supported_x86_64",
+              "documented_unverified",
+              "unsupported"
+            ],
+            "title": "Support Level"
+          },
+          "blockers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Blockers"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings"
+          },
+          "guide": {
+            "type": "string",
+            "title": "Guide"
+          }
+        },
+        "type": "object",
+        "required": [
+          "system",
+          "architecture",
+          "kernel",
+          "distribution",
+          "is_jetson",
+          "support_level",
+          "blockers",
+          "warnings",
+          "guide"
+        ],
+        "title": "PlatformReportResponse"
+      },
+      "PolicyListResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PolicyRead"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "PolicyListResponse"
+      },
+      "PolicyRead": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "act",
+              "diffusion",
+              "smolvla",
+              "pi0",
+              "pi05",
+              "groot"
+            ],
+            "title": "Type"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "family": {
+            "type": "string",
+            "title": "Family"
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary"
+          },
+          "minimum_vram_gb": {
+            "type": "integer",
+            "title": "Minimum Vram Gb"
+          },
+          "supports_fresh_training": {
+            "type": "boolean",
+            "title": "Supports Fresh Training"
+          },
+          "supports_peft": {
+            "type": "boolean",
+            "title": "Supports Peft"
+          },
+          "beginner_recommended": {
+            "type": "boolean",
+            "title": "Beginner Recommended"
+          },
+          "available": {
+            "type": "boolean",
+            "title": "Available"
+          },
+          "missing_dependencies": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Missing Dependencies"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "name",
+          "family",
+          "summary",
+          "minimum_vram_gb",
+          "supports_fresh_training",
+          "supports_peft",
+          "beginner_recommended",
+          "available",
+          "missing_dependencies"
+        ],
+        "title": "PolicyRead"
+      },
+      "ReplayStart": {
+        "properties": {
+          "dataset_id": {
+            "type": "string",
+            "title": "Dataset Id"
+          },
+          "episode_index": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Episode Index"
+          },
+          "profile_id": {
+            "type": "string",
+            "title": "Profile Id"
+          },
+          "confirm_safety": {
+            "type": "boolean",
+            "title": "Confirm Safety"
+          }
+        },
+        "type": "object",
+        "required": [
+          "dataset_id",
+          "episode_index",
+          "profile_id",
+          "confirm_safety"
+        ],
+        "title": "ReplayStart"
+      },
       "SerialDeviceRead": {
         "properties": {
           "path": {
@@ -1674,6 +6698,9 @@
           },
           "paths": {
             "$ref": "#/components/schemas/AppPathRead"
+          },
+          "network": {
+            "$ref": "#/components/schemas/NetworkRead"
           }
         },
         "type": "object",
@@ -1683,7 +6710,8 @@
           "api_version",
           "mode",
           "hardware_writes_enabled",
-          "paths"
+          "paths",
+          "network"
         ],
         "title": "SystemInfoResponse"
       },
@@ -1743,6 +6771,504 @@
           "devices"
         ],
         "title": "SystemReportResponse"
+      },
+      "TimelineSampleRead": {
+        "properties": {
+          "t": {
+            "type": "number",
+            "title": "T"
+          },
+          "state": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "State"
+          },
+          "action": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Action"
+          }
+        },
+        "type": "object",
+        "required": [
+          "t"
+        ],
+        "title": "TimelineSampleRead"
+      },
+      "TrainingRecipeCreate": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "dataset_id": {
+            "type": "string",
+            "title": "Dataset Id"
+          },
+          "policy_type": {
+            "type": "string",
+            "enum": [
+              "act",
+              "diffusion",
+              "smolvla",
+              "pi0",
+              "pi05",
+              "groot"
+            ],
+            "title": "Policy Type",
+            "default": "act"
+          },
+          "steps": {
+            "type": "integer",
+            "maximum": 10000000.0,
+            "minimum": 10.0,
+            "title": "Steps",
+            "default": 100000
+          },
+          "batch_size": {
+            "type": "integer",
+            "maximum": 1024.0,
+            "minimum": 1.0,
+            "title": "Batch Size",
+            "default": 8
+          },
+          "save_freq": {
+            "type": "integer",
+            "maximum": 10000000.0,
+            "minimum": 10.0,
+            "title": "Save Freq",
+            "default": 20000
+          },
+          "log_freq": {
+            "type": "integer",
+            "maximum": 100000.0,
+            "minimum": 1.0,
+            "title": "Log Freq",
+            "default": 200
+          },
+          "num_workers": {
+            "type": "integer",
+            "maximum": 64.0,
+            "minimum": 0.0,
+            "title": "Num Workers",
+            "default": 4
+          },
+          "device": {
+            "type": "string",
+            "enum": [
+              "cuda",
+              "cpu"
+            ],
+            "title": "Device",
+            "default": "cuda"
+          },
+          "use_amp": {
+            "type": "boolean",
+            "title": "Use Amp",
+            "default": false
+          },
+          "wandb_enabled": {
+            "type": "boolean",
+            "title": "Wandb Enabled",
+            "default": false
+          },
+          "wandb_project": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Wandb Project",
+            "default": "armcanvas"
+          },
+          "push_to_hub": {
+            "type": "boolean",
+            "title": "Push To Hub",
+            "default": false
+          },
+          "model_repo_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200,
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*/[A-Za-z0-9][A-Za-z0-9._-]*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Repo Id"
+          },
+          "pretrained_model": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300,
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*/[A-Za-z0-9][A-Za-z0-9._-]*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pretrained Model"
+          },
+          "peft_enabled": {
+            "type": "boolean",
+            "title": "Peft Enabled",
+            "default": false
+          },
+          "peft_rank": {
+            "type": "integer",
+            "maximum": 256.0,
+            "minimum": 1.0,
+            "title": "Peft Rank",
+            "default": 16
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "dataset_id"
+        ],
+        "title": "TrainingRecipeCreate"
+      },
+      "TrainingRecipeListResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/TrainingRecipeRead"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "TrainingRecipeListResponse"
+      },
+      "TrainingRecipeRead": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "dataset_id": {
+            "type": "string",
+            "title": "Dataset Id"
+          },
+          "policy_type": {
+            "type": "string",
+            "enum": [
+              "act",
+              "diffusion",
+              "smolvla",
+              "pi0",
+              "pi05",
+              "groot"
+            ],
+            "title": "Policy Type",
+            "default": "act"
+          },
+          "steps": {
+            "type": "integer",
+            "maximum": 10000000.0,
+            "minimum": 10.0,
+            "title": "Steps",
+            "default": 100000
+          },
+          "batch_size": {
+            "type": "integer",
+            "maximum": 1024.0,
+            "minimum": 1.0,
+            "title": "Batch Size",
+            "default": 8
+          },
+          "save_freq": {
+            "type": "integer",
+            "maximum": 10000000.0,
+            "minimum": 10.0,
+            "title": "Save Freq",
+            "default": 20000
+          },
+          "log_freq": {
+            "type": "integer",
+            "maximum": 100000.0,
+            "minimum": 1.0,
+            "title": "Log Freq",
+            "default": 200
+          },
+          "num_workers": {
+            "type": "integer",
+            "maximum": 64.0,
+            "minimum": 0.0,
+            "title": "Num Workers",
+            "default": 4
+          },
+          "device": {
+            "type": "string",
+            "enum": [
+              "cuda",
+              "cpu"
+            ],
+            "title": "Device",
+            "default": "cuda"
+          },
+          "use_amp": {
+            "type": "boolean",
+            "title": "Use Amp",
+            "default": false
+          },
+          "wandb_enabled": {
+            "type": "boolean",
+            "title": "Wandb Enabled",
+            "default": false
+          },
+          "wandb_project": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Wandb Project",
+            "default": "armcanvas"
+          },
+          "push_to_hub": {
+            "type": "boolean",
+            "title": "Push To Hub",
+            "default": false
+          },
+          "model_repo_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200,
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*/[A-Za-z0-9][A-Za-z0-9._-]*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Repo Id"
+          },
+          "pretrained_model": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300,
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*/[A-Za-z0-9][A-Za-z0-9._-]*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pretrained Model"
+          },
+          "peft_enabled": {
+            "type": "boolean",
+            "title": "Peft Enabled",
+            "default": false
+          },
+          "peft_rank": {
+            "type": "integer",
+            "maximum": 256.0,
+            "minimum": 1.0,
+            "title": "Peft Rank",
+            "default": 16
+          },
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "dataset_id",
+          "id",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "TrainingRecipeRead"
+      },
+      "TrainingResourceResponse": {
+        "properties": {
+          "policy_type": {
+            "type": "string",
+            "title": "Policy Type"
+          },
+          "device": {
+            "type": "string",
+            "title": "Device"
+          },
+          "ready": {
+            "type": "boolean",
+            "title": "Ready"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/DatasetSchemaCheckRead"
+            },
+            "type": "array",
+            "title": "Checks"
+          }
+        },
+        "type": "object",
+        "required": [
+          "policy_type",
+          "device",
+          "ready",
+          "checks"
+        ],
+        "title": "TrainingResourceResponse"
+      },
+      "TrainingStart": {
+        "properties": {
+          "recipe_id": {
+            "type": "string",
+            "title": "Recipe Id"
+          },
+          "confirm_resources": {
+            "type": "boolean",
+            "title": "Confirm Resources"
+          }
+        },
+        "type": "object",
+        "required": [
+          "recipe_id",
+          "confirm_resources"
+        ],
+        "title": "TrainingStart"
+      },
+      "UsbCameraEstimateRead": {
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "backend": {
+            "type": "string",
+            "title": "Backend"
+          },
+          "estimated_mbps": {
+            "type": "number",
+            "title": "Estimated Mbps"
+          }
+        },
+        "type": "object",
+        "required": [
+          "backend",
+          "estimated_mbps"
+        ],
+        "title": "UsbCameraEstimateRead"
+      },
+      "UsbReportResponse": {
+        "properties": {
+          "usbfs_memory_mb": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Usbfs Memory Mb"
+          },
+          "recommended_usbfs_memory_mb": {
+            "type": "integer",
+            "title": "Recommended Usbfs Memory Mb"
+          },
+          "configured_cameras": {
+            "items": {
+              "$ref": "#/components/schemas/UsbCameraEstimateRead"
+            },
+            "type": "array",
+            "title": "Configured Cameras"
+          },
+          "estimated_total_mbps": {
+            "type": "number",
+            "title": "Estimated Total Mbps"
+          },
+          "estimate_note": {
+            "type": "string",
+            "title": "Estimate Note"
+          },
+          "topology": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Topology"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings"
+          }
+        },
+        "type": "object",
+        "required": [
+          "recommended_usbfs_memory_mb",
+          "configured_cameras",
+          "estimated_total_mbps",
+          "estimate_note",
+          "warnings"
+        ],
+        "title": "UsbReportResponse"
       }
     }
   }
