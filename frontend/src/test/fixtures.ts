@@ -1,7 +1,6 @@
 export const dashboardFixture = {
   phase: "phase_2",
   phase_title: "SO-101 硬件设置、校准与遥操作",
-  safe_mode: true,
   stages: [
     { key: "environment", title: "环境体检", description: "确认运行环境", status: "available" },
     { key: "hardware", title: "硬件设置", description: "确认版本与电压", status: "current" },
@@ -64,8 +63,8 @@ export function mockApiFetch() {
         app_name: "ArmCanvas",
         app_version: "0.1.0",
         api_version: "v1",
-        mode: "mock",
-        hardware_writes_enabled: false,
+        mode: "hardware",
+        hardware_writes_enabled: true,
         paths: { data: "/tmp/data", cache: "/tmp/cache", config: "/tmp/config", database: "test" },
         network: { bind_host: "127.0.0.1", local_only: true, allowed_origins: ["http://127.0.0.1:5173"], authentication_enabled: false },
       };

@@ -44,7 +44,7 @@ class SystemInfoResponse(BaseModel):
     app_name: str
     app_version: str
     api_version: str
-    mode: Literal["mock", "hardware"]
+    mode: Literal["hardware"]
     hardware_writes_enabled: bool
     paths: AppPathRead
     network: NetworkRead
@@ -94,11 +94,6 @@ class CompatibilityResponse(BaseModel):
     supported_lerobot: str
     phase: str
     capabilities: dict[str, Any]
-
-
-class MockJobCreate(BaseModel):
-    title: str = Field(default="体验完整 Mock 教学流程", min_length=1, max_length=120)
-    step_delay_ms: int = Field(default=450, ge=25, le=2000)
 
 
 class JobRead(BaseModel):
@@ -154,7 +149,6 @@ class DashboardStageRead(BaseModel):
 class DashboardResponse(BaseModel):
     phase: str
     phase_title: str
-    safe_mode: bool
     stages: list[DashboardStageRead]
     job_counts: dict[str, int]
     recent_jobs: list[JobRead]
@@ -170,13 +164,13 @@ class HardwareSafetyConfirmations(BaseModel):
 class HardwareProfileCreate(BaseModel):
     name: str = Field(min_length=1, max_length=120)
     model: Literal["so101"] = "so101"
-    kit_variant: Literal["standard", "pro"] = "standard"
+    kit_variant: Literal["pro"] = "pro"
     leader_port: str = Field(min_length=5, max_length=240)
     follower_port: str = Field(min_length=5, max_length=240)
     leader_serial_number: str | None = Field(default=None, max_length=240)
     follower_serial_number: str | None = Field(default=None, max_length=240)
     leader_voltage: Literal[5] = 5
-    follower_voltage: Literal[5, 12] = 5
+    follower_voltage: Literal[12] = 12
     safety_confirmations: HardwareSafetyConfirmations
 
 
@@ -209,6 +203,7 @@ class HardwareJobStart(BaseModel):
     profile_id: str
     role: Literal["leader", "follower"] | None = None
     confirm_safety: bool
+    confirm_motors_initialized: bool = False
 
 
 class HardwareJobInput(BaseModel):
@@ -220,9 +215,73 @@ class HardwareJobInput(BaseModel):
         "stop_session",
         "begin_replay",
         "stop_replay",
-        "begin_evaluation",
-        "stop_evaluation",
+        "begin_inference",
+        "stop_inference",
     ]
+
+
+class NumericCalibrationEntry(BaseModel):
+    motor: Literal[
+        "shoulder_pan",
+        "shoulder_lift",
+        "elbow_flex",
+        "wrist_flex",
+        "wrist_roll",
+        "gripper",
+    ]
+    midpoint_raw: int = Field(ge=0, le=4094)
+    endpoint_a_raw: int = Field(ge=0, le=4095)
+    endpoint_b_raw: int = Field(ge=0, le=4095)
+    drive_mode: Literal[0] = 0
+
+
+class NumericCalibrationLiveRead(BaseModel):
+    job_id: str
+    available: bool
+    sequence: int = Field(ge=0)
+    sampled_at_ms: int | None = Field(default=None, ge=1)
+    age_ms: int | None = Field(default=None, ge=0)
+    positions: dict[str, int]
+
+
+class NumericCalibrationCommand(BaseModel):
+    action: Literal[
+        "snapshot",
+        "capture_reference",
+        "capture_endpoint",
+        "capture_all_endpoints",
+        "set_ranges",
+        "save",
+        "jog",
+        "finish",
+    ]
+    entries: list[NumericCalibrationEntry] | None = Field(default=None, min_length=6, max_length=6)
+    motor: Literal[
+        "shoulder_pan",
+        "shoulder_lift",
+        "elbow_flex",
+        "wrist_flex",
+        "wrist_roll",
+        "gripper",
+    ] | None = None
+    endpoint: Literal["a", "b"] | None = None
+    delta: float | None = Field(default=None, ge=-5, le=5)
+    confirm_motion: bool = False
+
+    @model_validator(mode="after")
+    def validate_action_payload(self) -> NumericCalibrationCommand:
+        if self.action in {"set_ranges", "save"} and self.entries is None:
+            raise ValueError("确认端点和保存校准必须提交 6 个舵机的完整数值")
+        if self.action == "capture_endpoint" and (self.motor is None or self.endpoint is None):
+            raise ValueError("记录单个端点必须指定舵机和端点 A/B")
+        if self.action == "capture_all_endpoints" and self.endpoint is None:
+            raise ValueError("记录全部端点必须指定端点 A/B")
+        if self.action == "jog":
+            if self.motor is None or self.delta is None or self.delta == 0:
+                raise ValueError("点动必须指定舵机和 -5～5 的非零变化量")
+            if not self.confirm_motion:
+                raise ValueError("点动真实机械臂前必须再次确认")
+        return self
 
 
 class CameraConfigCreate(BaseModel):
@@ -660,11 +719,11 @@ class ModelResume(BaseModel):
     confirm_resources: bool
 
 
-class EvaluationStart(BaseModel):
+class InferenceStart(BaseModel):
     model_id: str
     profile_id: str
     repo_id: str = Field(
-        pattern=r"^[A-Za-z0-9][A-Za-z0-9._-]*/rollout_[A-Za-z0-9][A-Za-z0-9._-]*$",
+        pattern=r"^[A-Za-z0-9][A-Za-z0-9._-]*/inference_[A-Za-z0-9][A-Za-z0-9._-]*$",
         max_length=200,
     )
     task: str = Field(min_length=3, max_length=500)
@@ -674,18 +733,18 @@ class EvaluationStart(BaseModel):
     confirm_safety: bool
 
 
-class EvaluationResultCreate(BaseModel):
+class InferenceResultCreate(BaseModel):
     success: bool
     note: str = Field(default="", max_length=500)
 
 
-class EvaluationEpisodeResultRead(BaseModel):
+class InferenceEpisodeResultRead(BaseModel):
     episode_index: int
     success: bool
     note: str
 
 
-class EvaluationRead(BaseModel):
+class InferenceRead(BaseModel):
     schema_version: int
     id: str
     model_id: str
@@ -704,7 +763,7 @@ class EvaluationRead(BaseModel):
         "interrupted",
         "failed",
     ]
-    results: list[EvaluationEpisodeResultRead]
+    results: list[InferenceEpisodeResultRead]
     success_rate: float | None = None
     last_job_id: str | None = None
     last_error: str | None = None
@@ -712,5 +771,5 @@ class EvaluationRead(BaseModel):
     updated_at: datetime
 
 
-class EvaluationListResponse(BaseModel):
-    items: list[EvaluationRead]
+class InferenceListResponse(BaseModel):
+    items: list[InferenceRead]

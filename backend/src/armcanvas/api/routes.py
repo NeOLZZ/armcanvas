@@ -23,8 +23,8 @@ from armcanvas.api.dependencies import (
     get_coordinator,
     get_dataset_index,
     get_dataset_inspection,
-    get_evaluation_index,
     get_hardware_repository,
+    get_inference_index,
     get_model_index,
     get_repository,
     get_settings,
@@ -48,17 +48,13 @@ from armcanvas.api.schemas import (
     DatasetListResponse,
     DatasetRead,
     DatasetSchemaResponse,
-    DiagnosticBundleRead,
     DerivedDatasetCreate,
-    ErrorResponse,
+    DiagnosticBundleRead,
     EpisodeListResponse,
     EpisodeRead,
     EpisodeReviewCreate,
     EpisodeTimelineResponse,
-    EvaluationListResponse,
-    EvaluationRead,
-    EvaluationResultCreate,
-    EvaluationStart,
+    ErrorResponse,
     HardwareJobInput,
     HardwareJobStart,
     HardwarePreflightResponse,
@@ -68,16 +64,21 @@ from armcanvas.api.schemas import (
     HardwareProgressResponse,
     HealthResponse,
     HuggingFaceStatusResponse,
+    InferenceListResponse,
+    InferenceRead,
+    InferenceResultCreate,
+    InferenceStart,
     IntegrationStatusResponse,
     JobEventListResponse,
     JobListResponse,
     JobRead,
-    MockJobCreate,
     ModelListResponse,
     ModelRead,
     ModelResume,
-    PolicyListResponse,
+    NumericCalibrationCommand,
+    NumericCalibrationLiveRead,
     PlatformReportResponse,
+    PolicyListResponse,
     ReplayStart,
     SerialDiscoveryResponse,
     SystemInfoResponse,
@@ -101,7 +102,7 @@ from armcanvas.domain.capture import (
     validate_capture_recipe,
 )
 from armcanvas.domain.training import UnsafeTrainingConfigurationError, policy_catalog
-from armcanvas.evaluation.index import EvaluationIndex
+from armcanvas.inference.index import InferenceIndex
 from armcanvas.jobs.runner import JobCoordinator
 from armcanvas.paths import AppPaths
 from armcanvas.persistence.camera_repository import CameraConfigRepository
@@ -142,7 +143,7 @@ TrainingRepositoryDependency = Annotated[
     Depends(get_training_repository),
 ]
 ModelIndexDependency = Annotated[ModelIndex, Depends(get_model_index)]
-EvaluationIndexDependency = Annotated[EvaluationIndex, Depends(get_evaluation_index)]
+InferenceIndexDependency = Annotated[InferenceIndex, Depends(get_inference_index)]
 
 
 @router.get("/health", response_model=HealthResponse, tags=["系统"])
@@ -157,7 +158,7 @@ def system_info(settings: SettingsDependency) -> dict[str, object]:
         "app_name": "ArmCanvas",
         "app_version": __version__,
         "api_version": "v1",
-        "mode": "hardware" if settings.hardware_writes_enabled else "mock",
+        "mode": "hardware",
         "hardware_writes_enabled": settings.hardware_writes_enabled,
         "paths": {
             "data": str(paths.data),
@@ -211,7 +212,7 @@ async def create_diagnostic_bundle(
     cameras: CameraRepositoryDependency,
     datasets: DatasetIndexDependency,
     models: ModelIndexDependency,
-    evaluations: EvaluationIndexDependency,
+    inferences: InferenceIndexDependency,
 ) -> dict[str, object]:
     camera_configs = await asyncio.to_thread(cameras.list)
     job_items = await asyncio.to_thread(jobs.list_jobs, limit=50)
@@ -222,7 +223,7 @@ async def create_diagnostic_bundle(
         "camera-backends": await asyncio.to_thread(camera_backend_report),
         "datasets": await asyncio.to_thread(datasets.list),
         "models": await asyncio.to_thread(models.list),
-        "evaluations": await asyncio.to_thread(evaluations.list),
+        "inferences": await asyncio.to_thread(inferences.list),
     }
     bundle = await asyncio.to_thread(
         DiagnosticBundleService(AppPaths.from_environment()).create,
@@ -254,7 +255,6 @@ async def download_diagnostic_bundle(bundle_id: str) -> FileResponse:
 async def dashboard(
     repository: RepositoryDependency,
     hardware_repository: HardwareRepositoryDependency,
-    settings: SettingsDependency,
 ) -> dict[str, object]:
     jobs, counts, profiles = await asyncio.gather(
         asyncio.to_thread(repository.list_jobs, limit=5),
@@ -265,7 +265,6 @@ async def dashboard(
     return {
         "phase": "phase_6",
         "phase_title": "相机、平台诊断与发布加固",
-        "safe_mode": not settings.hardware_writes_enabled,
         "stages": [
             {
                 "key": "environment",
@@ -299,8 +298,8 @@ async def dashboard(
             },
             {
                 "key": "training",
-                "title": "训练与评估",
-                "description": "训练 ACT 或兼容策略并进行可追溯真机评估",
+                "title": "训练与推理",
+                "description": "训练 ACT 或兼容策略，再由模型驱动机械臂执行任务",
                 "status": "available",
             },
             {
@@ -313,18 +312,6 @@ async def dashboard(
         "job_counts": counts,
         "recent_jobs": jobs,
     }
-
-
-@router.post("/jobs/mock", response_model=JobRead, status_code=201, tags=["任务"])
-async def create_mock_job(
-    payload: MockJobCreate,
-    coordinator: CoordinatorDependency,
-) -> dict[str, object]:
-    return await asyncio.to_thread(
-        coordinator.create_mock_job,
-        title=payload.title,
-        step_delay_ms=payload.step_delay_ms,
-    )
 
 
 @router.get("/jobs", response_model=JobListResponse, tags=["任务"])
@@ -423,8 +410,9 @@ async def hardware_preflight(
         }
         for role in ("leader", "follower"):
             if resolved_ports[role] != str(profile[f"{role}_port"]):
+                saved_port = profile[f"{role}_port"]
                 warnings.append(
-                    f"{role.title()} 已按 USB 序列号从 {profile[f'{role}_port']} 重映射到 {resolved_ports[role]}"
+                    f"{role.title()} 已按 USB 序列号从 {saved_port} 重映射到 {resolved_ports[role]}"
                 )
     except HardwarePreflightError as exc:
         blockers.append(str(exc))
@@ -463,9 +451,17 @@ async def hardware_progress(
         ("calibrate", "follower"),
         ("teleoperate", None),
     ):
-        kind = f"so101_{operation}"
+        kinds = (
+            {"so101_calibrate", "so101_numeric_calibrate"}
+            if operation == "calibrate"
+            else {f"so101_{operation}"}
+        )
         latest = next(
-            (job for job in profile_jobs if job["kind"] == kind and job["parameters"].get("role") == role),
+            (
+                job
+                for job in profile_jobs
+                if job["kind"] in kinds and job["parameters"].get("role") == role
+            ),
             None,
         )
         checkpoints.append(
@@ -501,8 +497,13 @@ def _require_completed_checkpoint(
     operation: str,
     role: str,
 ) -> None:
+    accepted_kinds = (
+        {"so101_calibrate", "so101_numeric_calibrate"}
+        if operation == "calibrate"
+        else {f"so101_{operation}"}
+    )
     completed = any(
-        job["kind"] == f"so101_{operation}"
+        job["kind"] in accepted_kinds
         and job["state"] == "succeeded"
         and job["parameters"].get("profile_id") == profile_id
         and job["parameters"].get("role") == role
@@ -511,6 +512,23 @@ def _require_completed_checkpoint(
     if not completed:
         labels = {"setup_motors": "舵机 ID 初始化", "calibrate": "整臂校准"}
         raise HardwarePreflightError(f"{role.title()} 尚未完成{labels[operation]}")
+
+
+def _require_calibration_prerequisite(
+    repository: JobRepository,
+    *,
+    profile_id: str,
+    role: str,
+    confirm_motors_initialized: bool,
+) -> None:
+    if confirm_motors_initialized:
+        return
+    _require_completed_checkpoint(
+        repository,
+        profile_id=profile_id,
+        operation="setup_motors",
+        role=role,
+    )
 
 
 @router.post(
@@ -565,15 +583,52 @@ async def start_calibration(
         confirmed=payload.confirm_safety,
     )
     await asyncio.to_thread(
-        _require_completed_checkpoint,
+        _require_calibration_prerequisite,
         jobs_repository,
         profile_id=payload.profile_id,
-        operation="setup_motors",
         role=payload.role,
+        confirm_motors_initialized=payload.confirm_motors_initialized,
     )
     return await asyncio.to_thread(
         coordinator.create_hardware_job,
         operation="calibrate",
+        profile=resolved_profile,
+        role=payload.role,
+    )
+
+
+@router.post(
+    "/hardware/jobs/numeric-calibration",
+    response_model=JobRead,
+    status_code=201,
+    tags=["校准"],
+)
+async def start_numeric_calibration(
+    payload: HardwareJobStart,
+    repository: HardwareRepositoryDependency,
+    coordinator: CoordinatorDependency,
+    jobs_repository: RepositoryDependency,
+    settings: SettingsDependency,
+) -> dict[str, object]:
+    if payload.role is None:
+        raise HardwarePreflightError("数值校准必须选择 Leader 或 Follower")
+    profile = await asyncio.to_thread(repository.get, payload.profile_id)
+    resolved_profile = await asyncio.to_thread(
+        _require_hardware_action,
+        settings=settings,
+        profile=profile,
+        confirmed=payload.confirm_safety,
+    )
+    await asyncio.to_thread(
+        _require_calibration_prerequisite,
+        jobs_repository,
+        profile_id=payload.profile_id,
+        role=payload.role,
+        confirm_motors_initialized=payload.confirm_motors_initialized,
+    )
+    return await asyncio.to_thread(
+        coordinator.create_hardware_job,
+        operation="numeric_calibrate",
         profile=resolved_profile,
         role=payload.role,
     )
@@ -625,6 +680,38 @@ async def send_job_input(
     coordinator: CoordinatorDependency,
 ) -> dict[str, object]:
     return await asyncio.to_thread(coordinator.send_input, job_id, payload.action)
+
+
+@router.post(
+    "/jobs/{job_id}/numeric-calibration",
+    response_model=JobRead,
+    tags=["校准"],
+)
+async def send_numeric_calibration_command(
+    job_id: str,
+    payload: NumericCalibrationCommand,
+    coordinator: CoordinatorDependency,
+) -> dict[str, object]:
+    return await asyncio.to_thread(
+        coordinator.send_numeric_calibration_command,
+        job_id,
+        payload.model_dump(exclude_none=True),
+    )
+
+
+@router.get(
+    "/jobs/{job_id}/numeric-calibration/live",
+    response_model=NumericCalibrationLiveRead,
+    tags=["校准"],
+)
+async def get_numeric_calibration_live(
+    job_id: str,
+    coordinator: CoordinatorDependency,
+) -> dict[str, object]:
+    return await asyncio.to_thread(
+        coordinator.get_numeric_calibration_live,
+        job_id,
+    )
 
 
 @router.get(
@@ -944,7 +1031,7 @@ def _replay_preflight_report(
     all_jobs = jobs.list_jobs(limit=200)
     for role in ("leader", "follower"):
         completed = any(
-            job["kind"] == "so101_calibrate"
+            job["kind"] in {"so101_calibrate", "so101_numeric_calibrate"}
             and job["state"] == "succeeded"
             and job["parameters"].get("profile_id") == profile_id
             and job["parameters"].get("role") == role
@@ -1271,7 +1358,7 @@ async def resume_training(
     )
 
 
-def _evaluation_preflight_report(
+def _inference_preflight_report(
     *,
     model_id: str,
     profile_id: str,
@@ -1286,7 +1373,7 @@ def _evaluation_preflight_report(
     checks = list(report["checks"])
     checks.append(
         {
-            "code": "evaluation.model_state",
+            "code": "inference.model_state",
             "title": "模型检查点",
             "passed": model["status"] in {"ready", "uploaded"},
             "summary": "模型已有完整检查点"
@@ -1301,7 +1388,7 @@ def _evaluation_preflight_report(
         checkpoint_ready = False
     checks.append(
         {
-            "code": "evaluation.checkpoint_files",
+            "code": "inference.checkpoint_files",
             "title": "检查点文件",
             "passed": checkpoint_ready,
             "summary": "配置和权重文件存在" if checkpoint_ready else "检查点配置或权重不完整",
@@ -1310,14 +1397,14 @@ def _evaluation_preflight_report(
     profile_matches = model["profile_id"] == profile_id
     checks.append(
         {
-            "code": "evaluation.profile",
+            "code": "inference.profile",
             "title": "采集硬件来源",
             "passed": profile_matches,
             "summary": "与训练数据使用相同硬件配置" if profile_matches else "所选硬件不是训练数据的来源",
         }
     )
     calibrated = any(
-        job["kind"] == "so101_calibrate"
+        job["kind"] in {"so101_calibrate", "so101_numeric_calibrate"}
         and job["state"] == "succeeded"
         and job["parameters"].get("profile_id") == profile_id
         and job["parameters"].get("role") == "follower"
@@ -1325,7 +1412,7 @@ def _evaluation_preflight_report(
     )
     checks.append(
         {
-            "code": "evaluation.calibration",
+            "code": "inference.calibration",
             "title": "Follower 校准记录",
             "passed": calibrated,
             "summary": "校准记录存在" if calibrated else "没有找到成功的 Follower 校准记录",
@@ -1338,11 +1425,11 @@ def _evaluation_preflight_report(
 
 
 @router.get(
-    "/models/{model_id}/evaluation-preflight",
+    "/models/{model_id}/inference-preflight",
     response_model=DatasetSchemaResponse,
-    tags=["评估"],
+    tags=["推理"],
 )
-async def evaluation_preflight(
+async def inference_preflight(
     model_id: str,
     profile_id: str,
     models: ModelIndexDependency,
@@ -1353,7 +1440,7 @@ async def evaluation_preflight(
 ) -> dict[str, object]:
     await asyncio.to_thread(hardware.get, profile_id)
     return await asyncio.to_thread(
-        _evaluation_preflight_report,
+        _inference_preflight_report,
         model_id=model_id,
         profile_id=profile_id,
         models=models,
@@ -1364,15 +1451,15 @@ async def evaluation_preflight(
 
 
 @router.post(
-    "/evaluation/jobs",
+    "/inference/jobs",
     response_model=JobRead,
     status_code=201,
-    tags=["评估"],
+    tags=["推理"],
 )
-async def start_evaluation(
-    payload: EvaluationStart,
+async def start_inference(
+    payload: InferenceStart,
     models: ModelIndexDependency,
-    evaluations: EvaluationIndexDependency,
+    inferences: InferenceIndexDependency,
     datasets: DatasetIndexDependency,
     inspection: DatasetInspectionDependency,
     hardware: HardwareRepositoryDependency,
@@ -1384,7 +1471,7 @@ async def start_evaluation(
     model = await asyncio.to_thread(models.get, payload.model_id)
     profile = await asyncio.to_thread(hardware.get, payload.profile_id)
     report = await asyncio.to_thread(
-        _evaluation_preflight_report,
+        _inference_preflight_report,
         model_id=payload.model_id,
         profile_id=payload.profile_id,
         models=models,
@@ -1408,14 +1495,14 @@ async def start_evaluation(
     output_dataset = await asyncio.to_thread(
         datasets.create,
         recipe={
-            "id": "evaluation-pending",
+            "id": "inference-pending",
             "repo_id": payload.repo_id,
             "task": payload.task,
             "profile_id": payload.profile_id,
         },
     )
-    evaluation = await asyncio.to_thread(
-        evaluations.create,
+    inference = await asyncio.to_thread(
+        inferences.create,
         model=model,
         profile_id=payload.profile_id,
         dataset_id=str(output_dataset["id"]),
@@ -1427,7 +1514,7 @@ async def start_evaluation(
     output_dataset = await asyncio.to_thread(
         datasets.update,
         str(output_dataset["id"]),
-        recipe_id=f"evaluation:{evaluation['id']}",
+        recipe_id=f"inference:{inference['id']}",
         camera_bindings=[
             {
                 "config_id": camera["id"],
@@ -1451,8 +1538,8 @@ async def start_evaluation(
     checkpoint = await asyncio.to_thread(models.latest_checkpoint, payload.model_id)
     try:
         return await asyncio.to_thread(
-            coordinator.create_evaluation_job,
-            evaluation=evaluation,
+            coordinator.create_inference_job,
+            inference=inference,
             model=model,
             profile=resolved_profile,
             cameras=camera_configs,
@@ -1461,8 +1548,8 @@ async def start_evaluation(
         )
     except Exception as exc:
         await asyncio.to_thread(
-            evaluations.update,
-            str(evaluation["id"]),
+            inferences.update,
+            str(inference["id"]),
             status="failed",
             last_error=repr(exc),
         )
@@ -1475,44 +1562,44 @@ async def start_evaluation(
         raise
 
 
-@router.get("/evaluations", response_model=EvaluationListResponse, tags=["评估"])
-async def list_evaluations(evaluations: EvaluationIndexDependency) -> dict[str, object]:
-    return {"items": await asyncio.to_thread(evaluations.list)}
+@router.get("/inferences", response_model=InferenceListResponse, tags=["推理"])
+async def list_inferences(inferences: InferenceIndexDependency) -> dict[str, object]:
+    return {"items": await asyncio.to_thread(inferences.list)}
 
 
-@router.get("/evaluations/{evaluation_id}", response_model=EvaluationRead, tags=["评估"])
-async def get_evaluation(
-    evaluation_id: str,
-    evaluations: EvaluationIndexDependency,
+@router.get("/inferences/{inference_id}", response_model=InferenceRead, tags=["推理"])
+async def get_inference(
+    inference_id: str,
+    inferences: InferenceIndexDependency,
 ) -> dict[str, object]:
-    return await asyncio.to_thread(evaluations.get, evaluation_id)
+    return await asyncio.to_thread(inferences.get, inference_id)
 
 
 @router.post(
-    "/evaluations/{evaluation_id}/episodes/{episode_index}",
-    response_model=EvaluationRead,
-    tags=["评估"],
+    "/inferences/{inference_id}/episodes/{episode_index}",
+    response_model=InferenceRead,
+    tags=["推理"],
 )
-async def record_evaluation_result(
-    evaluation_id: str,
+async def record_inference_result(
+    inference_id: str,
     episode_index: int,
-    payload: EvaluationResultCreate,
-    evaluations: EvaluationIndexDependency,
+    payload: InferenceResultCreate,
+    inferences: InferenceIndexDependency,
 ) -> dict[str, object]:
-    evaluation = await asyncio.to_thread(
-        evaluations.record_result,
-        evaluation_id,
+    inference = await asyncio.to_thread(
+        inferences.record_result,
+        inference_id,
         episode_index,
         success=payload.success,
         note=payload.note,
     )
-    if len(evaluation["results"]) >= int(evaluation["num_episodes"]):
-        evaluation = await asyncio.to_thread(
-            evaluations.update,
-            evaluation_id,
+    if len(inference["results"]) >= int(inference["num_episodes"]):
+        inference = await asyncio.to_thread(
+            inferences.update,
+            inference_id,
             status="completed",
         )
-    return evaluation
+    return inference
 
 
 @router.post(

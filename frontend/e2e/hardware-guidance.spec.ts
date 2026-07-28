@@ -5,8 +5,8 @@ test("Phase 2 硬件向导在权限不足时保持安全锁定", async ({ page }
 
   await expect(page.getByRole("heading", { name: /先确认供电/ })).toBeVisible();
   await expect(page.getByText("Leader · 5V", { exact: true })).toBeVisible();
-  await expect(page.getByText("Follower · 5V", { exact: true })).toBeVisible();
-  await expect(page.getByText("Standard 标准版", { exact: true })).toBeVisible();
+  await expect(page.getByText("Follower · 12V", { exact: true })).toBeVisible();
+  await expect(page.getByText("SO-101 Pro", { exact: true })).toBeVisible();
   await expect(page.getByText("保存硬件配置不会打开串口", { exact: false })).toBeVisible();
   await expect(page.getByRole("button", { name: /保存并进入舵机初始化/ })).toBeDisabled();
 });

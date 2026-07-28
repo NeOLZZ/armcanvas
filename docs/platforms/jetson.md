@@ -7,8 +7,8 @@ Jetson 当前支持级别是“已有安装与诊断路径，等待真实硬件�
 1. 使用与设备匹配的 NVIDIA JetPack/L4T 系统镜像，并先确认 CUDA 可被系统 Python/PyTorch 使用；
 2. 安装 aarch64 版本 Miniforge、Node.js 22、FFmpeg 和构建工具；
 3. 运行 `./scripts/install.sh --env armcanvas`，不要复用系统或已有 LeRobot 环境；
-4. 在只读模式打开“环境体检”和“设置”，记录架构、Torch/CUDA、存储与 USB 诊断；
-5. 先执行 Mock 流程，再按 HIL 清单逐项启用真实硬件。
+4. 打开“环境体检”和“设置”，记录架构、Torch/CUDA、存储与 USB 诊断；这些页面不会执行机械臂动作；
+5. 按 HIL 清单核对供电、串口和物理断电条件，再逐项执行真实硬件流程。
 
 ## 常见差异
 

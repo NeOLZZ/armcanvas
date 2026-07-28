@@ -5,3 +5,8 @@ ArmCanvas is an independent community project. It integrates separately installe
 open-source packages, including Hugging Face LeRobot, and does not redistribute
 their source code as part of this repository. Product and project names remain
 the property of their respective owners.
+
+The SO-101 URDF and STL assets under frontend/public/models/so101 are from
+TheRobotStudio/SO-ARM100, revision
+fda892cba81032c46c40976a48c9ceadbf40a9ca, and are distributed under the
+Apache License 2.0. See frontend/public/models/so101/NOTICE.txt for provenance.

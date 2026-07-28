@@ -43,4 +43,4 @@ npm --prefix "$ROOT_DIR/frontend" run build
 
 echo "ArmCanvas 已安装到独立 conda 环境：$ENV_NAME"
 echo "启动：$ROOT_DIR/scripts/start.sh --env $ENV_NAME"
-echo "默认是只读 / Mock 模式；真实硬件请阅读 README 的安全说明。"
+echo "ArmCanvas 只以真实硬件模式运行；启动后请在网页逐项完成供电和动作安全确认。"

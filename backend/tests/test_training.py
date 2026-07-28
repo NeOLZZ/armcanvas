@@ -3,7 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from armcanvas.domain.training import policy_catalog
-from armcanvas.evaluation.index import EvaluationIndex
+from armcanvas.inference.index import InferenceIndex
 from armcanvas.paths import AppPaths
 from armcanvas.training.model_index import ModelIndex
 from armcanvas.training.worker import _number
@@ -67,9 +67,9 @@ def test_model_manifest_tracks_dataset_config_and_checkpoint(tmp_path: Path) -> 
     assert index.latest_checkpoint(str(model["id"])) == checkpoint.resolve()
 
 
-def test_evaluation_results_compute_success_rate_without_overwriting_notes(tmp_path: Path) -> None:
-    index = EvaluationIndex(_paths(tmp_path))
-    evaluation = index.create(
+def test_inference_results_preserve_optional_execution_notes(tmp_path: Path) -> None:
+    index = InferenceIndex(_paths(tmp_path))
+    inference = index.create(
         model={"id": "model-id"},
         profile_id="profile-id",
         dataset_id="dataset-id",
@@ -79,8 +79,8 @@ def test_evaluation_results_compute_success_rate_without_overwriting_notes(tmp_p
         reset_duration_s=10,
     )
 
-    index.record_result(str(evaluation["id"]), 0, success=True, note="完整完成")
-    result = index.record_result(str(evaluation["id"]), 1, success=False, note="未夹稳")
+    index.record_result(str(inference["id"]), 0, success=True, note="完整完成")
+    result = index.record_result(str(inference["id"]), 1, success=False, note="未夹稳")
 
     assert result["success_rate"] == 0.5
     assert result["results"][1]["note"] == "未夹稳"

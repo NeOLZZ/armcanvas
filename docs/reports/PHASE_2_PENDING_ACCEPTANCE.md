@@ -6,10 +6,10 @@
 
 ## 已实现范围
 
-- SO-101 Hardware Profile、Standard/Pro 版本化电压约束、四项安全确认和双端口绑定；
+- SO-101 Pro Hardware Profile、Leader 5V / Follower 12V 电压约束、四项安全确认和双端口绑定；
 - 串口只读枚举、拔插识别、USB 序列号重映射、`dialout` 诊断和真实动作 preflight；
 - Leader/Follower 舵机 ID 初始化交互任务；
-- Leader/Follower 中点与行程校准交互任务；
+- Leader/Follower 双端点采集、中心值自动计算与低速验证交互任务；
 - 交互 stdin 白名单、持久化提示、刷新恢复、资源锁和进程树取消；
 - OpenCV 相机配置、`/dev/v4l/by-id` 稳定路径、显式取帧探测与 MJPEG 预览；
 - 30Hz 遥操作 worker、5° 目标限幅、六关节遥测、停止清理和 Linux 父进程死亡保护；
@@ -19,9 +19,9 @@
 ## 待统一执行
 
 1. 运行后端 pytest/Ruff、前端 TypeScript/ESLint/Vitest/build 和 Playwright；
-2. 在只读模式确认所有真实硬件 API 均被拒绝；
+2. 确认未完成网页安全确认时所有真实硬件 API 均被拒绝；
 3. 将用户加入 `dialout` 并重新登录；
-4. 断电状态核对 Standard（双臂 5V）或 Pro（Leader 5V / Follower 12V）以及正负极；
+4. 断电状态核对 SO-101 Pro Leader 5V / Follower 12V 以及正负极；
 5. 使用两块控制板完成拔插识别、舵机 ID 初始化和双臂校准；
 6. 对每个视频节点确认取帧、分辨率/FPS/FOURCC 和释放后可重新打开；
 7. 从小幅度开始遥操作，检查关节方向、限幅、遥测、软件停止和物理断电；

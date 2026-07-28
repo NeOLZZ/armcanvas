@@ -2,20 +2,20 @@
 
 [English](README.en.md) · [项目规划](PROJECT_PLAN.md) · [兼容矩阵](docs/compatibility.md) · [安全政策](SECURITY.md)
 
-ArmCanvas 是一个面向 LeRobot 机械臂新手的纯中文、前后端分离式可视化工作台。它把环境体检、接线与供电、舵机初始化、校准、遥操作、数据采集、Episode 质检、训练和真机评估组织成可理解、可恢复、可复现的引导流程。
+ArmCanvas 是一个面向 LeRobot 机械臂新手的纯中文、前后端分离式可视化工作台。它把环境体检、接线与供电、舵机初始化、校准、遥操作、数据采集、Episode 质检、训练和模型推理组织成可理解、可恢复、可复现的引导流程。
 
-> 当前状态：Phase 0–1 已验收；Phase 2–6 的计划功能已进入实现候选，按开发约定尚未执行统一软件或真机验收。默认只读 / Mock，不会移动真实机械臂。
+> 当前状态：Phase 0–1 已验收；Phase 2–6 的计划功能已进入实现候选，按开发约定尚未执行统一软件或真机验收。当前产品只提供真实硬件模式，任何动作仍需在对应网页完成安全确认。
 
 ArmCanvas 是独立社区项目，与 Hugging Face、LeRobot、Seeed Studio、Intel 或 Orbbec 没有官方隶属关系。项目不会读取或复用 `~/lerobot` 源码 checkout；LeRobot 来自 ArmCanvas 专属环境中锁定的官方版本。
 
 ## 核心能力
 
 - 全中文的新手路线：每一步说明为什么做、检测到了什么、下一步是什么、怎样算完成；
-- SO-ARM101 Standard/Pro 的 5V/12V 安全门、USB 串口指纹、舵机 ID 初始化、Leader/Follower 校准和遥操作；
+- SO-ARM101 Pro 的 Leader 5V / Follower 12V 安全门、USB 串口指纹、舵机 ID 初始化、标准/数值辅助校准和遥操作；
 - OpenCV、Intel RealSense 彩色/深度流，以及 Orbbec RGB/UVC 模式的发现、取帧和预览；
 - 可暂停、提前完成、丢弃重录、恢复和停止收尾的数据采集；
 - 视频与关节时间线同步质检、标签、派生数据集和受安全门保护的真机回放；
-- ACT 优先的策略目录、训练资源预检、日志、指标、检查点、恢复、模型资产和真机评估；
+- ACT 优先的策略目录、训练资源预检、日志、指标、检查点、恢复、模型资产和真机推理；
 - Jetson 识别、USB 拓扑/USBFS/带宽提示，以及不包含数据库和已知密钥的脱敏诊断包；
 - 持久化任务、资源锁、进程组停止、刷新重连和后端重启后的中断恢复。
 
@@ -43,7 +43,7 @@ cd armcanvas
 ./scripts/start.sh --env armcanvas
 ```
 
-浏览器打开 <http://127.0.0.1:4173>，API 文档位于 <http://127.0.0.1:8000/api/docs>。
+统一启动脚本会直接启用真实硬件能力，不再显示模式选择。供电、工作区和物理断电确认放在初始化、校准等具体网页中，确认前不会执行动作。脚本会同时管理前后端，按 `Ctrl+C` 会一起停止，不会残留 Vite 或 API 进程。浏览器打开 <http://127.0.0.1:4173>，API 文档位于 <http://127.0.0.1:8000/api/docs>。
 
 需要 RealSense 时显式安装可选依赖：
 
@@ -58,25 +58,25 @@ cd armcanvas
 ## 第一次使用
 
 1. 在“环境体检”处理失败项；
-2. 在“硬件设置”选择 Standard/Pro，核对电源后绑定 Leader/Follower；
-3. 按页面完成单舵机初始化和双臂校准；
+2. 在“硬件设置”核对 SO-101 Pro 的 Leader 5V / Follower 12V 供电，再绑定 Leader/Follower；
+3. 按页面完成单舵机初始化和双臂校准；数值辅助校准会记录除 `wrist_roll` 外五个限位轴的两个端点，按 12 位环形编码自动计算中心，第 5 轴固定使用 `0～4095` 全量程；
 4. 在“相机设置”选后端、设备、分辨率和深度流并执行取帧；
 5. 先用遥操作确认方向和工作区，再创建 5 个 Episode 的入门采集配方；
 6. 完成全部 Episode 质检后再启动 ACT 训练；
-7. 评估前确认物理急停/断电，页面安全门通过后再允许动作。
+7. 在“推理”页选择训练好的模型和任务，确认物理断电准备就绪后，让模型驱动 Follower 执行任务。
 
 示例配置位于 [examples](examples/)，它们用于解释字段，推荐仍在页面内创建。
 
-## 真实硬件模式
+## 真机安全
 
 软件停止不能替代物理急停或断电。确认电压、接线、机械限位、工作区和旁观人员安全后，才可运行：
 
 ```bash
-./scripts/start.sh --env armcanvas --confirm-real-hardware
-# 开发模式也可使用：./scripts/dev_hardware.sh armcanvas --confirm-real-hardware
+./scripts/start.sh --env armcanvas
+# 开发模式：./scripts/dev.sh armcanvas
 ```
 
-- Standard 两臂均为 5V；Pro 仅 Follower 为 12V；
+- SO-101 Pro 的 Leader 必须使用 5V，Follower 必须使用 12V；
 - Token 不进入数据库、诊断包或结构化日志；
 - 普通页面不会自动打开相机，真实动作需要后端模式与本次页面确认双重门；
 - 不要通过公网直接暴露当前单用户本地 API。

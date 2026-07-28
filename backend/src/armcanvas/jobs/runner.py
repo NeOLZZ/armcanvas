@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import contextlib
 import json
 import sys
 import threading
@@ -20,9 +21,9 @@ from armcanvas.adapters.so101 import (
 from armcanvas.cameras.preview import CameraPreviewService
 from armcanvas.compat.guard import UnsafeLeRobotInstallationError
 from armcanvas.datasets.index import DatasetIndex
-from armcanvas.evaluation.index import EvaluationIndex
 from armcanvas.domain.jobs import TERMINAL_JOB_STATES, JobNotFoundError
 from armcanvas.hardware.supervision import supervised_hardware_command
+from armcanvas.inference.index import InferenceIndex
 from armcanvas.jobs.process import ManagedSubprocess
 from armcanvas.paths import AppPaths, isolated_subprocess_environment
 from armcanvas.persistence.repository import JobRepository
@@ -37,6 +38,14 @@ class _RunningJob:
     camera_paths: tuple[str, ...] = ()
 
 
+@dataclass(slots=True, frozen=True)
+class _NumericCalibrationTelemetry:
+    sequence: int
+    sampled_at_ms: int
+    received_at: float
+    positions: dict[str, int]
+
+
 class JobCoordinator:
     """执行持久化 Mock 任务和受控的 LeRobot 硬件子进程。"""
 
@@ -47,14 +56,15 @@ class JobCoordinator:
         dataset_index: DatasetIndex | None = None,
         camera_preview: CameraPreviewService | None = None,
         model_index: ModelIndex | None = None,
-        evaluation_index: EvaluationIndex | None = None,
+        inference_index: InferenceIndex | None = None,
     ) -> None:
         self.repository = repository
         self.dataset_index = dataset_index or DatasetIndex()
         self.camera_preview = camera_preview
         self.model_index = model_index or ModelIndex()
-        self.evaluation_index = evaluation_index or EvaluationIndex()
+        self.inference_index = inference_index or InferenceIndex()
         self._jobs: dict[str, _RunningJob] = {}
+        self._numeric_calibration_live: dict[str, _NumericCalibrationTelemetry] = {}
         self._lock = threading.RLock()
         self._shutting_down = threading.Event()
         self._so101 = SO101CommandAdapter()
@@ -395,10 +405,10 @@ class JobCoordinator:
         thread.start()
         return job
 
-    def create_evaluation_job(
+    def create_inference_job(
         self,
         *,
-        evaluation: Mapping[str, object],
+        inference: Mapping[str, object],
         model: Mapping[str, object],
         profile: Mapping[str, object],
         cameras: list[Mapping[str, object]],
@@ -421,15 +431,15 @@ class JobCoordinator:
             "gpu:inference:0",
         )
         job = self.repository.create_job(
-            kind="policy_evaluation",
-            title=f"真机评估：{model['name']}",
+            kind="policy_inference",
+            title=f"模型推理：{model['name']}",
             resource_keys=resources,
             parameters={
-                "evaluation_id": evaluation["id"],
+                "inference_id": inference["id"],
                 "model_id": model["id"],
                 "profile_id": profile["id"],
                 "dataset_id": dataset["id"],
-                "episode_count": evaluation["num_episodes"],
+                "episode_count": inference["num_episodes"],
                 "hardware_access": True,
                 "interactive": True,
             },
@@ -443,7 +453,7 @@ class JobCoordinator:
                 job_id,
                 {
                     "schema_version": 1,
-                    "evaluation_id": evaluation["id"],
+                    "inference_id": inference["id"],
                     "model_id": model["id"],
                     "checkpoint": str(checkpoint),
                     "profile_id": profile["id"],
@@ -451,10 +461,10 @@ class JobCoordinator:
                     "dataset_id": dataset["id"],
                     "dataset_root": dataset["root"],
                     "repo_id": dataset["repo_id"],
-                    "task": evaluation["task"],
-                    "num_episodes": evaluation["num_episodes"],
-                    "episode_duration_s": evaluation["episode_duration_s"],
-                    "reset_duration_s": evaluation["reset_duration_s"],
+                    "task": inference["task"],
+                    "num_episodes": inference["num_episodes"],
+                    "episode_duration_s": inference["episode_duration_s"],
+                    "reset_duration_s": inference["reset_duration_s"],
                     "fps": 30,
                     "cameras": [dict(camera) for camera in cameras],
                 },
@@ -462,10 +472,10 @@ class JobCoordinator:
             command = (
                 str(Path(sys.executable).resolve(strict=False)),
                 "-m",
-                "armcanvas.evaluation.worker",
+                "armcanvas.inference.worker",
                 f"--spec={spec_path}",
             )
-            self.evaluation_index.update(str(evaluation["id"]), status="waiting_for_user", last_job_id=job_id)
+            self.inference_index.update(str(inference["id"]), status="waiting_for_user", last_job_id=job_id)
             self.dataset_index.update(str(dataset["id"]), status="preparing", last_job_id=job_id)
         except Exception as exc:
             if self.camera_preview is not None:
@@ -473,20 +483,20 @@ class JobCoordinator:
             self.repository.transition(
                 job_id,
                 "failed",
-                message="评估任务准备失败",
+                message="推理任务准备失败",
                 level="error",
-                error_code="evaluation_prepare_failed",
+                error_code="inference_prepare_failed",
                 error_message=repr(exc),
             )
             self.repository.release_resources(job_id)
-            self.evaluation_index.update(str(evaluation["id"]), status="failed", last_error=repr(exc))
+            self.inference_index.update(str(inference["id"]), status="failed", last_error=repr(exc))
             self.dataset_index.update(str(dataset["id"]), status="failed", last_error=repr(exc))
             raise
         cancel_event = threading.Event()
         thread = threading.Thread(
             target=self._run_hardware,
             args=(job_id, command, True, cancel_event),
-            name=f"armcanvas-evaluation-{job_id[:8]}",
+            name=f"armcanvas-inference-{job_id[:8]}",
             daemon=True,
         )
         with self._lock:
@@ -670,9 +680,9 @@ class JobCoordinator:
                 last_error=None,
             )
 
-    def _record_evaluation_event(self, job_id: str, line: str) -> None:
+    def _record_inference_event(self, job_id: str, line: str) -> None:
         try:
-            payload = json.loads(line.removeprefix("__ARMCANVAS_EVALUATION__"))
+            payload = json.loads(line.removeprefix("__ARMCANVAS_INFERENCE__"))
         except json.JSONDecodeError:
             return
         if not isinstance(payload, dict):
@@ -680,17 +690,17 @@ class JobCoordinator:
         snapshot = self.repository.get_job(job_id)
         if snapshot["state"] in TERMINAL_JOB_STATES:
             return
-        event = str(payload.get("event", "evaluation"))
+        event = str(payload.get("event", "inference"))
         episode = int(payload.get("episode", 0) or 0)
         episodes = max(int(payload.get("episodes", snapshot["parameters"].get("episode_count", 1))), 1)
         progress = min(98, 5 + int(episode / episodes * 90))
         messages = {
-            "ready": "评估配置已锁定，等待你确认真实运动",
+            "ready": "推理配置已锁定，等待你确认真实运动",
             "starting": "正在加载模型并连接 Follower 与相机",
-            "episode": f"正在运行第 {episode} / {episodes} 个评估 episode",
+            "episode": f"模型正在执行第 {episode} / {episodes} 次任务",
             "resetting": "请清理并复位任务场景",
-            "stopped": "评估已停止，正在保存已完成的数据",
-            "completed": "评估数据已完成，正在写入结果清单",
+            "stopped": "推理已停止，正在保存已完成的数据",
+            "completed": "推理任务已完成，正在写入执行记录",
         }
         if event == "ready":
             state = "waiting_for_user"
@@ -701,19 +711,19 @@ class JobCoordinator:
         self.repository.transition(
             job_id,
             state,
-            message=messages.get(event, "真机评估正在运行"),
+            message=messages.get(event, "模型正在驱动机械臂执行任务"),
             progress=98 if event in {"stopped", "completed"} else progress,
-            event_kind="evaluation_state",
+            event_kind="inference_state",
             level="warning" if event == "stopped" else "info",
             payload=payload,
         )
-        evaluation_id = str(snapshot["parameters"]["evaluation_id"])
+        inference_id = str(snapshot["parameters"]["inference_id"])
         dataset_id = str(snapshot["parameters"]["dataset_id"])
         if event == "starting":
-            self.evaluation_index.update(evaluation_id, status="running")
+            self.inference_index.update(inference_id, status="running")
             self.dataset_index.update(dataset_id, status="recording")
         elif event == "completed":
-            self.evaluation_index.update(evaluation_id, status="awaiting_review", last_error=None)
+            self.inference_index.update(inference_id, status="awaiting_review", last_error=None)
             self.dataset_index.update(
                 dataset_id,
                 status="ready",
@@ -724,8 +734,124 @@ class JobCoordinator:
                 last_error=None,
             )
         elif event == "stopped":
-            self.evaluation_index.update(evaluation_id, status="interrupted")
+            self.inference_index.update(inference_id, status="interrupted")
             self.dataset_index.update(dataset_id, status="interrupted")
+
+    def _record_numeric_calibration_event(self, job_id: str, line: str) -> None:
+        try:
+            payload = json.loads(line.removeprefix("__ARMCANVAS_NUMERIC_CALIBRATION__"))
+        except json.JSONDecodeError:
+            return
+        if not isinstance(payload, dict):
+            return
+        snapshot = self.repository.get_job(job_id)
+        if snapshot["state"] in TERMINAL_JOB_STATES:
+            return
+        event = str(payload.get("event", "state"))
+        messages = {
+            "ready": "舵机已连接并释放扭矩，已记录环形编码参考姿态",
+            "state": "请按页面步骤填写或采集数值",
+            "reference_captured": "当前姿态已设为新的中间参考，原端点记录已清空",
+            "endpoint_captured": "端点读数已记录",
+            "ranges_locked": "五个限位轴的端点已确认，中心值已经自动计算",
+            "saved": "数值校准已保存，可以进行小幅低速点动验证",
+            "jog_completed": "点动完成，舵机扭矩已自动释放",
+            "finished": "数值校准完成，正在关闭串口",
+            "restored": "未保存的修改已撤销，原校准值已恢复",
+            "command_error": str(payload.get("message", "页面命令未执行")),
+        }
+        progress = {
+            "ready": 10,
+            "state": 20,
+            "reference_captured": 20,
+            "endpoint_captured": 35,
+            "ranges_locked": 45,
+            "saved": 85,
+            "jog_completed": 92,
+            "finished": 98,
+            "restored": 95,
+            "command_error": int(snapshot["progress"]),
+        }.get(event, int(snapshot["progress"]))
+        state = "finalizing" if event == "finished" else "running"
+        self.repository.transition(
+            job_id,
+            state,
+            message=messages.get(event, "数值校准会话正在运行"),
+            progress=max(int(snapshot["progress"]), progress),
+            event_kind="numeric_calibration_state",
+            level="warning" if event in {"command_error", "restored"} else "info",
+            payload=payload,
+        )
+
+    def _record_numeric_calibration_live(self, job_id: str, line: str) -> None:
+        try:
+            payload = json.loads(
+                line.removeprefix("__ARMCANVAS_NUMERIC_CALIBRATION_LIVE__")
+            )
+        except json.JSONDecodeError:
+            return
+        if not isinstance(payload, dict):
+            return
+        positions = payload.get("positions")
+        if not isinstance(positions, dict):
+            return
+        expected_motors = {
+            "shoulder_pan",
+            "shoulder_lift",
+            "elbow_flex",
+            "wrist_flex",
+            "wrist_roll",
+            "gripper",
+        }
+        if set(positions) != expected_motors:
+            return
+        try:
+            normalized_positions = {
+                motor: int(positions[motor]) for motor in expected_motors
+            }
+            sequence = int(payload["sequence"])
+            sampled_at_ms = int(payload["sampled_at_ms"])
+        except (KeyError, TypeError, ValueError):
+            return
+        if sequence < 1 or sampled_at_ms < 1:
+            return
+        with self._lock:
+            previous = self._numeric_calibration_live.get(job_id)
+            if previous is not None and previous.sequence >= sequence:
+                return
+            self._numeric_calibration_live[job_id] = _NumericCalibrationTelemetry(
+                sequence=sequence,
+                sampled_at_ms=sampled_at_ms,
+                received_at=time.monotonic(),
+                positions=normalized_positions,
+            )
+
+    def get_numeric_calibration_live(self, job_id: str) -> dict[str, object]:
+        snapshot = self.repository.get_job(job_id)
+        if snapshot["kind"] != "so101_numeric_calibrate":
+            raise HardwarePreflightError("这个任务不是数值校准会话")
+        with self._lock:
+            telemetry = self._numeric_calibration_live.get(job_id)
+        if telemetry is None:
+            return {
+                "job_id": job_id,
+                "available": False,
+                "sequence": 0,
+                "sampled_at_ms": None,
+                "age_ms": None,
+                "positions": {},
+            }
+        age_ms = max(0, int((time.monotonic() - telemetry.received_at) * 1000))
+        return {
+            "job_id": job_id,
+            "available": (
+                snapshot["state"] in {"preparing", "running"} and age_ms <= 1_000
+            ),
+            "sequence": telemetry.sequence,
+            "sampled_at_ms": telemetry.sampled_at_ms,
+            "age_ms": age_ms,
+            "positions": telemetry.positions,
+        }
 
     def _run_mock(self, job_id: str, delay_s: float, cancel_event: threading.Event) -> None:
         try:
@@ -821,18 +947,19 @@ class JobCoordinator:
         profile: Mapping[str, object],
         role: ArmRole | None = None,
     ) -> dict[str, object]:
-        if operation in {"setup_motors", "calibrate"} and role is None:
+        if operation in {"setup_motors", "calibrate", "numeric_calibrate"} and role is None:
             raise ValueError("舵机初始化和校准必须指定 Leader 或 Follower")
         try:
             if operation == "teleoperate":
                 command = self._so101.teleoperate(profile)
             else:
                 assert role is not None
-                command = (
-                    self._so101.setup_motors(profile, role)
-                    if operation == "setup_motors"
-                    else self._so101.calibrate(profile, role)
-                )
+                if operation == "setup_motors":
+                    command = self._so101.setup_motors(profile, role)
+                elif operation == "numeric_calibrate":
+                    command = self._so101.numeric_calibrate(profile, role)
+                else:
+                    command = self._so101.calibrate(profile, role)
         except (
             FileNotFoundError,
             UnsafeLeRobotInstallationError,
@@ -850,7 +977,12 @@ class JobCoordinator:
         else:
             assert role is not None
             resources = (f"serial:{profile[f'{role}_port']}",)
-            title = f"{role.title()} {'舵机初始化' if operation == 'setup_motors' else '整臂校准'}"
+            operation_title = {
+                "setup_motors": "舵机初始化",
+                "calibrate": "整臂校准",
+                "numeric_calibrate": "数值辅助校准",
+            }[operation]
+            title = f"{role.title()} {operation_title}"
             interactive = True
 
         job = self.repository.create_job(
@@ -890,11 +1022,11 @@ class JobCoordinator:
         is_derive = initial["kind"] == "dataset_derive"
         is_replay = initial["kind"] == "so101_replay"
         is_training = initial["kind"] == "policy_training"
-        is_evaluation = initial["kind"] == "policy_evaluation"
-        is_dataset_write = is_capture or is_derive or is_evaluation
+        is_inference = initial["kind"] == "policy_inference"
+        is_dataset_write = is_capture or is_derive or is_inference
         dataset_id = str(initial["parameters"].get("dataset_id", ""))
         model_id = str(initial["parameters"].get("model_id", ""))
-        evaluation_id = str(initial["parameters"].get("evaluation_id", ""))
+        inference_id = str(initial["parameters"].get("inference_id", ""))
         last_log_at = 0.0
         last_telemetry_at = 0.0
 
@@ -914,8 +1046,14 @@ class JobCoordinator:
             if line.startswith("__ARMCANVAS_TRAINING__"):
                 self._record_training_event(job_id, line)
                 return
-            if line.startswith("__ARMCANVAS_EVALUATION__"):
-                self._record_evaluation_event(job_id, line)
+            if line.startswith("__ARMCANVAS_INFERENCE__"):
+                self._record_inference_event(job_id, line)
+                return
+            if line.startswith("__ARMCANVAS_NUMERIC_CALIBRATION_LIVE__"):
+                self._record_numeric_calibration_live(job_id, line)
+                return
+            if line.startswith("__ARMCANVAS_NUMERIC_CALIBRATION__"):
+                self._record_numeric_calibration_event(job_id, line)
                 return
             if line.startswith("__ARMCANVAS_TELEMETRY__"):
                 now = time.monotonic()
@@ -938,7 +1076,7 @@ class JobCoordinator:
                     payload=payload,
                 )
                 return
-            if is_capture or is_derive or is_replay or is_training or is_evaluation:
+            if is_capture or is_derive or is_replay or is_training or is_inference:
                 now = time.monotonic()
                 if now - last_log_at < 1.0:
                     return
@@ -954,8 +1092,8 @@ class JobCoordinator:
                     event_kind=(
                         "training_log"
                         if is_training
-                        else "evaluation_log"
-                        if is_evaluation
+                        else "inference_log"
+                        if is_inference
                         else "capture_log"
                     ),
                     payload={"raw": line[:2000]},
@@ -1073,19 +1211,17 @@ class JobCoordinator:
                     self.dataset_index.update(dataset_id, status="interrupted")
                 if is_training:
                     latest_checkpoint: str | None = None
-                    try:
+                    with contextlib.suppress(Exception):
                         latest_checkpoint = str(self.model_index.discover_checkpoint(model_id))
-                    except Exception:  # noqa: BLE001 - 中断时检查点可能尚未写完
-                        pass
                     self.model_index.update(
                         model_id,
                         status="interrupted",
                         latest_checkpoint=latest_checkpoint,
                         last_error="训练任务被中断",
                     )
-                if is_evaluation:
-                    self.evaluation_index.update(
-                        evaluation_id, status="interrupted", last_error="评估任务被中断"
+                if is_inference:
+                    self.inference_index.update(
+                        inference_id, status="interrupted", last_error="推理任务被中断"
                     )
             elif result.state == "succeeded":
                 self.repository.transition(
@@ -1106,10 +1242,10 @@ class JobCoordinator:
                     message=(
                         "派生数据集任务已完成"
                         if is_derive
-                        else "模型训练已完成，检查点可以用于评估"
+                        else "模型训练已完成，检查点可以用于推理"
                         if is_training
-                        else "真机评估任务已结束并释放资源"
-                        if is_evaluation
+                        else "模型推理任务已结束并释放资源"
+                        if is_inference
                         else "采集任务已完成并释放资源"
                         if is_capture
                         else "硬件任务已完成并释放资源"
@@ -1125,8 +1261,8 @@ class JobCoordinator:
                         if is_training
                         else "派生数据集任务返回错误"
                         if is_derive
-                        else "真机评估任务返回错误"
-                        if is_evaluation
+                        else "模型推理任务返回错误"
+                        if is_inference
                         else "LeRobot 硬件任务返回错误"
                     ),
                     level="error",
@@ -1145,11 +1281,11 @@ class JobCoordinator:
                         status="failed",
                         last_error=f"训练进程退出码 {result.return_code}",
                     )
-                if is_evaluation:
-                    self.evaluation_index.update(
-                        evaluation_id,
+                if is_inference:
+                    self.inference_index.update(
+                        inference_id,
                         status="failed",
-                        last_error=f"评估进程退出码 {result.return_code}",
+                        last_error=f"推理进程退出码 {result.return_code}",
                     )
         except Exception as exc:  # noqa: BLE001 - 硬件线程必须收敛为持久化终态
             snapshot = self.repository.get_job(job_id)
@@ -1173,8 +1309,8 @@ class JobCoordinator:
                     self.dataset_index.update(dataset_id, status="failed", last_error=repr(exc))
                 if is_training:
                     self.model_index.update(model_id, status="failed", last_error=repr(exc))
-                if is_evaluation:
-                    self.evaluation_index.update(evaluation_id, status="failed", last_error=repr(exc))
+                if is_inference:
+                    self.inference_index.update(inference_id, status="failed", last_error=repr(exc))
         finally:
             if process is not None and process.poll().state in {"running", "cancelling"}:
                 process.cancel(grace_s=1.0)
@@ -1187,6 +1323,7 @@ class JobCoordinator:
             spec_path.unlink(missing_ok=True)
             with self._lock:
                 self._jobs.pop(job_id, None)
+                self._numeric_calibration_live.pop(job_id, None)
 
     def send_input(self, job_id: str, action: str) -> dict[str, object]:
         allowed = {
@@ -1197,18 +1334,18 @@ class JobCoordinator:
             "stop_session": "stop_session",
             "begin_replay": "begin_replay",
             "stop_replay": "stop_replay",
-            "begin_evaluation": "begin_evaluation",
-            "stop_evaluation": "stop_evaluation",
+            "begin_inference": "begin_inference",
+            "stop_inference": "stop_inference",
         }
         if action not in allowed:
             raise HardwarePreflightError("不支持的交互动作")
         snapshot = self.repository.get_job(job_id)
         is_capture = snapshot["kind"] == "so101_capture"
         is_replay = snapshot["kind"] == "so101_replay"
-        is_evaluation = snapshot["kind"] == "policy_evaluation"
+        is_inference = snapshot["kind"] == "policy_inference"
         capture_actions = {"finish_episode", "discard_episode", "stop_session"}
         replay_actions = {"begin_replay", "stop_replay"}
-        evaluation_actions = {"begin_evaluation", "stop_evaluation"}
+        inference_actions = {"begin_inference", "stop_inference"}
         if is_capture and action not in capture_actions:
             raise HardwarePreflightError("采集任务不支持这个交互动作")
         if is_replay and action not in replay_actions:
@@ -1217,11 +1354,11 @@ class JobCoordinator:
             raise HardwarePreflightError("这个任务不是数据采集任务")
         if not is_replay and action in replay_actions:
             raise HardwarePreflightError("这个任务不是真机回放任务")
-        if is_evaluation and action not in evaluation_actions:
-            raise HardwarePreflightError("评估任务不支持这个交互动作")
-        if not is_evaluation and action in evaluation_actions:
-            raise HardwarePreflightError("这个任务不是真机评估任务")
-        if not is_capture and not is_replay and not is_evaluation and snapshot["state"] != "waiting_for_user":
+        if is_inference and action not in inference_actions:
+            raise HardwarePreflightError("推理任务不支持这个交互动作")
+        if not is_inference and action in inference_actions:
+            raise HardwarePreflightError("这个任务不是模型推理任务")
+        if not is_capture and not is_replay and not is_inference and snapshot["state"] != "waiting_for_user":
             raise HardwarePreflightError("当前任务没有等待交互确认")
         if is_capture and snapshot["state"] not in {"preparing", "running"}:
             raise HardwarePreflightError("当前采集任务不能再接收控制指令")
@@ -1234,15 +1371,15 @@ class JobCoordinator:
                 "running",
             }:
                 raise HardwarePreflightError("当前回放任务不能再接收停止指令")
-        if is_evaluation:
-            if action == "begin_evaluation" and snapshot["state"] != "waiting_for_user":
-                raise HardwarePreflightError("评估任务尚未等待最终安全确认")
-            if action == "stop_evaluation" and snapshot["state"] not in {
+        if is_inference:
+            if action == "begin_inference" and snapshot["state"] != "waiting_for_user":
+                raise HardwarePreflightError("推理任务尚未等待最终安全确认")
+            if action == "stop_inference" and snapshot["state"] not in {
                 "preparing",
                 "waiting_for_user",
                 "running",
             }:
-                raise HardwarePreflightError("当前评估任务不能再接收停止指令")
+                raise HardwarePreflightError("当前推理任务不能再接收停止指令")
         if action == "recalibrate":
             events = self.repository.list_events(job_id, after=0)
             latest_prompt = next(
@@ -1259,7 +1396,7 @@ class JobCoordinator:
             raise HardwarePreflightError("任务尚未准备好或已经结束")
         try:
             process.send_input(allowed[action])
-            next_state = "running" if action in {"begin_replay", "begin_evaluation"} else snapshot["state"]
+            next_state = "running" if action in {"begin_replay", "begin_inference"} else snapshot["state"]
             return self.repository.transition(
                 job_id,
                 next_state,
@@ -1270,10 +1407,10 @@ class JobCoordinator:
                     if action == "begin_replay"
                     else "已发送停止回放指令"
                     if action == "stop_replay"
-                    else "已确认工作区安全，开始真机评估"
-                    if action == "begin_evaluation"
-                    else "已发送停止评估指令"
-                    if action == "stop_evaluation"
+                    else "已确认工作区安全，模型开始驱动机械臂"
+                    if action == "begin_inference"
+                    else "已发送停止推理指令"
+                    if action == "stop_inference"
                     else "已收到你的确认，任务继续执行"
                 ),
                 progress=int(snapshot["progress"]),
@@ -1285,6 +1422,49 @@ class JobCoordinator:
             if current["state"] in TERMINAL_JOB_STATES or current["state"] == "finalizing":
                 return current
             raise HardwarePreflightError("交互输入发送失败，请查看任务状态") from exc
+
+    def send_numeric_calibration_command(
+        self, job_id: str, command: Mapping[str, object]
+    ) -> dict[str, object]:
+        snapshot = self.repository.get_job(job_id)
+        if snapshot["kind"] != "so101_numeric_calibrate":
+            raise HardwarePreflightError("这个任务不是数值校准会话")
+        if snapshot["state"] not in {"preparing", "running"}:
+            raise HardwarePreflightError("当前数值校准会话不能接收操作")
+        action = str(command.get("action", ""))
+        if action not in {
+            "snapshot",
+            "capture_reference",
+            "capture_endpoint",
+            "capture_all_endpoints",
+            "set_ranges",
+            "save",
+            "jog",
+            "finish",
+        }:
+            raise HardwarePreflightError("不支持的数值校准操作")
+        with self._lock:
+            running = self._jobs.get(job_id)
+            process = running.process if running else None
+        if process is None:
+            raise HardwarePreflightError("数值校准进程仍在连接舵机，请稍后重试")
+        try:
+            process.send_input(
+                json.dumps(command, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
+            )
+        except (OSError, RuntimeError) as exc:
+            current = self.repository.get_job(job_id)
+            if current["state"] in TERMINAL_JOB_STATES or current["state"] == "finalizing":
+                return current
+            raise HardwarePreflightError("数值校准命令发送失败，请查看任务状态") from exc
+        return self.repository.transition(
+            job_id,
+            snapshot["state"],
+            message="已发送数值校准操作，正在等待舵机响应",
+            progress=int(snapshot["progress"]),
+            event_kind="numeric_calibration_command",
+            payload={"action": action},
+        )
 
     def request_cancel(self, job_id: str) -> dict[str, object]:
         snapshot = self.repository.request_cancel(job_id)

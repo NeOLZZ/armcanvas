@@ -16,11 +16,11 @@ def _profile(client: TestClient) -> dict[str, object]:
         json={
             "name": "采集测试机械臂",
             "model": "so101",
-            "kit_variant": "standard",
+            "kit_variant": "pro",
             "leader_port": "/dev/ttyACM0",
             "follower_port": "/dev/ttyACM1",
             "leader_voltage": 5,
-            "follower_voltage": 5,
+            "follower_voltage": 12,
             "safety_confirmations": {
                 "workspace_clear": True,
                 "power_wiring_checked": True,

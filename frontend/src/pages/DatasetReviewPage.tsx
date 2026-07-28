@@ -41,12 +41,12 @@ function linePoints(
   const duration = timeline.samples.at(-1)?.t ?? 1;
   const span = Math.max(maximum - minimum, 1);
   return timeline.samples
-    .filter((sample) => sample[field]?.[jointIndex] !== undefined)
-    .map((sample) => {
-      const value = sample[field]![jointIndex];
+    .flatMap((sample) => {
+      const value = sample[field]?.[jointIndex];
+      if (value === undefined) return [];
       const x = 30 + (sample.t / Math.max(duration, 0.001)) * 740;
       const y = 190 - ((value - minimum) / span) * 160;
-      return `${x.toFixed(1)},${y.toFixed(1)}`;
+      return [`${x.toFixed(1)},${y.toFixed(1)}`];
     })
     .join(" ");
 }
@@ -101,8 +101,9 @@ export function DatasetReviewPage() {
   const replay = useStartReplay();
 
   useEffect(() => {
-    if (selectedIndex === undefined && episodes.data?.items.length) {
-      setSelectedIndex(episodes.data.items[0].episode_index);
+    const firstEpisode = episodes.data?.items[0];
+    if (selectedIndex === undefined && firstEpisode) {
+      setSelectedIndex(firstEpisode.episode_index);
     }
   }, [episodes.data, selectedIndex]);
   const episode = episodes.data?.items.find((item) => item.episode_index === selectedIndex);
@@ -120,6 +121,7 @@ export function DatasetReviewPage() {
   }, [dataset.data]);
   const preflight = useReplayPreflight(datasetId, profileId);
   const duration = episode?.duration_s ?? 0;
+  const datasetError = dataset.error ?? episodes.error;
 
   const selectionSummary = useMemo(() => {
     const counts = episodes.data?.review_counts;
@@ -138,7 +140,7 @@ export function DatasetReviewPage() {
 
   if (!datasetId) return <ErrorPanel error={new Error("数据集地址缺少 ID")} />;
   if (dataset.isPending || episodes.isPending) return <LoadingPanel message="正在读取数据集和 episode 元数据" />;
-  if (dataset.error || episodes.error) return <ErrorPanel error={dataset.error ?? episodes.error} retry={() => { void dataset.refetch(); void episodes.refetch(); }} />;
+  if (datasetError) return <ErrorPanel error={datasetError} retry={() => { void dataset.refetch(); void episodes.refetch(); }} />;
 
   return <div className="page-stack review-page">
     <section className="page-hero compact-hero"><div><span className="eyebrow"><Database size={15} /> Phase 4 · 数据质检</span><h1>逐段看懂数据，再决定是否用于训练</h1><p>{dataset.data?.repo_id} · 视频、实际状态与目标动作保持同一播放位置。</p></div><button className="button button-secondary" onClick={() => navigate("/datasets")}><ArrowLeft size={15} /> 返回数据集</button></section>

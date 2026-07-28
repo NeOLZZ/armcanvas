@@ -20,9 +20,9 @@
 ## 硬件证据
 
 - [ ] `tests/hil/CHECKLIST.md` 中目标平台和能力有签名记录；
-- [ ] Standard/Pro 电压门、停止、断连与异常退出已验证；
+- [ ] SO-101 Pro Leader 5V / Follower 12V 电压门、停止、断连与异常退出已验证；
 - [ ] 目标相机组合、USB 拓扑和长时间采集已验证；
-- [ ] 数据采集 → 质检 → ACT → 评估形成可追溯闭环；
+- [ ] 数据采集 → 质检 → ACT → 真机推理形成可追溯闭环；
 
 ## GitHub Release
 

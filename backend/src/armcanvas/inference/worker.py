@@ -12,7 +12,7 @@ from typing import Any
 from armcanvas.compat.guard import assert_safe_lerobot_installation
 from armcanvas.paths import AppPaths, isolated_subprocess_environment
 
-MARKER = "__ARMCANVAS_EVALUATION__"
+MARKER = "__ARMCANVAS_INFERENCE__"
 
 
 def _emit(event: str, **payload: object) -> None:
@@ -22,7 +22,7 @@ def _emit(event: str, **payload: object) -> None:
     )
 
 
-class EvaluationControl:
+class InferenceControl:
     def __init__(self) -> None:
         self.begin = threading.Event()
         self.stop = threading.Event()
@@ -30,9 +30,9 @@ class EvaluationControl:
     def read(self) -> None:
         for line in sys.stdin:
             action = line.strip()
-            if action == "begin_evaluation":
+            if action == "begin_inference":
                 self.begin.set()
-            elif action == "stop_evaluation":
+            elif action == "stop_inference":
                 self.stop.set()
                 self.begin.set()
 
@@ -41,10 +41,10 @@ def _load_spec(path: Path) -> dict[str, Any]:
     allowed = AppPaths.from_environment().capture_specs.resolve(strict=False)
     resolved = path.resolve(strict=True)
     if resolved.parent != allowed or resolved.suffix != ".json":
-        raise ValueError("评估任务配置不在 ArmCanvas 隔离目录中")
+        raise ValueError("推理任务配置不在 ArmCanvas 隔离目录中")
     value = json.loads(resolved.read_text(encoding="utf-8"))
     if not isinstance(value, dict):
-        raise ValueError("评估任务配置格式不正确")
+        raise ValueError("推理任务配置格式不正确")
     return value
 
 
@@ -64,7 +64,7 @@ def _camera_argument(cameras: list[dict[str, Any]]) -> str:
             }
         else:
             if camera.get("backend") == "orbbec" and camera.get("use_depth"):
-                raise ValueError("LeRobot v0.6 暂不支持 Orbbec 深度评估采集")
+                raise ValueError("LeRobot v0.6 暂不支持 Orbbec 深度推理记录")
             value[f"camera_{index}"] = {
                 "type": "opencv",
                 "index_or_path": camera["path"],
@@ -78,7 +78,7 @@ def _camera_argument(cameras: list[dict[str, Any]]) -> str:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="ArmCanvas supervised model evaluation worker")
+    parser = argparse.ArgumentParser(description="ArmCanvas supervised model inference worker")
     parser.add_argument("--spec", type=Path, required=True)
     args = parser.parse_args()
     spec = _load_spec(args.spec)
@@ -86,13 +86,13 @@ def main() -> None:
     dataset_root = Path(str(spec["dataset_root"])).resolve(strict=False)
     expected = (paths.datasets / str(spec["dataset_id"]) / "dataset").resolve(strict=False)
     if dataset_root != expected:
-        raise ValueError("评估数据集不在 ArmCanvas 隔离目录中")
+        raise ValueError("推理记录数据集不在 ArmCanvas 隔离目录中")
     checkpoint = Path(str(spec["checkpoint"])).resolve(strict=True)
     model_container = (paths.models / str(spec["model_id"])).resolve(strict=False)
     if model_container not in checkpoint.parents or not (checkpoint / "config.json").is_file():
-        raise ValueError("评估模型检查点不属于 ArmCanvas 模型目录")
+        raise ValueError("推理模型检查点不属于 ArmCanvas 模型目录")
     assert_safe_lerobot_installation()
-    control = EvaluationControl()
+    control = InferenceControl()
     threading.Thread(target=control.read, daemon=True).start()
     child: subprocess.Popen[str] | None = None
 
@@ -167,7 +167,7 @@ def main() -> None:
         _emit("stopped", episode=episode, episodes=spec["num_episodes"])
         return
     if return_code != 0:
-        raise RuntimeError(f"LeRobot 评估进程退出码 {return_code}")
+        raise RuntimeError(f"LeRobot 推理进程退出码 {return_code}")
     info_path = dataset_root / "meta" / "info.json"
     info = json.loads(info_path.read_text(encoding="utf-8"))
     _emit(

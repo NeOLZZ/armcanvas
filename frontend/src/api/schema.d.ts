@@ -157,23 +157,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/jobs/mock": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Create Mock Job */
-        post: operations["create_mock_job_api_v1_jobs_mock_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/jobs": {
         parameters: {
             query?: never;
@@ -345,6 +328,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/hardware/jobs/numeric-calibration": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start Numeric Calibration */
+        post: operations["start_numeric_calibration_api_v1_hardware_jobs_numeric_calibration_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/hardware/jobs/teleoperate": {
         parameters: {
             query?: never;
@@ -373,6 +373,40 @@ export interface paths {
         put?: never;
         /** Send Job Input */
         post: operations["send_job_input_api_v1_jobs__job_id__input_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/jobs/{job_id}/numeric-calibration": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send Numeric Calibration Command */
+        post: operations["send_numeric_calibration_command_api_v1_jobs__job_id__numeric_calibration_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/jobs/{job_id}/numeric-calibration/live": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Numeric Calibration Live */
+        get: operations["get_numeric_calibration_live_api_v1_jobs__job_id__numeric_calibration_live_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -824,15 +858,15 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/models/{model_id}/evaluation-preflight": {
+    "/api/v1/models/{model_id}/inference-preflight": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Evaluation Preflight */
-        get: operations["evaluation_preflight_api_v1_models__model_id__evaluation_preflight_get"];
+        /** Inference Preflight */
+        get: operations["inference_preflight_api_v1_models__model_id__inference_preflight_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -841,7 +875,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/evaluation/jobs": {
+    "/api/v1/inference/jobs": {
         parameters: {
             query?: never;
             header?: never;
@@ -850,23 +884,23 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Start Evaluation */
-        post: operations["start_evaluation_api_v1_evaluation_jobs_post"];
+        /** Start Inference */
+        post: operations["start_inference_api_v1_inference_jobs_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/v1/evaluations": {
+    "/api/v1/inferences": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** List Evaluations */
-        get: operations["list_evaluations_api_v1_evaluations_get"];
+        /** List Inferences */
+        get: operations["list_inferences_api_v1_inferences_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -875,15 +909,15 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/evaluations/{evaluation_id}": {
+    "/api/v1/inferences/{inference_id}": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Get Evaluation */
-        get: operations["get_evaluation_api_v1_evaluations__evaluation_id__get"];
+        /** Get Inference */
+        get: operations["get_inference_api_v1_inferences__inference_id__get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -892,7 +926,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/evaluations/{evaluation_id}/episodes/{episode_index}": {
+    "/api/v1/inferences/{inference_id}/episodes/{episode_index}": {
         parameters: {
             query?: never;
             header?: never;
@@ -901,8 +935,8 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Record Evaluation Result */
-        post: operations["record_evaluation_result_api_v1_evaluations__evaluation_id__episodes__episode_index__post"];
+        /** Record Inference Result */
+        post: operations["record_inference_result_api_v1_inferences__inference_id__episodes__episode_index__post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1352,8 +1386,6 @@ export interface components {
             phase: string;
             /** Phase Title */
             phase_title: string;
-            /** Safe Mode */
-            safe_mode: boolean;
             /** Stages */
             stages: components["schemas"]["DashboardStageRead"][];
             /** Job Counts */
@@ -1627,102 +1659,6 @@ export interface components {
             /** Trace Id */
             trace_id: string;
         };
-        /** EvaluationEpisodeResultRead */
-        EvaluationEpisodeResultRead: {
-            /** Episode Index */
-            episode_index: number;
-            /** Success */
-            success: boolean;
-            /** Note */
-            note: string;
-        };
-        /** EvaluationListResponse */
-        EvaluationListResponse: {
-            /** Items */
-            items: components["schemas"]["EvaluationRead"][];
-        };
-        /** EvaluationRead */
-        EvaluationRead: {
-            /** Schema Version */
-            schema_version: number;
-            /** Id */
-            id: string;
-            /** Model Id */
-            model_id: string;
-            /** Profile Id */
-            profile_id: string;
-            /** Dataset Id */
-            dataset_id: string;
-            /** Task */
-            task: string;
-            /** Num Episodes */
-            num_episodes: number;
-            /** Episode Duration S */
-            episode_duration_s: number;
-            /** Reset Duration S */
-            reset_duration_s: number;
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "preparing" | "waiting_for_user" | "running" | "awaiting_review" | "completed" | "interrupted" | "failed";
-            /** Results */
-            results: components["schemas"]["EvaluationEpisodeResultRead"][];
-            /** Success Rate */
-            success_rate?: number | null;
-            /** Last Job Id */
-            last_job_id?: string | null;
-            /** Last Error */
-            last_error?: string | null;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /**
-             * Updated At
-             * Format: date-time
-             */
-            updated_at: string;
-        };
-        /** EvaluationResultCreate */
-        EvaluationResultCreate: {
-            /** Success */
-            success: boolean;
-            /**
-             * Note
-             * @default
-             */
-            note: string;
-        };
-        /** EvaluationStart */
-        EvaluationStart: {
-            /** Model Id */
-            model_id: string;
-            /** Profile Id */
-            profile_id: string;
-            /** Repo Id */
-            repo_id: string;
-            /** Task */
-            task: string;
-            /**
-             * Num Episodes
-             * @default 5
-             */
-            num_episodes: number;
-            /**
-             * Episode Duration S
-             * @default 30
-             */
-            episode_duration_s: number;
-            /**
-             * Reset Duration S
-             * @default 10
-             */
-            reset_duration_s: number;
-            /** Confirm Safety */
-            confirm_safety: boolean;
-        };
         /** HardwareCheckpointRead */
         HardwareCheckpointRead: {
             /**
@@ -1742,7 +1678,7 @@ export interface components {
              * Action
              * @enum {string}
              */
-            action: "continue" | "recalibrate" | "finish_episode" | "discard_episode" | "stop_session" | "begin_replay" | "stop_replay" | "begin_evaluation" | "stop_evaluation";
+            action: "continue" | "recalibrate" | "finish_episode" | "discard_episode" | "stop_session" | "begin_replay" | "stop_replay" | "begin_inference" | "stop_inference";
         };
         /** HardwareJobStart */
         HardwareJobStart: {
@@ -1752,6 +1688,11 @@ export interface components {
             role?: ("leader" | "follower") | null;
             /** Confirm Safety */
             confirm_safety: boolean;
+            /**
+             * Confirm Motors Initialized
+             * @default false
+             */
+            confirm_motors_initialized: boolean;
         };
         /** HardwarePreflightResponse */
         HardwarePreflightResponse: {
@@ -1781,10 +1722,10 @@ export interface components {
             model: "so101";
             /**
              * Kit Variant
-             * @default standard
-             * @enum {string}
+             * @default pro
+             * @constant
              */
-            kit_variant: "standard" | "pro";
+            kit_variant: "pro";
             /** Leader Port */
             leader_port: string;
             /** Follower Port */
@@ -1801,10 +1742,10 @@ export interface components {
             leader_voltage: 5;
             /**
              * Follower Voltage
-             * @default 5
-             * @enum {integer}
+             * @default 12
+             * @constant
              */
-            follower_voltage: 5 | 12;
+            follower_voltage: 12;
             safety_confirmations: components["schemas"]["HardwareSafetyConfirmations"];
         };
         /** HardwareProfileListResponse */
@@ -1824,10 +1765,10 @@ export interface components {
             model: "so101";
             /**
              * Kit Variant
-             * @default standard
-             * @enum {string}
+             * @default pro
+             * @constant
              */
-            kit_variant: "standard" | "pro";
+            kit_variant: "pro";
             /** Leader Port */
             leader_port: string;
             /** Follower Port */
@@ -1844,10 +1785,10 @@ export interface components {
             leader_voltage: 5;
             /**
              * Follower Voltage
-             * @default 5
-             * @enum {integer}
+             * @default 12
+             * @constant
              */
-            follower_voltage: 5 | 12;
+            follower_voltage: 12;
             safety_confirmations: components["schemas"]["HardwareSafetyConfirmations"];
             /** Id */
             id: string;
@@ -1905,6 +1846,102 @@ export interface components {
             token_source: "environment_or_cache" | "none";
             /** Note */
             note: string;
+        };
+        /** InferenceEpisodeResultRead */
+        InferenceEpisodeResultRead: {
+            /** Episode Index */
+            episode_index: number;
+            /** Success */
+            success: boolean;
+            /** Note */
+            note: string;
+        };
+        /** InferenceListResponse */
+        InferenceListResponse: {
+            /** Items */
+            items: components["schemas"]["InferenceRead"][];
+        };
+        /** InferenceRead */
+        InferenceRead: {
+            /** Schema Version */
+            schema_version: number;
+            /** Id */
+            id: string;
+            /** Model Id */
+            model_id: string;
+            /** Profile Id */
+            profile_id: string;
+            /** Dataset Id */
+            dataset_id: string;
+            /** Task */
+            task: string;
+            /** Num Episodes */
+            num_episodes: number;
+            /** Episode Duration S */
+            episode_duration_s: number;
+            /** Reset Duration S */
+            reset_duration_s: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "preparing" | "waiting_for_user" | "running" | "awaiting_review" | "completed" | "interrupted" | "failed";
+            /** Results */
+            results: components["schemas"]["InferenceEpisodeResultRead"][];
+            /** Success Rate */
+            success_rate?: number | null;
+            /** Last Job Id */
+            last_job_id?: string | null;
+            /** Last Error */
+            last_error?: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** InferenceResultCreate */
+        InferenceResultCreate: {
+            /** Success */
+            success: boolean;
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+        };
+        /** InferenceStart */
+        InferenceStart: {
+            /** Model Id */
+            model_id: string;
+            /** Profile Id */
+            profile_id: string;
+            /** Repo Id */
+            repo_id: string;
+            /** Task */
+            task: string;
+            /**
+             * Num Episodes
+             * @default 5
+             */
+            num_episodes: number;
+            /**
+             * Episode Duration S
+             * @default 30
+             */
+            episode_duration_s: number;
+            /**
+             * Reset Duration S
+             * @default 10
+             */
+            reset_duration_s: number;
+            /** Confirm Safety */
+            confirm_safety: boolean;
         };
         /** IntegrationStatusResponse */
         IntegrationStatusResponse: {
@@ -2007,19 +2044,6 @@ export interface components {
         };
         /** @enum {string} */
         JobState: "queued" | "preparing" | "waiting_for_user" | "running" | "finalizing" | "succeeded" | "failed" | "cancelled" | "interrupted";
-        /** MockJobCreate */
-        MockJobCreate: {
-            /**
-             * Title
-             * @default 体验完整 Mock 教学流程
-             */
-            title: string;
-            /**
-             * Step Delay Ms
-             * @default 450
-             */
-            step_delay_ms: number;
-        };
         /** ModelListResponse */
         ModelListResponse: {
             /** Items */
@@ -2092,6 +2116,64 @@ export interface components {
             allowed_origins: string[];
             /** Authentication Enabled */
             authentication_enabled: boolean;
+        };
+        /** NumericCalibrationCommand */
+        NumericCalibrationCommand: {
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "snapshot" | "capture_reference" | "capture_endpoint" | "capture_all_endpoints" | "set_ranges" | "save" | "jog" | "finish";
+            /** Entries */
+            entries?: components["schemas"]["NumericCalibrationEntry"][] | null;
+            /** Motor */
+            motor?: ("shoulder_pan" | "shoulder_lift" | "elbow_flex" | "wrist_flex" | "wrist_roll" | "gripper") | null;
+            /** Endpoint */
+            endpoint?: ("a" | "b") | null;
+            /** Delta */
+            delta?: number | null;
+            /**
+             * Confirm Motion
+             * @default false
+             */
+            confirm_motion: boolean;
+        };
+        /** NumericCalibrationEntry */
+        NumericCalibrationEntry: {
+            /**
+             * Motor
+             * @enum {string}
+             */
+            motor: "shoulder_pan" | "shoulder_lift" | "elbow_flex" | "wrist_flex" | "wrist_roll" | "gripper";
+            /** Midpoint Raw */
+            midpoint_raw: number;
+            /** Endpoint A Raw */
+            endpoint_a_raw: number;
+            /** Endpoint B Raw */
+            endpoint_b_raw: number;
+            /**
+             * Drive Mode
+             * @default 0
+             * @constant
+             */
+            drive_mode: 0;
+        };
+        /** NumericCalibrationLiveRead */
+        NumericCalibrationLiveRead: {
+            /** Job Id */
+            job_id: string;
+            /** Available */
+            available: boolean;
+            /** Sequence */
+            sequence: number;
+            /** Sampled At Ms */
+            sampled_at_ms?: number | null;
+            /** Age Ms */
+            age_ms?: number | null;
+            /** Positions */
+            positions: {
+                [key: string]: number;
+            };
         };
         /** PlatformReportResponse */
         PlatformReportResponse: {
@@ -2195,9 +2277,9 @@ export interface components {
             api_version: string;
             /**
              * Mode
-             * @enum {string}
+             * @constant
              */
-            mode: "mock" | "hardware";
+            mode: "hardware";
             /** Hardware Writes Enabled */
             hardware_writes_enabled: boolean;
             paths: components["schemas"]["AppPathRead"];
@@ -2890,57 +2972,6 @@ export interface operations {
             };
         };
     };
-    create_mock_job_api_v1_jobs_mock_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["MockJobCreate"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["JobRead"];
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description 资源正忙 */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description 请求校验失败 */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
     list_jobs_api_v1_jobs_get: {
         parameters: {
             query?: {
@@ -3484,6 +3515,57 @@ export interface operations {
             };
         };
     };
+    start_numeric_calibration_api_v1_hardware_jobs_numeric_calibration_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HardwareJobStart"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobRead"];
+                };
+            };
+            /** @description 资源不存在 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 资源正忙 */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 请求校验失败 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     start_teleoperation_api_v1_hardware_jobs_teleoperate_post: {
         parameters: {
             query?: never;
@@ -3557,6 +3639,108 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["JobRead"];
+                };
+            };
+            /** @description 资源不存在 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 资源正忙 */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 请求校验失败 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    send_numeric_calibration_command_api_v1_jobs__job_id__numeric_calibration_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NumericCalibrationCommand"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobRead"];
+                };
+            };
+            /** @description 资源不存在 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 资源正忙 */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 请求校验失败 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_numeric_calibration_live_api_v1_jobs__job_id__numeric_calibration_live_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NumericCalibrationLiveRead"];
                 };
             };
             /** @description 资源不存在 */
@@ -5031,7 +5215,7 @@ export interface operations {
             };
         };
     };
-    evaluation_preflight_api_v1_models__model_id__evaluation_preflight_get: {
+    inference_preflight_api_v1_models__model_id__inference_preflight_get: {
         parameters: {
             query: {
                 profile_id: string;
@@ -5082,7 +5266,7 @@ export interface operations {
             };
         };
     };
-    start_evaluation_api_v1_evaluation_jobs_post: {
+    start_inference_api_v1_inference_jobs_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -5091,7 +5275,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["EvaluationStart"];
+                "application/json": components["schemas"]["InferenceStart"];
             };
         };
         responses: {
@@ -5133,7 +5317,7 @@ export interface operations {
             };
         };
     };
-    list_evaluations_api_v1_evaluations_get: {
+    list_inferences_api_v1_inferences_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -5148,7 +5332,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["EvaluationListResponse"];
+                    "application/json": components["schemas"]["InferenceListResponse"];
                 };
             };
             /** @description 资源不存在 */
@@ -5180,12 +5364,12 @@ export interface operations {
             };
         };
     };
-    get_evaluation_api_v1_evaluations__evaluation_id__get: {
+    get_inference_api_v1_inferences__inference_id__get: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                evaluation_id: string;
+                inference_id: string;
             };
             cookie?: never;
         };
@@ -5197,7 +5381,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["EvaluationRead"];
+                    "application/json": components["schemas"]["InferenceRead"];
                 };
             };
             /** @description 资源不存在 */
@@ -5229,19 +5413,19 @@ export interface operations {
             };
         };
     };
-    record_evaluation_result_api_v1_evaluations__evaluation_id__episodes__episode_index__post: {
+    record_inference_result_api_v1_inferences__inference_id__episodes__episode_index__post: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                evaluation_id: string;
+                inference_id: string;
                 episode_index: number;
             };
             cookie?: never;
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["EvaluationResultCreate"];
+                "application/json": components["schemas"]["InferenceResultCreate"];
             };
         };
         responses: {
@@ -5251,7 +5435,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["EvaluationRead"];
+                    "application/json": components["schemas"]["InferenceRead"];
                 };
             };
             /** @description 资源不存在 */

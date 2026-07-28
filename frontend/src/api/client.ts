@@ -31,7 +31,7 @@ export type TrainingRecipe = Schemas["TrainingRecipeRead"];
 export type TrainingRecipeCreate = Schemas["TrainingRecipeCreate"];
 export type TrainingResource = Schemas["TrainingResourceResponse"];
 export type ModelArtifact = Schemas["ModelRead"];
-export type Evaluation = Schemas["EvaluationRead"];
+export type Inference = Schemas["InferenceRead"];
 export type IntegrationStatus = Schemas["IntegrationStatusResponse"];
 export type HuggingFaceStatus = Schemas["HuggingFaceStatusResponse"];
 export type SystemInfo = Schemas["SystemInfoResponse"];
@@ -40,6 +40,35 @@ export type Compatibility = Schemas["CompatibilityResponse"];
 export type PlatformReport = Schemas["PlatformReportResponse"];
 export type UsbReport = Schemas["UsbReportResponse"];
 export type DiagnosticBundle = Schemas["DiagnosticBundleRead"];
+export type NumericCalibrationEntry = {
+  motor:
+    | "shoulder_pan"
+    | "shoulder_lift"
+    | "elbow_flex"
+    | "wrist_flex"
+    | "wrist_roll"
+    | "gripper";
+  midpoint_raw: number;
+  endpoint_a_raw: number;
+  endpoint_b_raw: number;
+  drive_mode: 0;
+};
+export type NumericCalibrationLive = Schemas["NumericCalibrationLiveRead"];
+export type NumericCalibrationCommand =
+  | { action: "snapshot" | "capture_reference" | "finish" }
+  | {
+      action: "capture_endpoint";
+      motor: NumericCalibrationEntry["motor"];
+      endpoint: "a" | "b";
+    }
+  | { action: "capture_all_endpoints"; endpoint: "a" | "b" }
+  | { action: "set_ranges" | "save"; entries: NumericCalibrationEntry[] }
+  | {
+      action: "jog";
+      motor: NumericCalibrationEntry["motor"];
+      delta: number;
+      confirm_motion: true;
+    };
 
 const configuredBase = import.meta.env.VITE_API_BASE_URL as string | undefined;
 const browserOrigin = typeof window === "undefined" ? "http://127.0.0.1" : window.location.origin;
@@ -90,14 +119,10 @@ export const api = {
   getJob: (jobId: string) => request<Job>(`/jobs/${jobId}`),
   getJobEvents: (jobId: string, after = 0) =>
     request<JobEventList>(`/jobs/${jobId}/events?after=${after}`),
-  createMockJob: (stepDelayMs = 450) =>
-    request<Job>("/jobs/mock", {
-      method: "POST",
-      body: JSON.stringify({
-        title: "体验完整 Mock 教学流程",
-        step_delay_ms: stepDelayMs,
-      }),
-    }),
+  getNumericCalibrationLive: (jobId: string) =>
+    request<NumericCalibrationLive>(
+      `/jobs/${jobId}/numeric-calibration/live`,
+    ),
   cancelJob: (jobId: string) => request<Job>(`/jobs/${jobId}/cancel`, { method: "POST" }),
   sendJobInput: (
     jobId: string,
@@ -109,8 +134,8 @@ export const api = {
       | "stop_session"
       | "begin_replay"
       | "stop_replay"
-      | "begin_evaluation"
-      | "stop_evaluation",
+      | "begin_inference"
+      | "stop_inference",
   ) =>
     request<Job>(`/jobs/${jobId}/input`, {
       method: "POST",
@@ -133,10 +158,40 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ profile_id: profileId, role, confirm_safety: confirmSafety }),
     }),
-  startCalibration: (profileId: string, role: "leader" | "follower", confirmSafety: boolean) =>
+  startCalibration: (
+    profileId: string,
+    role: "leader" | "follower",
+    confirmSafety: boolean,
+    confirmMotorsInitialized = false,
+  ) =>
     request<Job>("/hardware/jobs/calibrate", {
       method: "POST",
-      body: JSON.stringify({ profile_id: profileId, role, confirm_safety: confirmSafety }),
+      body: JSON.stringify({
+        profile_id: profileId,
+        role,
+        confirm_safety: confirmSafety,
+        confirm_motors_initialized: confirmMotorsInitialized,
+      }),
+    }),
+  startNumericCalibration: (
+    profileId: string,
+    role: "leader" | "follower",
+    confirmSafety: boolean,
+    confirmMotorsInitialized = false,
+  ) =>
+    request<Job>("/hardware/jobs/numeric-calibration", {
+      method: "POST",
+      body: JSON.stringify({
+        profile_id: profileId,
+        role,
+        confirm_safety: confirmSafety,
+        confirm_motors_initialized: confirmMotorsInitialized,
+      }),
+    }),
+  sendNumericCalibrationCommand: (jobId: string, command: NumericCalibrationCommand) =>
+    request<Job>(`/jobs/${jobId}/numeric-calibration`, {
+      method: "POST",
+      body: JSON.stringify(command),
     }),
   startTeleoperation: (profileId: string, confirmSafety: boolean) =>
     request<Job>("/hardware/jobs/teleoperate", {
@@ -253,14 +308,14 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ confirm_resources: true }),
     }),
-  evaluationPreflight: (modelId: string, profileId: string) =>
+  inferencePreflight: (modelId: string, profileId: string) =>
     request<DatasetSchema>(
-      `/models/${modelId}/evaluation-preflight?profile_id=${encodeURIComponent(profileId)}`,
+      `/models/${modelId}/inference-preflight?profile_id=${encodeURIComponent(profileId)}`,
     ),
-  listEvaluations: () => request<Schemas["EvaluationListResponse"]>("/evaluations"),
-  getEvaluation: (evaluationId: string) =>
-    request<Evaluation>(`/evaluations/${evaluationId}`),
-  startEvaluation: (input: {
+  listInferences: () => request<Schemas["InferenceListResponse"]>("/inferences"),
+  getInference: (inferenceId: string) =>
+    request<Inference>(`/inferences/${inferenceId}`),
+  startInference: (input: {
     model_id: string;
     profile_id: string;
     repo_id: string;
@@ -269,17 +324,17 @@ export const api = {
     episode_duration_s: number;
     reset_duration_s: number;
   }) =>
-    request<Job>("/evaluation/jobs", {
+    request<Job>("/inference/jobs", {
       method: "POST",
       body: JSON.stringify({ ...input, confirm_safety: true }),
     }),
-  recordEvaluationResult: (
-    evaluationId: string,
+  recordInferenceResult: (
+    inferenceId: string,
     episodeIndex: number,
     success: boolean,
     note: string,
   ) =>
-    request<Evaluation>(`/evaluations/${evaluationId}/episodes/${episodeIndex}`, {
+    request<Inference>(`/inferences/${inferenceId}/episodes/${episodeIndex}`, {
       method: "POST",
       body: JSON.stringify({ success, note }),
     }),

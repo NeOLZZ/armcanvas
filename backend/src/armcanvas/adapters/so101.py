@@ -9,7 +9,12 @@ from armcanvas.adapters.lerobot import LeRobotAdapter
 from armcanvas.devices.probe import DeviceProbe
 
 type ArmRole = Literal["leader", "follower"]
-type HardwareOperation = Literal["setup_motors", "calibrate", "teleoperate"]
+type HardwareOperation = Literal[
+    "setup_motors",
+    "calibrate",
+    "numeric_calibrate",
+    "teleoperate",
+]
 
 
 class HardwareWriteDisabledError(PermissionError):
@@ -79,6 +84,19 @@ class SO101CommandAdapter:
         return self.lerobot.build_command(
             "calibrate",
             _device_arguments(role, port, str(profile["id"])),
+        )
+
+    def numeric_calibrate(
+        self, profile: Mapping[str, object], role: ArmRole
+    ) -> tuple[str, ...]:
+        self.lerobot.assert_compatible_installation()
+        return (
+            str(Path(sys.executable).resolve(strict=False)),
+            "-m",
+            "armcanvas.hardware.numeric_calibration_worker",
+            f"--port={profile[f'{role}_port']}",
+            f"--profile-id={profile['id']}",
+            f"--role={role}",
         )
 
     def teleoperate(self, profile: Mapping[str, object]) -> tuple[str, ...]:

@@ -36,6 +36,7 @@ export function SettingsPage() {
   const hub = useHuggingFaceStatus();
   const wandb = useWandbStatus();
   const bundle = useCreateDiagnosticBundle();
+  const diagnosticsError = platform.error ?? usb.error;
 
   return (
     <div className="page-stack narrow-page settings-page">
@@ -54,7 +55,7 @@ export function SettingsPage() {
       </section>
 
       {(platform.isPending || usb.isPending) && <LoadingPanel message="正在读取平台和 USB 拓扑" />}
-      {(platform.error || usb.error) && <ErrorPanel error={platform.error ?? usb.error} />}
+      {diagnosticsError && <ErrorPanel error={diagnosticsError} />}
 
       {platform.data && (
         <section className="card settings-card">

@@ -7,7 +7,6 @@ from armcanvas.adapters import lerobot as lerobot_module
 from armcanvas.adapters import so101 as so101_module
 from armcanvas.adapters.so101 import SO101CommandAdapter, resolve_profile_ports
 
-
 PROFILE = {
     "id": "profile-id",
     "leader_port": "/dev/ttyACM0",
@@ -46,6 +45,20 @@ def test_teleoperation_uses_internal_isolated_worker(monkeypatch) -> None:
     assert "--leader-port=/dev/ttyACM0" in command
     assert "--follower-port=/dev/ttyACM1" in command
     assert "--max-relative-target=5.0" in command
+
+
+def test_numeric_calibration_uses_internal_isolated_worker(monkeypatch) -> None:
+    monkeypatch.setattr(
+        lerobot_module,
+        "assert_safe_lerobot_installation",
+        lambda: SimpleNamespace(installed=True, version="0.6.0"),
+    )
+    command = SO101CommandAdapter().numeric_calibrate(PROFILE, "leader")
+
+    assert command[1:3] == ("-m", "armcanvas.hardware.numeric_calibration_worker")
+    assert "--port=/dev/ttyACM0" in command
+    assert "--profile-id=profile-id" in command
+    assert "--role=leader" in command
 
 
 def test_profile_ports_follow_saved_usb_serial_numbers(monkeypatch) -> None:

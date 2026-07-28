@@ -1,0 +1,9 @@
+SO-101 URDF and STL model assets
+
+Source: https://github.com/TheRobotStudio/SO-ARM100/tree/fda892cba81032c46c40976a48c9ceadbf40a9ca/Simulation/SO101
+Upstream project: TheRobotStudio/SO-ARM100
+Upstream revision: fda892cba81032c46c40976a48c9ceadbf40a9ca
+License: Apache License 2.0
+
+The model assets are vendored so ArmCanvas can display the SO-101 model without
+depending on another local repository or an internet connection at runtime.

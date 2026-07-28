@@ -16,8 +16,8 @@ from armcanvas.api.routes import router
 from armcanvas.cameras.preview import CameraPreviewService
 from armcanvas.datasets.index import DatasetIndex
 from armcanvas.datasets.inspection import DatasetInspectionService
-from armcanvas.evaluation.index import EvaluationIndex
 from armcanvas.domain.jobs import TERMINAL_JOB_STATES, JobNotFoundError
+from armcanvas.inference.index import InferenceIndex
 from armcanvas.jobs.runner import JobCoordinator
 from armcanvas.paths import AppPaths
 from armcanvas.persistence import (
@@ -46,7 +46,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     dataset_index = DatasetIndex(paths)
     dataset_inspection = DatasetInspectionService(dataset_index)
     model_index = ModelIndex(paths)
-    evaluation_index = EvaluationIndex(paths)
+    inference_index = InferenceIndex(paths)
     camera_preview = CameraPreviewService()
 
     @asynccontextmanager
@@ -65,7 +65,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             if dataset_id and job["kind"] in {
                 "so101_capture",
                 "dataset_derive",
-                "policy_evaluation",
+                "policy_inference",
             }:
                 try:
                     await asyncio.to_thread(
@@ -87,23 +87,23 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                     )
                 except Exception:  # noqa: BLE001 - 可能尚未写出模型清单
                     pass
-            evaluation_id = parameters.get("evaluation_id")
-            if evaluation_id and job["kind"] == "policy_evaluation":
+            inference_id = parameters.get("inference_id")
+            if inference_id and job["kind"] == "policy_inference":
                 try:
                     await asyncio.to_thread(
-                        evaluation_index.update,
-                        str(evaluation_id),
+                        inference_index.update,
+                        str(inference_id),
                         status="interrupted",
-                        last_error="后端重启时评估任务仍在运行",
+                        last_error="后端重启时推理任务仍在运行",
                     )
-                except Exception:  # noqa: BLE001 - 可能尚未写出评估清单
+                except Exception:  # noqa: BLE001 - 可能尚未写出推理记录
                     pass
         coordinator = JobCoordinator(
             repository,
             dataset_index=dataset_index,
             camera_preview=camera_preview,
             model_index=model_index,
-            evaluation_index=evaluation_index,
+            inference_index=inference_index,
         )
         app.state.coordinator = coordinator
         try:
@@ -116,7 +116,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         title="ArmCanvas API",
         summary="面向 LeRobot 新手的中文机械臂工作台 API",
         description=(
-            "Phase 6 提供受安全门保护的 SO-101 数据、训练、评估、深度相机与诊断闭环；默认仍为只读/Mock 模式。"
+            "提供受网页安全门保护的 SO-101 初始化、校准、数据、训练、推理、深度相机与诊断闭环。"
         ),
         version=__version__,
         lifespan=lifespan,
@@ -134,7 +134,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.dataset_index = dataset_index
     app.state.dataset_inspection = dataset_inspection
     app.state.model_index = model_index
-    app.state.evaluation_index = evaluation_index
+    app.state.inference_index = inference_index
     app.state.camera_preview = camera_preview
     app.add_middleware(
         CORSMiddleware,

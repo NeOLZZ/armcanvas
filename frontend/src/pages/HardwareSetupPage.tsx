@@ -20,20 +20,18 @@ export function HardwareSetupPage() {
   const serial = useSerialDiscovery();
   const create = useCreateHardwareProfile();
   const [name, setName] = useState("我的 SO-101");
-  const [kitVariant, setKitVariant] = useState<"standard" | "pro">("standard");
   const [leaderPort, setLeaderPort] = useState("");
   const [followerPort, setFollowerPort] = useState("");
   const [safety, setSafety] = useState<Record<string, boolean>>({});
   const [identification, setIdentification] = useState<Identification>();
-  const followerVoltage = kitVariant === "standard" ? 5 : 12;
   const safetyItems = [
     ["workspace_clear", "机械臂四周没有人、线缆或易碎物品"],
     ["power_wiring_checked", "接线时已断电，电源正负极和控制板方向已复核"],
-    ["voltage_checked", `Leader 使用 5V，Follower 使用 ${followerVoltage}V，电源没有接反`],
+    ["voltage_checked", "Leader 使用 5V，Follower 使用 12V，电源没有接反"],
     ["emergency_stop_ready", "电源开关或插头在手边，异常时可以立即物理断电"],
   ] as const;
   const allSafe = safetyItems.every(([key]) => safety[key]);
-  const ports = serial.data?.items ?? [];
+  const ports = useMemo(() => serial.data?.items ?? [], [serial.data?.items]);
   const canSave = !identification && allSafe && name.trim() !== "" && leaderPort !== "" && followerPort !== "" && leaderPort !== followerPort;
   const stableSerialFor = (path: string) => {
     const serialNumber = ports.find((port) => port.path === path)?.serial_number;
@@ -56,13 +54,13 @@ export function HardwareSetupPage() {
       {
         name,
         model: "so101",
-        kit_variant: kitVariant,
+        kit_variant: "pro",
         leader_port: leaderPort,
         follower_port: followerPort,
         leader_serial_number: stableSerialFor(leaderPort),
         follower_serial_number: stableSerialFor(followerPort),
         leader_voltage: 5,
-        follower_voltage: followerVoltage,
+        follower_voltage: 12,
         safety_confirmations: {
           workspace_clear: Boolean(safety.workspace_clear),
           power_wiring_checked: Boolean(safety.power_wiring_checked),
@@ -144,20 +142,13 @@ export function HardwareSetupPage() {
         <div className="setup-step-number">1</div>
         <div className="setup-step-body">
           <span className="section-kicker">必须逐项确认</span><h2>供电与工作区安全</h2>
-          <fieldset className="variant-picker">
-            <legend>你购买的是哪个版本？</legend>
-            <label className={kitVariant === "standard" ? "selected" : ""}>
-              <input type="radio" name="kit-variant" checked={kitVariant === "standard"} onChange={() => { setKitVariant("standard"); setSafety((current) => ({ ...current, voltage_checked: false })); }} />
-              <span><strong>Standard 标准版</strong><small>Leader 和 Follower 都使用 5V</small></span>
-            </label>
-            <label className={kitVariant === "pro" ? "selected" : ""}>
-              <input type="radio" name="kit-variant" checked={kitVariant === "pro"} onChange={() => { setKitVariant("pro"); setSafety((current) => ({ ...current, voltage_checked: false })); }} />
-              <span><strong>Pro 专业版</strong><small>Leader 使用 5V，Follower 使用 12V</small></span>
-            </label>
-          </fieldset>
+          <div className="version-summary">
+            <ShieldCheck size={19} />
+            <span><strong>SO-101 Pro</strong><small>ArmCanvas 当前只支持 Pro 硬件配置</small></span>
+          </div>
           <div className="voltage-grid">
             <div><Zap size={21} /><span><strong>Leader · 5V</strong><small>请使用 5V 电源，不要接 12V</small></span></div>
-            <div><Zap size={21} /><span><strong>Follower · {followerVoltage}V</strong><small>{kitVariant === "standard" ? "标准版必须使用 5V" : "Pro 版 Follower 必须使用 12V"}，确认极性</small></span></div>
+            <div><Zap size={21} /><span><strong>Follower · 12V</strong><small>必须使用 12V，并确认电源极性</small></span></div>
           </div>
           <div className="safety-checklist">
             {safetyItems.map(([key, label]) => (

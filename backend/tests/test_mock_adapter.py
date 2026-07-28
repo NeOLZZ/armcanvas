@@ -7,14 +7,14 @@ import pytest
 from armcanvas.adapters.mock import MockRobotAdapter, WorkflowCancelledError
 
 
-def test_mock_workflow_reaches_evaluation_without_hardware() -> None:
+def test_mock_workflow_reaches_inference_without_hardware() -> None:
     received = []
     adapter = MockRobotAdapter()
 
     events = adapter.run_mockable_workflow(received.append)
 
     assert events == tuple(received)
-    assert events[-1].step == "evaluate"
+    assert events[-1].step == "infer"
     assert events[-1].progress == 100
     assert adapter.capabilities()["hardware_access"] is False
 

@@ -17,6 +17,7 @@ def app_client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Test
     monkeypatch.setenv("ARMCANVAS_CONFIG_HOME", str(tmp_path / "config"))
     settings = Settings(
         database_url=f"sqlite+pysqlite:///{tmp_path / 'armcanvas-test.db'}",
+        hardware_writes_enabled=True,
         testing=True,
     )
     with TestClient(create_app(settings)) as client:

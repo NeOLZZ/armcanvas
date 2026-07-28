@@ -85,7 +85,7 @@ export function EnvironmentPage() {
       <div className="safety-banner">
         <ShieldCheck size={21} />
         <div><strong>放心检查</strong><p>本页面只读。真实硬件操作会在后续向导中单独确认电压和工作区安全。</p></div>
-        <span>只读模式</span>
+        <span>不会执行动作</span>
       </div>
 
       {report.isPending && <LoadingPanel message="正在检查 Python、GPU 与 LeRobot" />}

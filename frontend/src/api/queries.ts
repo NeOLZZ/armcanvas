@@ -9,6 +9,7 @@ import {
   type HardwareProfileCreate,
   type Job,
   type JobEventList,
+  type NumericCalibrationCommand,
   type TrainingRecipeCreate,
 } from "./client";
 
@@ -21,6 +22,8 @@ export const queryKeys = {
   jobs: ["jobs"] as const,
   job: (jobId: string) => ["job", jobId] as const,
   events: (jobId: string) => ["job-events", jobId] as const,
+  numericCalibrationLive: (jobId: string) =>
+    ["numeric-calibration-live", jobId] as const,
   serial: ["hardware-serial"] as const,
   profiles: ["hardware-profiles"] as const,
   preflight: (profileId: string) => ["hardware-preflight", profileId] as const,
@@ -48,10 +51,10 @@ export const queryKeys = {
   trainingRecipes: (datasetId: string) => ["training-recipes", datasetId] as const,
   models: ["models"] as const,
   model: (modelId: string) => ["model", modelId] as const,
-  evaluationPreflight: (modelId: string, profileId: string) =>
-    ["evaluation-preflight", modelId, profileId] as const,
-  evaluations: ["evaluations"] as const,
-  evaluation: (evaluationId: string) => ["evaluation", evaluationId] as const,
+  inferencePreflight: (modelId: string, profileId: string) =>
+    ["inference-preflight", modelId, profileId] as const,
+  inferences: ["inferences"] as const,
+  inference: (inferenceId: string) => ["inference", inferenceId] as const,
 };
 
 export function useBackendHealth() {
@@ -111,15 +114,16 @@ export function useJobEvents(jobId?: string) {
   });
 }
 
-export function useCreateMockJob() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: () => api.createMockJob(),
-    onSuccess: (job) => {
-      queryClient.setQueryData(queryKeys.job(job.id), job);
-      void queryClient.invalidateQueries({ queryKey: queryKeys.jobs });
-      void queryClient.invalidateQueries({ queryKey: queryKeys.dashboard });
-    },
+export function useNumericCalibrationLive(
+  jobId?: string,
+  enabled = true,
+) {
+  return useQuery({
+    queryKey: queryKeys.numericCalibrationLive(jobId ?? ""),
+    queryFn: () => api.getNumericCalibrationLive(jobId!),
+    enabled: Boolean(jobId) && enabled,
+    refetchInterval: (query) => (query.state.error ? 1_000 : 100),
+    retry: false,
   });
 }
 
@@ -151,8 +155,8 @@ export function useSendJobInput() {
         | "stop_session"
         | "begin_replay"
         | "stop_replay"
-        | "begin_evaluation"
-        | "stop_evaluation";
+        | "begin_inference"
+        | "stop_inference";
     }) =>
       api.sendJobInput(jobId, action),
     onSuccess: (job) => {
@@ -210,18 +214,62 @@ export function useStartHardwareJob() {
       operation: "setup" | "calibrate" | "teleoperate";
       profileId: string;
       role?: "leader" | "follower";
+      confirmMotorsInitialized?: boolean;
     }) => {
       if (input.operation === "setup") {
         return api.startMotorSetup(input.profileId, input.role!, true);
       }
       if (input.operation === "calibrate") {
-        return api.startCalibration(input.profileId, input.role!, true);
+        return api.startCalibration(
+          input.profileId,
+          input.role!,
+          true,
+          input.confirmMotorsInitialized,
+        );
       }
       return api.startTeleoperation(input.profileId, true);
     },
     onSuccess: (job) => {
       queryClient.setQueryData(queryKeys.job(job.id), job);
       void queryClient.invalidateQueries({ queryKey: queryKeys.jobs });
+    },
+  });
+}
+
+export function useStartNumericCalibration() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: {
+      profileId: string;
+      role: "leader" | "follower";
+      confirmMotorsInitialized?: boolean;
+    }) =>
+      api.startNumericCalibration(
+        input.profileId,
+        input.role,
+        true,
+        input.confirmMotorsInitialized,
+      ),
+    onSuccess: (job) => {
+      queryClient.setQueryData(queryKeys.job(job.id), job);
+      void queryClient.invalidateQueries({ queryKey: queryKeys.jobs });
+    },
+  });
+}
+
+export function useNumericCalibrationCommand() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      jobId,
+      command,
+    }: {
+      jobId: string;
+      command: NumericCalibrationCommand;
+    }) => api.sendNumericCalibrationCommand(jobId, command),
+    onSuccess: (job) => {
+      queryClient.setQueryData(queryKeys.job(job.id), job);
+      void queryClient.invalidateQueries({ queryKey: queryKeys.events(job.id) });
     },
   });
 }
@@ -507,56 +555,56 @@ export function useResumeTraining() {
   });
 }
 
-export function useEvaluationPreflight(modelId?: string, profileId?: string) {
+export function useInferencePreflight(modelId?: string, profileId?: string) {
   return useQuery({
-    queryKey: queryKeys.evaluationPreflight(modelId ?? "", profileId ?? ""),
-    queryFn: () => api.evaluationPreflight(modelId!, profileId!),
+    queryKey: queryKeys.inferencePreflight(modelId ?? "", profileId ?? ""),
+    queryFn: () => api.inferencePreflight(modelId!, profileId!),
     enabled: Boolean(modelId && profileId),
     refetchInterval: 3_000,
   });
 }
 
-export function useEvaluations() {
+export function useInferences() {
   return useQuery({
-    queryKey: queryKeys.evaluations,
-    queryFn: api.listEvaluations,
+    queryKey: queryKeys.inferences,
+    queryFn: api.listInferences,
     refetchInterval: 3_000,
   });
 }
 
-export function useEvaluation(evaluationId?: string) {
+export function useInference(inferenceId?: string) {
   return useQuery({
-    queryKey: queryKeys.evaluation(evaluationId ?? ""),
-    queryFn: () => api.getEvaluation(evaluationId!),
-    enabled: Boolean(evaluationId),
+    queryKey: queryKeys.inference(inferenceId ?? ""),
+    queryFn: () => api.getInference(inferenceId!),
+    enabled: Boolean(inferenceId),
     refetchInterval: 2_000,
   });
 }
 
-export function useStartEvaluation() {
+export function useStartInference() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: api.startEvaluation,
+    mutationFn: api.startInference,
     onSuccess: (job) => {
       queryClient.setQueryData(queryKeys.job(job.id), job);
-      void queryClient.invalidateQueries({ queryKey: queryKeys.evaluations });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.inferences });
       void queryClient.invalidateQueries({ queryKey: queryKeys.datasets });
     },
   });
 }
 
-export function useRecordEvaluationResult() {
+export function useRecordInferenceResult() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (input: {
-      evaluationId: string;
+      inferenceId: string;
       episodeIndex: number;
       success: boolean;
       note: string;
-    }) => api.recordEvaluationResult(input.evaluationId, input.episodeIndex, input.success, input.note),
-    onSuccess: (evaluation) => {
-      queryClient.setQueryData(queryKeys.evaluation(evaluation.id), evaluation);
-      void queryClient.invalidateQueries({ queryKey: queryKeys.evaluations });
+    }) => api.recordInferenceResult(input.inferenceId, input.episodeIndex, input.success, input.note),
+    onSuccess: (inference) => {
+      queryClient.setQueryData(queryKeys.inference(inference.id), inference);
+      void queryClient.invalidateQueries({ queryKey: queryKeys.inferences });
     },
   });
 }

@@ -20,10 +20,10 @@ flowchart LR
 
 ## 安全门
 
-1. Hardware Profile 必须先选择 Standard/Pro，并完成工作区、断电接线、版本对应电压和物理断电四项确认；
+1. Hardware Profile 固定为 SO-101 Pro，并完成工作区、断电接线、Leader 5V / Follower 12V 和物理断电四项确认；
 2. Leader/Follower 必须使用不同 `/dev/*` 节点；
 3. Profile 会保存可用的 USB 序列号；实时 preflight 优先按序列号重映射节点，再确认两者存在且可读写；
-4. 后端必须用 `dev_hardware.sh ... --confirm-real-hardware` 显式启动硬件模式；
+4. `start.sh` 和 `dev.sh` 只启动真实硬件模式，具体动作仍由网页逐次确认；
 5. 每次写入或运动前，页面要求另一次本次确认。
 
 ## 交互任务

@@ -3,7 +3,7 @@
   "info": {
     "title": "ArmCanvas API",
     "summary": "面向 LeRobot 新手的中文机械臂工作台 API",
-    "description": "Phase 6 提供受安全门保护的 SO-101 数据、训练、评估、深度相机与诊断闭环；默认仍为只读/Mock 模式。",
+    "description": "提供受网页安全门保护的 SO-101 初始化、校准、数据、训练、推理、深度相机与诊断闭环。",
     "version": "0.1.0"
   },
   "paths": {
@@ -438,67 +438,6 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/DashboardResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "资源不存在",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "资源正忙",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "请求校验失败",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/jobs/mock": {
-      "post": {
-        "tags": [
-          "任务"
-        ],
-        "summary": "Create Mock Job",
-        "operationId": "create_mock_job_api_v1_jobs_mock_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/MockJobCreate"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/JobRead"
                 }
               }
             }
@@ -1205,6 +1144,67 @@
         }
       }
     },
+    "/api/v1/hardware/jobs/numeric-calibration": {
+      "post": {
+        "tags": [
+          "校准"
+        ],
+        "summary": "Start Numeric Calibration",
+        "operationId": "start_numeric_calibration_api_v1_hardware_jobs_numeric_calibration_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HardwareJobStart"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobRead"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "资源不存在",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "资源正忙",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/hardware/jobs/teleoperate": {
       "post": {
         "tags": [
@@ -1301,6 +1301,140 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/JobRead"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "资源不存在",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "资源正忙",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/jobs/{job_id}/numeric-calibration": {
+      "post": {
+        "tags": [
+          "校准"
+        ],
+        "summary": "Send Numeric Calibration Command",
+        "operationId": "send_numeric_calibration_command_api_v1_jobs__job_id__numeric_calibration_post",
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NumericCalibrationCommand"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobRead"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "资源不存在",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "资源正忙",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/jobs/{job_id}/numeric-calibration/live": {
+      "get": {
+        "tags": [
+          "校准"
+        ],
+        "summary": "Get Numeric Calibration Live",
+        "operationId": "get_numeric_calibration_live_api_v1_jobs__job_id__numeric_calibration_live_get",
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NumericCalibrationLiveRead"
                 }
               }
             }
@@ -3172,13 +3306,13 @@
         }
       }
     },
-    "/api/v1/models/{model_id}/evaluation-preflight": {
+    "/api/v1/models/{model_id}/inference-preflight": {
       "get": {
         "tags": [
-          "评估"
+          "推理"
         ],
-        "summary": "Evaluation Preflight",
-        "operationId": "evaluation_preflight_api_v1_models__model_id__evaluation_preflight_get",
+        "summary": "Inference Preflight",
+        "operationId": "inference_preflight_api_v1_models__model_id__inference_preflight_get",
         "parameters": [
           {
             "name": "model_id",
@@ -3243,18 +3377,18 @@
         }
       }
     },
-    "/api/v1/evaluation/jobs": {
+    "/api/v1/inference/jobs": {
       "post": {
         "tags": [
-          "评估"
+          "推理"
         ],
-        "summary": "Start Evaluation",
-        "operationId": "start_evaluation_api_v1_evaluation_jobs_post",
+        "summary": "Start Inference",
+        "operationId": "start_inference_api_v1_inference_jobs_post",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/EvaluationStart"
+                "$ref": "#/components/schemas/InferenceStart"
               }
             }
           },
@@ -3304,20 +3438,20 @@
         }
       }
     },
-    "/api/v1/evaluations": {
+    "/api/v1/inferences": {
       "get": {
         "tags": [
-          "评估"
+          "推理"
         ],
-        "summary": "List Evaluations",
-        "operationId": "list_evaluations_api_v1_evaluations_get",
+        "summary": "List Inferences",
+        "operationId": "list_inferences_api_v1_inferences_get",
         "responses": {
           "200": {
             "description": "Successful Response",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/EvaluationListResponse"
+                  "$ref": "#/components/schemas/InferenceListResponse"
                 }
               }
             }
@@ -3355,21 +3489,21 @@
         }
       }
     },
-    "/api/v1/evaluations/{evaluation_id}": {
+    "/api/v1/inferences/{inference_id}": {
       "get": {
         "tags": [
-          "评估"
+          "推理"
         ],
-        "summary": "Get Evaluation",
-        "operationId": "get_evaluation_api_v1_evaluations__evaluation_id__get",
+        "summary": "Get Inference",
+        "operationId": "get_inference_api_v1_inferences__inference_id__get",
         "parameters": [
           {
-            "name": "evaluation_id",
+            "name": "inference_id",
             "in": "path",
             "required": true,
             "schema": {
               "type": "string",
-              "title": "Evaluation Id"
+              "title": "Inference Id"
             }
           }
         ],
@@ -3379,7 +3513,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/EvaluationRead"
+                  "$ref": "#/components/schemas/InferenceRead"
                 }
               }
             }
@@ -3417,21 +3551,21 @@
         }
       }
     },
-    "/api/v1/evaluations/{evaluation_id}/episodes/{episode_index}": {
+    "/api/v1/inferences/{inference_id}/episodes/{episode_index}": {
       "post": {
         "tags": [
-          "评估"
+          "推理"
         ],
-        "summary": "Record Evaluation Result",
-        "operationId": "record_evaluation_result_api_v1_evaluations__evaluation_id__episodes__episode_index__post",
+        "summary": "Record Inference Result",
+        "operationId": "record_inference_result_api_v1_inferences__inference_id__episodes__episode_index__post",
         "parameters": [
           {
-            "name": "evaluation_id",
+            "name": "inference_id",
             "in": "path",
             "required": true,
             "schema": {
               "type": "string",
-              "title": "Evaluation Id"
+              "title": "Inference Id"
             }
           },
           {
@@ -3449,7 +3583,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/EvaluationResultCreate"
+                "$ref": "#/components/schemas/InferenceResultCreate"
               }
             }
           }
@@ -3460,7 +3594,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/EvaluationRead"
+                  "$ref": "#/components/schemas/InferenceRead"
                 }
               }
             }
@@ -4479,10 +4613,6 @@
             "type": "string",
             "title": "Phase Title"
           },
-          "safe_mode": {
-            "type": "boolean",
-            "title": "Safe Mode"
-          },
           "stages": {
             "items": {
               "$ref": "#/components/schemas/DashboardStageRead"
@@ -4509,7 +4639,6 @@
         "required": [
           "phase",
           "phase_title",
-          "safe_mode",
           "stages",
           "job_counts",
           "recent_jobs"
@@ -5202,242 +5331,6 @@
         ],
         "title": "ErrorResponse"
       },
-      "EvaluationEpisodeResultRead": {
-        "properties": {
-          "episode_index": {
-            "type": "integer",
-            "title": "Episode Index"
-          },
-          "success": {
-            "type": "boolean",
-            "title": "Success"
-          },
-          "note": {
-            "type": "string",
-            "title": "Note"
-          }
-        },
-        "type": "object",
-        "required": [
-          "episode_index",
-          "success",
-          "note"
-        ],
-        "title": "EvaluationEpisodeResultRead"
-      },
-      "EvaluationListResponse": {
-        "properties": {
-          "items": {
-            "items": {
-              "$ref": "#/components/schemas/EvaluationRead"
-            },
-            "type": "array",
-            "title": "Items"
-          }
-        },
-        "type": "object",
-        "required": [
-          "items"
-        ],
-        "title": "EvaluationListResponse"
-      },
-      "EvaluationRead": {
-        "properties": {
-          "schema_version": {
-            "type": "integer",
-            "title": "Schema Version"
-          },
-          "id": {
-            "type": "string",
-            "title": "Id"
-          },
-          "model_id": {
-            "type": "string",
-            "title": "Model Id"
-          },
-          "profile_id": {
-            "type": "string",
-            "title": "Profile Id"
-          },
-          "dataset_id": {
-            "type": "string",
-            "title": "Dataset Id"
-          },
-          "task": {
-            "type": "string",
-            "title": "Task"
-          },
-          "num_episodes": {
-            "type": "integer",
-            "title": "Num Episodes"
-          },
-          "episode_duration_s": {
-            "type": "integer",
-            "title": "Episode Duration S"
-          },
-          "reset_duration_s": {
-            "type": "integer",
-            "title": "Reset Duration S"
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "preparing",
-              "waiting_for_user",
-              "running",
-              "awaiting_review",
-              "completed",
-              "interrupted",
-              "failed"
-            ],
-            "title": "Status"
-          },
-          "results": {
-            "items": {
-              "$ref": "#/components/schemas/EvaluationEpisodeResultRead"
-            },
-            "type": "array",
-            "title": "Results"
-          },
-          "success_rate": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Success Rate"
-          },
-          "last_job_id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Last Job Id"
-          },
-          "last_error": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Last Error"
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Created At"
-          },
-          "updated_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Updated At"
-          }
-        },
-        "type": "object",
-        "required": [
-          "schema_version",
-          "id",
-          "model_id",
-          "profile_id",
-          "dataset_id",
-          "task",
-          "num_episodes",
-          "episode_duration_s",
-          "reset_duration_s",
-          "status",
-          "results",
-          "created_at",
-          "updated_at"
-        ],
-        "title": "EvaluationRead"
-      },
-      "EvaluationResultCreate": {
-        "properties": {
-          "success": {
-            "type": "boolean",
-            "title": "Success"
-          },
-          "note": {
-            "type": "string",
-            "maxLength": 500,
-            "title": "Note",
-            "default": ""
-          }
-        },
-        "type": "object",
-        "required": [
-          "success"
-        ],
-        "title": "EvaluationResultCreate"
-      },
-      "EvaluationStart": {
-        "properties": {
-          "model_id": {
-            "type": "string",
-            "title": "Model Id"
-          },
-          "profile_id": {
-            "type": "string",
-            "title": "Profile Id"
-          },
-          "repo_id": {
-            "type": "string",
-            "maxLength": 200,
-            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*/rollout_[A-Za-z0-9][A-Za-z0-9._-]*$",
-            "title": "Repo Id"
-          },
-          "task": {
-            "type": "string",
-            "maxLength": 500,
-            "minLength": 3,
-            "title": "Task"
-          },
-          "num_episodes": {
-            "type": "integer",
-            "maximum": 100.0,
-            "minimum": 1.0,
-            "title": "Num Episodes",
-            "default": 5
-          },
-          "episode_duration_s": {
-            "type": "integer",
-            "maximum": 600.0,
-            "minimum": 2.0,
-            "title": "Episode Duration S",
-            "default": 30
-          },
-          "reset_duration_s": {
-            "type": "integer",
-            "maximum": 300.0,
-            "minimum": 0.0,
-            "title": "Reset Duration S",
-            "default": 10
-          },
-          "confirm_safety": {
-            "type": "boolean",
-            "title": "Confirm Safety"
-          }
-        },
-        "type": "object",
-        "required": [
-          "model_id",
-          "profile_id",
-          "repo_id",
-          "task",
-          "confirm_safety"
-        ],
-        "title": "EvaluationStart"
-      },
       "HardwareCheckpointRead": {
         "properties": {
           "operation": {
@@ -5499,8 +5392,8 @@
               "stop_session",
               "begin_replay",
               "stop_replay",
-              "begin_evaluation",
-              "stop_evaluation"
+              "begin_inference",
+              "stop_inference"
             ],
             "title": "Action"
           }
@@ -5535,6 +5428,11 @@
           "confirm_safety": {
             "type": "boolean",
             "title": "Confirm Safety"
+          },
+          "confirm_motors_initialized": {
+            "type": "boolean",
+            "title": "Confirm Motors Initialized",
+            "default": false
           }
         },
         "type": "object",
@@ -5606,12 +5504,9 @@
           },
           "kit_variant": {
             "type": "string",
-            "enum": [
-              "standard",
-              "pro"
-            ],
+            "const": "pro",
             "title": "Kit Variant",
-            "default": "standard"
+            "default": "pro"
           },
           "leader_port": {
             "type": "string",
@@ -5657,12 +5552,9 @@
           },
           "follower_voltage": {
             "type": "integer",
-            "enum": [
-              5,
-              12
-            ],
+            "const": 12,
             "title": "Follower Voltage",
-            "default": 5
+            "default": 12
           },
           "safety_confirmations": {
             "$ref": "#/components/schemas/HardwareSafetyConfirmations"
@@ -5709,12 +5601,9 @@
           },
           "kit_variant": {
             "type": "string",
-            "enum": [
-              "standard",
-              "pro"
-            ],
+            "const": "pro",
             "title": "Kit Variant",
-            "default": "standard"
+            "default": "pro"
           },
           "leader_port": {
             "type": "string",
@@ -5760,12 +5649,9 @@
           },
           "follower_voltage": {
             "type": "integer",
-            "enum": [
-              5,
-              12
-            ],
+            "const": 12,
             "title": "Follower Voltage",
-            "default": 5
+            "default": 12
           },
           "safety_confirmations": {
             "$ref": "#/components/schemas/HardwareSafetyConfirmations"
@@ -5901,6 +5787,242 @@
           "note"
         ],
         "title": "HuggingFaceStatusResponse"
+      },
+      "InferenceEpisodeResultRead": {
+        "properties": {
+          "episode_index": {
+            "type": "integer",
+            "title": "Episode Index"
+          },
+          "success": {
+            "type": "boolean",
+            "title": "Success"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "episode_index",
+          "success",
+          "note"
+        ],
+        "title": "InferenceEpisodeResultRead"
+      },
+      "InferenceListResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/InferenceRead"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "InferenceListResponse"
+      },
+      "InferenceRead": {
+        "properties": {
+          "schema_version": {
+            "type": "integer",
+            "title": "Schema Version"
+          },
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "model_id": {
+            "type": "string",
+            "title": "Model Id"
+          },
+          "profile_id": {
+            "type": "string",
+            "title": "Profile Id"
+          },
+          "dataset_id": {
+            "type": "string",
+            "title": "Dataset Id"
+          },
+          "task": {
+            "type": "string",
+            "title": "Task"
+          },
+          "num_episodes": {
+            "type": "integer",
+            "title": "Num Episodes"
+          },
+          "episode_duration_s": {
+            "type": "integer",
+            "title": "Episode Duration S"
+          },
+          "reset_duration_s": {
+            "type": "integer",
+            "title": "Reset Duration S"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "preparing",
+              "waiting_for_user",
+              "running",
+              "awaiting_review",
+              "completed",
+              "interrupted",
+              "failed"
+            ],
+            "title": "Status"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/InferenceEpisodeResultRead"
+            },
+            "type": "array",
+            "title": "Results"
+          },
+          "success_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Success Rate"
+          },
+          "last_job_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Job Id"
+          },
+          "last_error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Error"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "schema_version",
+          "id",
+          "model_id",
+          "profile_id",
+          "dataset_id",
+          "task",
+          "num_episodes",
+          "episode_duration_s",
+          "reset_duration_s",
+          "status",
+          "results",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "InferenceRead"
+      },
+      "InferenceResultCreate": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Note",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "success"
+        ],
+        "title": "InferenceResultCreate"
+      },
+      "InferenceStart": {
+        "properties": {
+          "model_id": {
+            "type": "string",
+            "title": "Model Id"
+          },
+          "profile_id": {
+            "type": "string",
+            "title": "Profile Id"
+          },
+          "repo_id": {
+            "type": "string",
+            "maxLength": 200,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*/inference_[A-Za-z0-9][A-Za-z0-9._-]*$",
+            "title": "Repo Id"
+          },
+          "task": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Task"
+          },
+          "num_episodes": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 1.0,
+            "title": "Num Episodes",
+            "default": 5
+          },
+          "episode_duration_s": {
+            "type": "integer",
+            "maximum": 600.0,
+            "minimum": 2.0,
+            "title": "Episode Duration S",
+            "default": 30
+          },
+          "reset_duration_s": {
+            "type": "integer",
+            "maximum": 300.0,
+            "minimum": 0.0,
+            "title": "Reset Duration S",
+            "default": 10
+          },
+          "confirm_safety": {
+            "type": "boolean",
+            "title": "Confirm Safety"
+          }
+        },
+        "type": "object",
+        "required": [
+          "model_id",
+          "profile_id",
+          "repo_id",
+          "task",
+          "confirm_safety"
+        ],
+        "title": "InferenceStart"
       },
       "IntegrationStatusResponse": {
         "properties": {
@@ -6175,26 +6297,6 @@
           "interrupted"
         ]
       },
-      "MockJobCreate": {
-        "properties": {
-          "title": {
-            "type": "string",
-            "maxLength": 120,
-            "minLength": 1,
-            "title": "Title",
-            "default": "体验完整 Mock 教学流程"
-          },
-          "step_delay_ms": {
-            "type": "integer",
-            "maximum": 2000.0,
-            "minimum": 25.0,
-            "title": "Step Delay Ms",
-            "default": 450
-          }
-        },
-        "type": "object",
-        "title": "MockJobCreate"
-      },
       "ModelListResponse": {
         "properties": {
           "items": {
@@ -6392,6 +6494,201 @@
           "authentication_enabled"
         ],
         "title": "NetworkRead"
+      },
+      "NumericCalibrationCommand": {
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "snapshot",
+              "capture_reference",
+              "capture_endpoint",
+              "capture_all_endpoints",
+              "set_ranges",
+              "save",
+              "jog",
+              "finish"
+            ],
+            "title": "Action"
+          },
+          "entries": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/NumericCalibrationEntry"
+                },
+                "type": "array",
+                "maxItems": 6,
+                "minItems": 6
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entries"
+          },
+          "motor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "shoulder_pan",
+                  "shoulder_lift",
+                  "elbow_flex",
+                  "wrist_flex",
+                  "wrist_roll",
+                  "gripper"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Motor"
+          },
+          "endpoint": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "a",
+                  "b"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Endpoint"
+          },
+          "delta": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 5.0,
+                "minimum": -5.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delta"
+          },
+          "confirm_motion": {
+            "type": "boolean",
+            "title": "Confirm Motion",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "action"
+        ],
+        "title": "NumericCalibrationCommand"
+      },
+      "NumericCalibrationEntry": {
+        "properties": {
+          "motor": {
+            "type": "string",
+            "enum": [
+              "shoulder_pan",
+              "shoulder_lift",
+              "elbow_flex",
+              "wrist_flex",
+              "wrist_roll",
+              "gripper"
+            ],
+            "title": "Motor"
+          },
+          "midpoint_raw": {
+            "type": "integer",
+            "maximum": 4094.0,
+            "minimum": 0.0,
+            "title": "Midpoint Raw"
+          },
+          "endpoint_a_raw": {
+            "type": "integer",
+            "maximum": 4095.0,
+            "minimum": 0.0,
+            "title": "Endpoint A Raw"
+          },
+          "endpoint_b_raw": {
+            "type": "integer",
+            "maximum": 4095.0,
+            "minimum": 0.0,
+            "title": "Endpoint B Raw"
+          },
+          "drive_mode": {
+            "type": "integer",
+            "const": 0,
+            "title": "Drive Mode",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "motor",
+          "midpoint_raw",
+          "endpoint_a_raw",
+          "endpoint_b_raw"
+        ],
+        "title": "NumericCalibrationEntry"
+      },
+      "NumericCalibrationLiveRead": {
+        "properties": {
+          "job_id": {
+            "type": "string",
+            "title": "Job Id"
+          },
+          "available": {
+            "type": "boolean",
+            "title": "Available"
+          },
+          "sequence": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Sequence"
+          },
+          "sampled_at_ms": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sampled At Ms"
+          },
+          "age_ms": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Age Ms"
+          },
+          "positions": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Positions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "job_id",
+          "available",
+          "sequence",
+          "positions"
+        ],
+        "title": "NumericCalibrationLiveRead"
       },
       "PlatformReportResponse": {
         "properties": {
@@ -6686,10 +6983,7 @@
           },
           "mode": {
             "type": "string",
-            "enum": [
-              "mock",
-              "hardware"
-            ],
+            "const": "hardware",
             "title": "Mode"
           },
           "hardware_writes_enabled": {

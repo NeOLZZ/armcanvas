@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 SUPPORTED_HARDWARE_MODELS = frozenset({"so101"})
-SUPPORTED_KIT_VARIANTS = frozenset({"standard", "pro"})
+SUPPORTED_KIT_VARIANTS = frozenset({"pro"})
 REQUIRED_SAFETY_CONFIRMATIONS = (
     "workspace_clear",
     "power_wiring_checked",
@@ -33,11 +33,9 @@ def validate_profile_values(
     if model not in SUPPORTED_HARDWARE_MODELS:
         raise UnsafeHardwareProfileError("当前阶段仅支持 SO-101")
     if kit_variant not in SUPPORTED_KIT_VARIANTS:
-        raise UnsafeHardwareProfileError("SO-101 套件版本只能是 Standard 或 Pro")
-    expected_voltages = (5, 5) if kit_variant == "standard" else (5, 12)
-    if (leader_voltage, follower_voltage) != expected_voltages:
-        expected = "Leader 5V、Follower 5V" if kit_variant == "standard" else "Leader 5V、Follower 12V"
-        raise UnsafeHardwareProfileError(f"{kit_variant.upper()} 版必须使用 {expected}")
+        raise UnsafeHardwareProfileError("ArmCanvas 当前仅支持 SO-101 Pro")
+    if (leader_voltage, follower_voltage) != (5, 12):
+        raise UnsafeHardwareProfileError("SO-101 Pro 必须使用 Leader 5V、Follower 12V")
     if leader_port == follower_port:
         raise UnsafeHardwareProfileError("Leader 和 Follower 不能绑定同一串口")
     if leader_serial_number and follower_serial_number and leader_serial_number == follower_serial_number:

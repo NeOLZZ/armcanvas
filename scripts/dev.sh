@@ -6,6 +6,8 @@ ENV_NAME="${1:-armcanvas}"
 API_PID=""
 WEB_PID=""
 
+export ARMCANVAS_HARDWARE_WRITES_ENABLED=true
+
 cleanup() {
   trap - EXIT INT TERM
   for pid in "$WEB_PID" "$API_PID"; do

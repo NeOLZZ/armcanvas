@@ -36,15 +36,15 @@ def test_profile_requires_distinct_ports_and_all_safety_confirmations(app_client
     response = app_client.post("/api/v1/hardware/profiles", json=unsafe)
     assert response.status_code == 409
 
-    wrong_voltage = app_client.post(
+    unsupported_version = app_client.post(
         "/api/v1/hardware/profiles",
         json=_payload(kit_variant="standard"),
     )
-    assert wrong_voltage.status_code == 409
-    assert wrong_voltage.json()["code"] == "unsafe_hardware_profile"
+    assert unsupported_version.status_code == 422
+    assert unsupported_version.json()["code"] == "request_validation_failed"
 
 
-def test_profile_persists_and_preflight_reports_live_blockers(app_client: TestClient) -> None:
+def test_profile_persists_and_preflight_reports_live_status(app_client: TestClient) -> None:
     created = app_client.post("/api/v1/hardware/profiles", json=_payload())
     assert created.status_code == 201
     profile = created.json()
@@ -54,12 +54,13 @@ def test_profile_persists_and_preflight_reports_live_blockers(app_client: TestCl
 
     preflight = app_client.get(f"/api/v1/hardware/profiles/{profile['id']}/preflight")
     assert preflight.status_code == 200
-    assert preflight.json()["hardware_writes_enabled"] is False
+    assert preflight.json()["hardware_writes_enabled"] is True
     assert preflight.json()["resolved_ports"] == {
         "leader": "/dev/ttyACM0",
         "follower": "/dev/ttyACM1",
     }
-    assert preflight.json()["warnings"]
+    assert isinstance(preflight.json()["blockers"], list)
+    assert isinstance(preflight.json()["warnings"], list)
 
 
 def test_serial_discovery_is_read_only_and_structured(app_client: TestClient) -> None:

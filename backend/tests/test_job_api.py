@@ -3,9 +3,19 @@ from __future__ import annotations
 import time
 from pathlib import Path
 
+import pytest
 from fastapi.testclient import TestClient
 
+from armcanvas.domain.jobs import ResourceBusyError
+
 TERMINAL = {"succeeded", "failed", "cancelled", "interrupted"}
+
+
+def _create_mock(client: TestClient, *, title: str = "测试完整流程", step_delay_ms: int = 25):
+    return client.app.state.coordinator.create_mock_job(
+        title=title,
+        step_delay_ms=step_delay_ms,
+    )
 
 
 def _wait_for_terminal(client: TestClient, job_id: str, timeout_s: float = 5) -> dict[str, object]:
@@ -19,16 +29,10 @@ def _wait_for_terminal(client: TestClient, job_id: str, timeout_s: float = 5) ->
 
 
 def test_mock_job_persists_events_logs_and_releases_lock(app_client: TestClient) -> None:
-    created = app_client.post(
-        "/api/v1/jobs/mock",
-        json={"title": "测试完整流程", "step_delay_ms": 25},
-    )
-    assert created.status_code == 201
-    job = created.json()
+    job = _create_mock(app_client)
 
-    competing = app_client.post("/api/v1/jobs/mock", json={"step_delay_ms": 25})
-    assert competing.status_code == 409
-    assert competing.json()["code"] == "resource_busy"
+    with pytest.raises(ResourceBusyError):
+        _create_mock(app_client)
 
     finished = _wait_for_terminal(app_client, job["id"])
     assert finished["state"] == "succeeded"
@@ -39,13 +43,12 @@ def test_mock_job_persists_events_logs_and_releases_lock(app_client: TestClient)
     assert any(event["payload"].get("step") == "train" for event in events)
     assert Path(finished["log_path"]).read_text(encoding="utf-8").count("\n") == len(events)
 
-    next_job = app_client.post("/api/v1/jobs/mock", json={"step_delay_ms": 25})
-    assert next_job.status_code == 201
-    _wait_for_terminal(app_client, next_job.json()["id"])
+    next_job = _create_mock(app_client)
+    _wait_for_terminal(app_client, next_job["id"])
 
 
 def test_mock_job_can_be_cancelled(app_client: TestClient) -> None:
-    created = app_client.post("/api/v1/jobs/mock", json={"step_delay_ms": 150}).json()
+    created = _create_mock(app_client, step_delay_ms=150)
     response = app_client.post(f"/api/v1/jobs/{created['id']}/cancel")
 
     assert response.status_code == 200
@@ -56,7 +59,7 @@ def test_mock_job_can_be_cancelled(app_client: TestClient) -> None:
 
 
 def test_websocket_stream_supports_sequence_reconnect(app_client: TestClient) -> None:
-    job = app_client.post("/api/v1/jobs/mock", json={"step_delay_ms": 50}).json()
+    job = _create_mock(app_client, step_delay_ms=50)
     with app_client.websocket_connect(f"/api/v1/jobs/{job['id']}/stream?after=0") as socket:
         first = socket.receive_json()
         assert first["type"] in {"events", "snapshot"}

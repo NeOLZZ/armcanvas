@@ -21,7 +21,7 @@ from armcanvas.domain.capture import (
 from armcanvas.domain.hardware import HardwareProfileNotFoundError, UnsafeHardwareProfileError
 from armcanvas.domain.jobs import JobNotFoundError, ResourceBusyError
 from armcanvas.domain.training import (
-    EvaluationNotFoundError,
+    InferenceNotFoundError,
     ModelNotFoundError,
     TrainingRecipeNotFoundError,
     UnsafeTrainingConfigurationError,
@@ -130,7 +130,7 @@ def install_error_handlers(app: FastAPI) -> None:
                 "hardware_writes_disabled",
                 str(exc),
                 suggested_actions=(
-                    "确认已理解真实硬件风险后，使用 ARMCANVAS_HARDWARE_WRITES_ENABLED=true 启动后端",
+                    "请通过 ./scripts/start.sh 启动完整真机服务，并在具体操作页重新确认安全条件",
                 ),
             ),
         )
@@ -258,11 +258,11 @@ def install_error_handlers(app: FastAPI) -> None:
             ApiProblem(404, "model_not_found", "没有找到这个本地模型", {"id": str(exc)}),
         )
 
-    @app.exception_handler(EvaluationNotFoundError)
-    async def evaluation_not_found_handler(request: Request, exc: EvaluationNotFoundError) -> JSONResponse:
+    @app.exception_handler(InferenceNotFoundError)
+    async def inference_not_found_handler(request: Request, exc: InferenceNotFoundError) -> JSONResponse:
         return _response(
             request,
-            ApiProblem(404, "evaluation_not_found", "没有找到这个评估记录", {"id": str(exc)}),
+            ApiProblem(404, "inference_not_found", "没有找到这个推理记录", {"id": str(exc)}),
         )
 
     @app.exception_handler(UnsafeTrainingConfigurationError)

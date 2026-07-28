@@ -1,14 +1,12 @@
 import {
   AlertTriangle,
   ArrowRight,
+  Bot,
   Check,
   CheckCircle2,
   ChevronRight,
   Circle,
   Clock3,
-  Cpu,
-  FlaskConical,
-  Play,
   ShieldCheck,
   Sparkles,
   TerminalSquare,
@@ -16,7 +14,7 @@ import {
 import { useNavigate } from "react-router-dom";
 
 import { type Job } from "../api/client";
-import { useCreateMockJob, useDashboard, useSystemChecks } from "../api/queries";
+import { useDashboard, useSystemChecks, useSystemInfo } from "../api/queries";
 import { ErrorPanel, LoadingPanel } from "../components/Feedback";
 import { RobotIllustration } from "../components/RobotIllustration";
 import { StatusPill } from "../components/StatusPill";
@@ -40,14 +38,9 @@ export function DashboardPage() {
   const navigate = useNavigate();
   const dashboard = useDashboard();
   const checks = useSystemChecks();
-  const createMock = useCreateMockJob();
+  const systemInfo = useSystemInfo();
 
   const checkCounts = checks.data ? countChecks(checks.data.checks) : undefined;
-  const runMock = () => {
-    createMock.mutate(undefined, {
-      onSuccess: (job) => navigate(`/tasks?job=${job.id}`),
-    });
-  };
 
   return (
     <div className="dashboard-page page-stack">
@@ -60,12 +53,11 @@ export function DashboardPage() {
             <button className="button button-primary" onClick={() => navigate("/setup/environment")}>
               开始环境体检 <ArrowRight size={17} />
             </button>
-            <button className="button button-ghost" onClick={runMock} disabled={createMock.isPending}>
-              <Play size={16} fill="currentColor" />
-              {createMock.isPending ? "正在创建…" : "启动安全演示"}
+            <button className="button button-ghost" onClick={() => navigate("/setup/hardware")}>
+              <Bot size={16} /> 配置真实硬件
             </button>
           </div>
-          <div className={`safe-note ${dashboard.data?.safe_mode === false ? "hardware-active" : ""}`}><ShieldCheck size={16} /> {dashboard.data?.safe_mode === false ? "真实硬件模式已启用；每次动作仍需单独确认" : "当前为只读 / Mock 模式，不会移动真实机械臂"}</div>
+          <div className={`safe-note ${systemInfo.data?.hardware_writes_enabled ? "hardware-active" : ""}`}><ShieldCheck size={16} /> {systemInfo.data?.hardware_writes_enabled ? "真实硬件能力已启用；每次动作仍需在网页单独确认" : "硬件写入已停用，请通过 ./scripts/start.sh 启动完整服务"}</div>
         </div>
         <RobotIllustration />
       </section>
@@ -97,7 +89,8 @@ export function DashboardPage() {
                     training: "/training",
                     diagnostics: "/settings",
                   };
-                  if (routes[stage.key]) navigate(routes[stage.key]);
+                  const route = routes[stage.key];
+                  if (route) navigate(route);
                 }}
               >
                 <span className="path-number">
@@ -149,17 +142,16 @@ export function DashboardPage() {
 
         <section className="card quick-start-card">
           <div className="card-heading">
-            <div><span className="section-kicker">无硬件也能体验</span><h2>Mock Robot 演示</h2></div>
-            <span className="mock-badge"><FlaskConical size={14} /> 安全</span>
+            <div><span className="section-kicker">真实硬件入口</span><h2>连接你的 SO-101</h2></div>
+            <span className="capability-badge"><ShieldCheck size={14} /> 网页安全确认</span>
           </div>
-          <p>用模拟 SO-101 走完校准、遥操作、采集、训练和评估，提前了解完整流程。</p>
-          <div className="mock-features">
-            <span><Clock3 size={16} /> 约 6 秒</span>
-            <span><Cpu size={16} /> 不占用硬件</span>
+          <p>确认 SO-101 Pro 的 Leader 5V / Follower 12V 供电，再绑定两条机械臂串口。保存配置不会立即移动机械臂。</p>
+          <div className="quick-features">
+            <span><Bot size={16} /> 双臂端口绑定</span>
+            <span><ShieldCheck size={16} /> 动作逐次确认</span>
           </div>
-          {createMock.error && <p className="inline-error">{createMock.error.message}</p>}
-          <button className="button button-dark button-full" onClick={runMock} disabled={createMock.isPending}>
-            <Play size={16} fill="currentColor" /> {createMock.isPending ? "正在启动…" : "启动安全演示"}
+          <button className="button button-dark button-full" onClick={() => navigate("/setup/hardware")}>
+            <Bot size={16} /> 开始配置真实硬件
           </button>
         </section>
       </div>
@@ -170,11 +162,11 @@ export function DashboardPage() {
           <button className="text-button" onClick={() => navigate("/tasks")}>任务中心 <ArrowRight size={15} /></button>
         </div>
         {!dashboard.data?.recent_jobs.length && (
-          <div className="empty-row"><Clock3 size={20} /><span><strong>还没有运行记录</strong><small>启动一次 Mock 演示后，进度和日志会显示在这里。</small></span></div>
+          <div className="empty-row"><Clock3 size={20} /><span><strong>还没有运行记录</strong><small>开始初始化、校准或采集后，进度和日志会显示在这里。</small></span></div>
         )}
         <div className="recent-jobs-list">
           {dashboard.data?.recent_jobs.map((job) => (
-            <RecentJob key={job.id} job={job} onOpen={() => navigate(job.kind === "so101_capture" ? `/capture/session?job=${job.id}` : job.kind === "policy_training" ? `/training/session?job=${job.id}` : job.kind === "policy_evaluation" ? `/evaluation/session?job=${job.id}` : `/tasks?job=${job.id}`)} />
+            <RecentJob key={job.id} job={job} onOpen={() => navigate(job.kind === "so101_capture" ? `/capture/session?job=${job.id}` : job.kind === "policy_training" ? `/training/session?job=${job.id}` : job.kind === "policy_inference" ? `/inference/session?job=${job.id}` : `/tasks?job=${job.id}`)} />
           ))}
         </div>
       </section>

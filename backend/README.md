@@ -1,7 +1,7 @@
 # ArmCanvas Backend
 
 ArmCanvas 的 Python 后端核心包。当前包含隔离保护、环境/平台/设备探针、持久化任务、
-SO-101 硬件流程、OpenCV/RealSense/Orbbec RGB 相机、数据闭环、训练、模型、评估与脱敏诊断包。Phase 2–6 能力待统一验收。
+SO-101 硬件流程、OpenCV/RealSense/Orbbec RGB 相机、数据闭环、训练、模型、推理与脱敏诊断包。Phase 2–6 能力待统一验收。
 
 面向用户的中文说明位于仓库根目录 `README.md`。
 

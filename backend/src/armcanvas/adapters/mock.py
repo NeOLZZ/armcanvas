@@ -26,7 +26,7 @@ class MockRobotAdapter:
         AdapterEvent("record", 75, "模拟采集 3 个 episode", {"episodes": 3}),
         AdapterEvent("review", 82, "模拟数据质检完成", {"accepted": 3, "rejected": 0}),
         AdapterEvent("train", 92, "模拟 ACT 训练完成", {"steps": 200}),
-        AdapterEvent("evaluate", 100, "模拟真机评估完成", {"success_rate": 1.0}),
+        AdapterEvent("infer", 100, "模拟模型推理完成", {"completed": True}),
     )
 
     def capabilities(self) -> dict[str, object]:

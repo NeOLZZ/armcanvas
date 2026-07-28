@@ -5,7 +5,7 @@ from fastapi import Request
 from armcanvas.cameras.preview import CameraPreviewService
 from armcanvas.datasets.index import DatasetIndex
 from armcanvas.datasets.inspection import DatasetInspectionService
-from armcanvas.evaluation.index import EvaluationIndex
+from armcanvas.inference.index import InferenceIndex
 from armcanvas.jobs.runner import JobCoordinator
 from armcanvas.persistence.camera_repository import CameraConfigRepository
 from armcanvas.persistence.capture_repository import CaptureRecipeRepository
@@ -56,8 +56,8 @@ def get_model_index(request: Request) -> ModelIndex:
     return request.app.state.model_index
 
 
-def get_evaluation_index(request: Request) -> EvaluationIndex:
-    return request.app.state.evaluation_index
+def get_inference_index(request: Request) -> InferenceIndex:
+    return request.app.state.inference_index
 
 
 def get_settings(request: Request) -> Settings:

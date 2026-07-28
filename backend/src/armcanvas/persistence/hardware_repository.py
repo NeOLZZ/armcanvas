@@ -86,13 +86,15 @@ class HardwareProfileRepository:
     def list(self) -> list[dict[str, object]]:
         with self.database.sessions() as session:
             profiles = session.scalars(
-                select(HardwareProfileModel).order_by(desc(HardwareProfileModel.updated_at))
+                select(HardwareProfileModel)
+                .where(HardwareProfileModel.kit_variant == "pro")
+                .order_by(desc(HardwareProfileModel.updated_at))
             ).all()
             return [self._to_dict(profile) for profile in profiles]
 
     def get(self, profile_id: str) -> dict[str, object]:
         with self.database.sessions() as session:
             profile = session.get(HardwareProfileModel, profile_id)
-            if profile is None:
+            if profile is None or profile.kit_variant != "pro":
                 raise HardwareProfileNotFoundError(profile_id)
             return self._to_dict(profile)

@@ -15,12 +15,19 @@ class ModelNotFoundError(LookupError):
     pass
 
 
-class EvaluationNotFoundError(LookupError):
+class InferenceNotFoundError(LookupError):
     pass
 
 
 class UnsafeTrainingConfigurationError(ValueError):
     pass
+
+
+def _module_available(name: str) -> bool:
+    try:
+        return importlib.util.find_spec(name) is not None
+    except (ImportError, ModuleNotFoundError):
+        return False
 
 
 @dataclass(frozen=True, slots=True)
@@ -36,7 +43,7 @@ class PolicyDefinition:
     beginner_recommended: bool = False
 
     def to_dict(self) -> dict[str, object]:
-        missing = [name for name in self.required_modules if importlib.util.find_spec(name) is None]
+        missing = [name for name in self.required_modules if not _module_available(name)]
         return {
             "type": self.type,
             "name": self.name,

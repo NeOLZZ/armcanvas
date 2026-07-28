@@ -9,9 +9,9 @@ import {
   CircleHelp,
   ClipboardCheck,
   Database,
-  FlaskConical,
   Home,
   Menu,
+  Play,
   Settings,
   Sparkles,
   Wifi,
@@ -41,7 +41,7 @@ const primaryNavigation: NavItem[] = [
   { label: "数据质检", icon: Database, href: "/datasets" },
   { label: "训练", icon: BarChart3, href: "/training" },
   { label: "模型", icon: Boxes, href: "/models" },
-  { label: "评估", icon: FlaskConical, href: "/evaluation" },
+  { label: "推理", icon: Play, href: "/inference" },
 ];
 
 const secondaryNavigation: NavItem[] = [
@@ -54,6 +54,7 @@ const titles: Record<string, { section: string; title: string }> = {
   "/setup/environment": { section: "初始设置", title: "环境体检" },
   "/setup/hardware": { section: "初始设置", title: "硬件与供电" },
   "/setup/calibration": { section: "初始设置", title: "舵机初始化与校准" },
+  "/setup/calibration/numeric": { section: "初始设置", title: "数值辅助校准" },
   "/setup/camera": { section: "初始设置", title: "相机与深度流" },
   "/operate": { section: "操作", title: "遥操作" },
   "/capture": { section: "数据", title: "采集配方" },
@@ -63,8 +64,8 @@ const titles: Record<string, { section: string; title: string }> = {
   "/training": { section: "模型", title: "训练配置" },
   "/training/session": { section: "模型", title: "训练会话" },
   "/models": { section: "模型", title: "模型资产" },
-  "/evaluation": { section: "评估", title: "真机评估" },
-  "/evaluation/session": { section: "评估", title: "评估会话" },
+  "/inference": { section: "推理", title: "模型推理" },
+  "/inference/session": { section: "推理", title: "推理会话" },
   "/tasks": { section: "工作台", title: "任务中心" },
   "/settings": { section: "工作台", title: "设置与诊断" },
 };
@@ -77,10 +78,7 @@ function Brand() {
         <span />
         <span />
       </span>
-      <span>
-        <strong>ArmCanvas</strong>
-        <small>机械臂学习工作台</small>
-      </span>
+      <strong>ArmCanvas</strong>
     </NavLink>
   );
 }
@@ -179,7 +177,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               {online ? <Wifi size={15} /> : <WifiOff size={15} />}
               <span>{online ? "后端已连接" : health.isPending ? "正在连接" : "后端未连接"}</span>
             </div>
-            <div className={`mode-pill ${info.data?.hardware_writes_enabled ? "hardware-mode" : ""}`}><Bot size={16} /> {info.data?.hardware_writes_enabled ? "真实硬件模式" : "只读 / Mock"}</div>
+            <div className={`mode-pill ${info.data?.hardware_writes_enabled ? "hardware-mode" : ""}`}><Bot size={16} /> {info.data?.hardware_writes_enabled ? "真实硬件" : "硬件写入已停用"}</div>
             <div className="avatar" aria-label="本地用户">本地</div>
           </div>
         </header>

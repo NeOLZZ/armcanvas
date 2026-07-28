@@ -1,4 +1,4 @@
-"""Record the SO-101 Standard or Pro power profile.
+"""Record the SO-101 Pro power profile.
 
 Revision ID: 20260722_0004
 Revises: 20260722_0003
@@ -17,7 +17,7 @@ depends_on: str | Sequence[str] | None = None
 
 def upgrade() -> None:
     # Profiles created before this migration always stored a 12V follower, so
-    # they represent the Pro wiring profile. New profiles default to Standard.
+    # they represent the supported Pro wiring profile.
     op.add_column(
         "hardware_profiles",
         sa.Column("kit_variant", sa.String(length=16), nullable=False, server_default="pro"),

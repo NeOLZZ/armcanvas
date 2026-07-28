@@ -5,6 +5,7 @@ import { DashboardPage } from "./pages/DashboardPage";
 import { EnvironmentPage } from "./pages/EnvironmentPage";
 import { HardwareSetupPage } from "./pages/HardwareSetupPage";
 import { CalibrationPage } from "./pages/CalibrationPage";
+import { NumericCalibrationPage } from "./pages/NumericCalibrationPage";
 import { CameraSetupPage } from "./pages/CameraSetupPage";
 import { CapturePage } from "./pages/CapturePage";
 import { CaptureSessionPage } from "./pages/CaptureSessionPage";
@@ -14,8 +15,8 @@ import { ReplaySessionPage } from "./pages/ReplaySessionPage";
 import { TrainingPage } from "./pages/TrainingPage";
 import { TrainingSessionPage } from "./pages/TrainingSessionPage";
 import { ModelsPage } from "./pages/ModelsPage";
-import { EvaluationPage } from "./pages/EvaluationPage";
-import { EvaluationSessionPage } from "./pages/EvaluationSessionPage";
+import { InferencePage } from "./pages/InferencePage";
+import { InferenceSessionPage } from "./pages/InferenceSessionPage";
 import { TeleoperationPage } from "./pages/TeleoperationPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { TasksPage } from "./pages/TasksPage";
@@ -30,6 +31,7 @@ export default function App() {
         <Route path="/setup/environment" element={<EnvironmentPage />} />
         <Route path="/setup/hardware" element={<HardwareSetupPage />} />
         <Route path="/setup/calibration" element={<CalibrationPage />} />
+        <Route path="/setup/calibration/numeric" element={<NumericCalibrationPage />} />
         <Route path="/setup/camera" element={<CameraSetupPage />} />
         <Route path="/operate" element={<TeleoperationPage />} />
         <Route path="/capture" element={<CapturePage />} />
@@ -40,8 +42,8 @@ export default function App() {
         <Route path="/training" element={<TrainingPage />} />
         <Route path="/training/session" element={<TrainingSessionPage />} />
         <Route path="/models" element={<ModelsPage />} />
-        <Route path="/evaluation" element={<EvaluationPage />} />
-        <Route path="/evaluation/session" element={<EvaluationSessionPage />} />
+        <Route path="/inference" element={<InferencePage />} />
+        <Route path="/inference/session" element={<InferenceSessionPage />} />
         <Route path="/tasks" element={<TasksPage />} />
         <Route path="/settings" element={<SettingsPage />} />
         <Route path="*" element={<NotFoundPage />} />

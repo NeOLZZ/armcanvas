@@ -7,7 +7,7 @@ CONFIRMATION="${2:-}"
 
 if [[ "$CONFIRMATION" != "--confirm-real-hardware" ]]; then
   echo "已拒绝启动真实硬件模式。" >&2
-  echo "请先断电检查 Standard（双臂 5V）或 Pro（Leader 5V、Follower 12V）供电，清空工作区并准备物理断电。" >&2
+  echo "请先断电检查 SO-101 Pro 供电（Leader 5V、Follower 12V），清空工作区并准备物理断电。" >&2
   echo "确认后运行：./scripts/dev_hardware.sh $ENV_NAME --confirm-real-hardware" >&2
   exit 2
 fi

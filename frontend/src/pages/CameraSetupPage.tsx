@@ -72,7 +72,7 @@ export function CameraSetupPage() {
       {discovery.isPending && <LoadingPanel message="正在枚举 V4L2 与 RealSense 设备" />}
       {discovery.error && <ErrorPanel error={discovery.error} retry={() => void discovery.refetch()} />}
       <section className="card camera-config-card">
-        <div className="card-heading"><div><span className="section-kicker">新相机</span><h2>选择采集后端</h2></div><span className="mock-badge"><Video size={14} /> 按能力启用</span></div>
+        <div className="card-heading"><div><span className="section-kicker">新相机</span><h2>选择采集后端</h2></div><span className="capability-badge"><Video size={14} /> 按能力启用</span></div>
         <div className="camera-backend-grid">
           {discovery.data?.backends.map((item) => <button key={item.id} className={`camera-backend${backend === item.id ? " selected" : ""}`} onClick={() => selectBackend(item.id)}><strong>{item.title}</strong><small>{item.supports_depth ? "彩色 + 深度" : item.recording_support === "rgb_only" ? "仅 RGB" : "彩色"}</small><em>{item.dependency_available ? "依赖可用" : "缺少依赖"}</em></button>)}
         </div>

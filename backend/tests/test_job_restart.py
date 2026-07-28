@@ -30,5 +30,8 @@ def test_backend_restart_marks_active_jobs_interrupted_and_releases_locks(
     with TestClient(second_app) as client:
         recovered = client.get(f"/api/v1/jobs/{queued['id']}")
         assert recovered.json()["state"] == "interrupted"
-        created = client.post("/api/v1/jobs/mock", json={"step_delay_ms": 25})
-        assert created.status_code == 201
+        created = second_app.state.coordinator.create_mock_job(
+            title="重启后的内部测试任务",
+            step_delay_ms=25,
+        )
+        assert created["kind"] == "mock_full_workflow"

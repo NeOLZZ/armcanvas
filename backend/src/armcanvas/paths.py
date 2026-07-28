@@ -26,8 +26,8 @@ class AppPaths:
         return self.data / "models"
 
     @property
-    def evaluations(self) -> Path:
-        return self.data / "evaluations"
+    def inferences(self) -> Path:
+        return self.data / "inferences"
 
     @property
     def diagnostics(self) -> Path:
@@ -51,7 +51,7 @@ class AppPaths:
             self.datasets,
             self.capture_specs,
             self.models,
-            self.evaluations,
+            self.inferences,
             self.diagnostics,
         ):
             path.mkdir(parents=True, exist_ok=True)

@@ -2,11 +2,11 @@ import {
   Activity,
   AlertTriangle,
   ArrowLeft,
+  Bot,
   Check,
   Circle,
   Clock3,
   ListRestart,
-  Play,
   RefreshCw,
   StopCircle,
   TerminalSquare,
@@ -14,7 +14,7 @@ import {
 import { useEffect, useMemo } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
-import { useCancelJob, useCreateMockJob, useJob, useJobEvents, useJobs, useJobStream, useSendJobInput } from "../api/queries";
+import { useCancelJob, useJob, useJobEvents, useJobs, useJobStream, useSendJobInput } from "../api/queries";
 import { ErrorPanel, LoadingPanel } from "../components/Feedback";
 import { StatusPill } from "../components/StatusPill";
 import { formatTime, terminalStates } from "../lib/format";
@@ -28,7 +28,6 @@ export function TasksPage() {
   const job = useJob(selectedId);
   const events = useJobEvents(selectedId);
   const cancel = useCancelJob();
-  const create = useCreateMockJob();
   const sendInput = useSendJobInput();
   useJobStream(selectedId);
 
@@ -53,12 +52,6 @@ export function TasksPage() {
   }, [events.data]);
   const canRecalibrate = String(latestPrompt?.payload.raw ?? "").toLowerCase().includes("provided calibration file");
 
-  const startMock = () => {
-    create.mutate(undefined, {
-      onSuccess: (created) => setSearchParams({ job: created.id }),
-    });
-  };
-
   return (
     <div className="tasks-page page-stack">
       <section className="page-hero compact-hero tasks-hero">
@@ -67,19 +60,18 @@ export function TasksPage() {
           <h1>任务中心</h1>
           <p>查看所有长任务的进度、结构化事件和最终状态。浏览器断线后会从上次事件序号继续。</p>
         </div>
-        <button className="button button-primary" onClick={startMock} disabled={create.isPending}>
-          <Play size={16} fill="currentColor" /> {create.isPending ? "正在创建…" : "新建 Mock 演示"}
+        <button className="button button-primary" onClick={() => navigate("/setup/hardware")}>
+          <Bot size={16} /> 配置真实硬件
         </button>
       </section>
 
-      {create.error && <ErrorPanel error={create.error} />}
       <div className="tasks-layout">
         <aside className="job-list card">
           <div className="job-list-head"><div><span className="section-kicker">全部运行</span><h2>任务记录</h2></div><button className="icon-button" onClick={() => void jobs.refetch()} aria-label="刷新任务"><RefreshCw size={17} /></button></div>
           {jobs.isPending && <div className="inline-loading"><span className="mini-spinner" /> 正在读取任务…</div>}
           {jobs.error && <ErrorPanel error={jobs.error} retry={() => void jobs.refetch()} />}
           {!jobs.isPending && !jobs.data?.items.length && (
-            <div className="empty-jobs"><ListRestart size={28} /><strong>还没有任务</strong><p>先运行一次 Mock 演示，体验进度和重连。</p></div>
+            <div className="empty-jobs"><ListRestart size={28} /><strong>还没有任务</strong><p>完成硬件配置后，可从初始化、校准或采集页面启动任务。</p></div>
           )}
           <div className="job-items">
             {jobs.data?.items.map((item) => (
@@ -104,8 +96,8 @@ export function TasksPage() {
           {job.data && (
             <>
               <div className="job-detail-head">
-                <div><span className="section-kicker">{job.data.kind === "mock_full_workflow" ? "Mock Robot" : job.data.kind}</span><h2>{job.data.title}</h2><p>{formatTime(job.data.created_at)} 创建 · 事件 #{job.data.last_event_sequence}</p></div>
-                <div className="job-head-actions"><StatusPill kind="job" value={job.data.state} />{job.data.kind === "so101_capture" && canCancel && <button className="button button-secondary" onClick={() => navigate(`/capture/session?job=${job.data!.id}`)}>打开采集控制页</button>}{canCancel && <button className="button button-danger" onClick={() => cancel.mutate(job.data!.id)} disabled={cancel.isPending}><StopCircle size={16} /> {job.data.kind === "so101_capture" ? "紧急中断" : "安全停止"}</button>}{terminalStates.has(job.data.state) && job.data.parameters.hardware_access && <button className="button button-secondary" onClick={() => navigate(job.data!.kind === "so101_capture" ? `/datasets?dataset=${String(job.data!.parameters.dataset_id)}` : job.data!.kind === "so101_teleoperate" ? `/operate?profile=${String(job.data!.parameters.profile_id)}` : `/setup/calibration?profile=${String(job.data!.parameters.profile_id)}`)}><ArrowLeft size={15} /> {job.data.kind === "so101_capture" ? "查看数据集" : job.data.kind === "so101_teleoperate" ? "返回遥操作" : "返回校准流程"}</button>}</div>
+                <div><span className="section-kicker">{job.data.kind}</span><h2>{job.data.title}</h2><p>{formatTime(job.data.created_at)} 创建 · 事件 #{job.data.last_event_sequence}</p></div>
+                <div className="job-head-actions"><StatusPill kind="job" value={job.data.state} />{job.data.kind === "so101_capture" && canCancel && <button className="button button-secondary" onClick={() => navigate(`/capture/session?job=${job.data!.id}`)}>打开采集控制页</button>}{job.data.kind === "so101_numeric_calibrate" && canCancel && <button className="button button-secondary" onClick={() => navigate(`/setup/calibration/numeric?job=${job.data!.id}&profile=${String(job.data!.parameters.profile_id)}&role=${String(job.data!.parameters.role)}`)}>打开数值校准页</button>}{canCancel && <button className="button button-danger" onClick={() => cancel.mutate(job.data!.id)} disabled={cancel.isPending}><StopCircle size={16} /> {job.data.kind === "so101_capture" ? "紧急中断" : "安全停止"}</button>}{terminalStates.has(job.data.state) && Boolean(job.data.parameters.hardware_access) && <button className="button button-secondary" onClick={() => navigate(job.data!.kind === "so101_capture" ? `/datasets?dataset=${String(job.data!.parameters.dataset_id)}` : job.data!.kind === "so101_teleoperate" ? `/operate?profile=${String(job.data!.parameters.profile_id)}` : `/setup/calibration?profile=${String(job.data!.parameters.profile_id)}`)}><ArrowLeft size={15} /> {job.data.kind === "so101_capture" ? "查看数据集" : job.data.kind === "so101_teleoperate" ? "返回遥操作" : "返回校准流程"}</button>}</div>
               </div>
               <div className="job-progress-panel">
                 <div className="job-progress-copy"><strong>{job.data.progress}%</strong><span>{progressLabel}</span></div>
