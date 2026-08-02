@@ -533,6 +533,7 @@ class JobCoordinator:
         progress = min(95, 5 + int(saved / target * 90))
         messages = {
             "connecting": "正在连接双臂和相机",
+            "waiting_to_record": f"遥操作已就绪，按空格开始第 {payload.get('episode')} 个 episode",
             "countdown": f"第 {payload.get('episode')} 个 episode 将在 {payload.get('remaining')} 秒后开始",
             "recording": f"正在录制第 {payload.get('episode')} 个 episode",
             "saving": f"正在保存第 {payload.get('episode')} 个 episode",
@@ -549,7 +550,16 @@ class JobCoordinator:
         if event == "episode_saved":
             progress = min(95, 5 + int(saved / target * 90))
         state = "finalizing" if event in {"finalized", "uploading", "uploaded"} else str(snapshot["state"])
-        if event in {"recording", "countdown", "resetting", "saving", "episode_saved", "episode_discarded"}:
+        running_events = {
+            "waiting_to_record",
+            "recording",
+            "countdown",
+            "resetting",
+            "saving",
+            "episode_saved",
+            "episode_discarded",
+        }
+        if event in running_events:
             state = "running"
         self.repository.transition(
             job_id,
@@ -1329,6 +1339,7 @@ class JobCoordinator:
         allowed = {
             "continue": "",
             "recalibrate": "c",
+            "begin_episode": "begin_episode",
             "finish_episode": "finish_episode",
             "discard_episode": "discard_episode",
             "stop_session": "stop_session",
@@ -1343,7 +1354,7 @@ class JobCoordinator:
         is_capture = snapshot["kind"] == "so101_capture"
         is_replay = snapshot["kind"] == "so101_replay"
         is_inference = snapshot["kind"] == "policy_inference"
-        capture_actions = {"finish_episode", "discard_episode", "stop_session"}
+        capture_actions = {"begin_episode", "finish_episode", "discard_episode", "stop_session"}
         replay_actions = {"begin_replay", "stop_replay"}
         inference_actions = {"begin_inference", "stop_inference"}
         if is_capture and action not in capture_actions:

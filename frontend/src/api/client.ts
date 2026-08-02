@@ -129,6 +129,7 @@ export const api = {
     action:
       | "continue"
       | "recalibrate"
+      | "begin_episode"
       | "finish_episode"
       | "discard_episode"
       | "stop_session"
@@ -149,6 +150,11 @@ export const api = {
       method: "POST",
       body: JSON.stringify(profile),
     }),
+  renameHardwareProfile: (profileId: string, name: string) =>
+    request<HardwareProfile>(`/hardware/profiles/${profileId}/rename`, {
+      method: "POST",
+      body: JSON.stringify({ name }),
+    }),
   hardwarePreflight: (profileId: string) =>
     request<HardwarePreflight>(`/hardware/profiles/${profileId}/preflight`),
   hardwareProgress: (profileId: string) =>
@@ -157,21 +163,6 @@ export const api = {
     request<Job>("/hardware/jobs/setup-motors", {
       method: "POST",
       body: JSON.stringify({ profile_id: profileId, role, confirm_safety: confirmSafety }),
-    }),
-  startCalibration: (
-    profileId: string,
-    role: "leader" | "follower",
-    confirmSafety: boolean,
-    confirmMotorsInitialized = false,
-  ) =>
-    request<Job>("/hardware/jobs/calibrate", {
-      method: "POST",
-      body: JSON.stringify({
-        profile_id: profileId,
-        role,
-        confirm_safety: confirmSafety,
-        confirm_motors_initialized: confirmMotorsInitialized,
-      }),
     }),
   startNumericCalibration: (
     profileId: string,

@@ -17,6 +17,7 @@ from armcanvas.adapters.so101 import (
     resolve_profile_ports,
 )
 from armcanvas.api.dependencies import (
+    get_calibration_store,
     get_camera_preview,
     get_camera_repository,
     get_capture_repository,
@@ -61,6 +62,7 @@ from armcanvas.api.schemas import (
     HardwareProfileCreate,
     HardwareProfileListResponse,
     HardwareProfileRead,
+    HardwareProfileRename,
     HardwareProgressResponse,
     HealthResponse,
     HuggingFaceStatusResponse,
@@ -102,6 +104,7 @@ from armcanvas.domain.capture import (
     validate_capture_recipe,
 )
 from armcanvas.domain.training import UnsafeTrainingConfigurationError, policy_catalog
+from armcanvas.hardware.calibration_store import ArmRole, CalibrationFile, CalibrationStore
 from armcanvas.inference.index import InferenceIndex
 from armcanvas.jobs.runner import JobCoordinator
 from armcanvas.paths import AppPaths
@@ -130,6 +133,7 @@ RepositoryDependency = Annotated[JobRepository, Depends(get_repository)]
 CoordinatorDependency = Annotated[JobCoordinator, Depends(get_coordinator)]
 SettingsDependency = Annotated[Settings, Depends(get_settings)]
 HardwareRepositoryDependency = Annotated[HardwareProfileRepository, Depends(get_hardware_repository)]
+CalibrationStoreDependency = Annotated[CalibrationStore, Depends(get_calibration_store)]
 CameraRepositoryDependency = Annotated[CameraConfigRepository, Depends(get_camera_repository)]
 CameraPreviewDependency = Annotated[CameraPreviewService, Depends(get_camera_preview)]
 CaptureRepositoryDependency = Annotated[CaptureRecipeRepository, Depends(get_capture_repository)]
@@ -368,7 +372,7 @@ async def discover_serial_devices() -> dict[str, object]:
     tags=["硬件设置"],
 )
 async def list_hardware_profiles(repository: HardwareRepositoryDependency) -> dict[str, object]:
-    profiles = await asyncio.to_thread(repository.list)
+    profiles = await asyncio.to_thread(repository.list_canonical)
     return {"items": profiles}
 
 
@@ -383,6 +387,19 @@ async def create_hardware_profile(
     repository: HardwareRepositoryDependency,
 ) -> dict[str, object]:
     return await asyncio.to_thread(repository.create, **payload.model_dump())
+
+
+@router.post(
+    "/hardware/profiles/{profile_id}/rename",
+    response_model=HardwareProfileRead,
+    tags=["硬件设置"],
+)
+async def rename_hardware_profile(
+    profile_id: str,
+    payload: HardwareProfileRename,
+    repository: HardwareRepositoryDependency,
+) -> dict[str, object]:
+    return await asyncio.to_thread(repository.rename, profile_id, payload.name)
 
 
 @router.get(
@@ -439,10 +456,28 @@ async def hardware_progress(
     profile_id: str,
     hardware_repository: HardwareRepositoryDependency,
     jobs_repository: RepositoryDependency,
+    calibration_store: CalibrationStoreDependency,
 ) -> dict[str, object]:
-    await asyncio.to_thread(hardware_repository.get, profile_id)
+    profile = await asyncio.to_thread(hardware_repository.get, profile_id)
+    equivalent_profiles = await asyncio.to_thread(
+        hardware_repository.equivalent_profiles, profile_id
+    )
+    equivalent_ids = {str(item["id"]) for item in equivalent_profiles}
     jobs = await asyncio.to_thread(jobs_repository.list_jobs, limit=200)
-    profile_jobs = [job for job in jobs if job["parameters"].get("profile_id") == profile_id]
+    profile_jobs = [
+        job
+        for job in jobs
+        if str(job["parameters"].get("profile_id")) in equivalent_ids
+    ]
+    calibration_files = {
+        role: await asyncio.to_thread(
+            calibration_store.inspect,
+            profile,
+            role,
+            equivalent_profiles,
+        )
+        for role in ("leader", "follower")
+    }
     checkpoints = []
     for operation, role in (
         ("setup_motors", "leader"),
@@ -464,12 +499,31 @@ async def hardware_progress(
             ),
             None,
         )
+        successful = next(
+            (
+                job
+                for job in profile_jobs
+                if job["kind"] in kinds
+                and job["parameters"].get("role") == role
+                and job["state"] == "succeeded"
+            ),
+            None,
+        )
+        calibration_file = calibration_files.get(role) if operation == "calibrate" else None
+        completed = bool(successful)
+        if operation == "calibrate":
+            completed = calibration_file is not None
+        elif operation == "setup_motors" and role is not None:
+            completed = completed or calibration_files.get(role) is not None
         checkpoints.append(
             {
                 "operation": operation,
                 "role": role,
-                "completed": bool(latest and latest["state"] == "succeeded"),
+                "completed": completed,
                 "latest_job": latest,
+                "calibration_file": (
+                    calibration_file.to_dict() if calibration_file is not None else None
+                ),
             }
         )
     return {"profile_id": profile_id, "checkpoints": checkpoints}
@@ -512,6 +566,24 @@ def _require_completed_checkpoint(
     if not completed:
         labels = {"setup_motors": "舵机 ID 初始化", "calibrate": "整臂校准"}
         raise HardwarePreflightError(f"{role.title()} 尚未完成{labels[operation]}")
+
+
+def _require_valid_calibration(
+    calibration_store: CalibrationStore,
+    hardware_repository: HardwareProfileRepository,
+    *,
+    profile: dict[str, object],
+    role: ArmRole,
+) -> CalibrationFile:
+    equivalent_profiles = hardware_repository.equivalent_profiles(str(profile["id"]))
+    calibration = calibration_store.inspect(
+        profile,
+        role,
+        equivalent_profiles,
+    )
+    if calibration is None:
+        raise HardwarePreflightError(f"{role.title()} 尚无有效校准文件")
+    return calibration
 
 
 def _require_calibration_prerequisite(
@@ -561,43 +633,6 @@ async def start_motor_setup(
 
 
 @router.post(
-    "/hardware/jobs/calibrate",
-    response_model=JobRead,
-    status_code=201,
-    tags=["校准"],
-)
-async def start_calibration(
-    payload: HardwareJobStart,
-    repository: HardwareRepositoryDependency,
-    coordinator: CoordinatorDependency,
-    jobs_repository: RepositoryDependency,
-    settings: SettingsDependency,
-) -> dict[str, object]:
-    if payload.role is None:
-        raise HardwarePreflightError("校准必须选择 Leader 或 Follower")
-    profile = await asyncio.to_thread(repository.get, payload.profile_id)
-    resolved_profile = await asyncio.to_thread(
-        _require_hardware_action,
-        settings=settings,
-        profile=profile,
-        confirmed=payload.confirm_safety,
-    )
-    await asyncio.to_thread(
-        _require_calibration_prerequisite,
-        jobs_repository,
-        profile_id=payload.profile_id,
-        role=payload.role,
-        confirm_motors_initialized=payload.confirm_motors_initialized,
-    )
-    return await asyncio.to_thread(
-        coordinator.create_hardware_job,
-        operation="calibrate",
-        profile=resolved_profile,
-        role=payload.role,
-    )
-
-
-@router.post(
     "/hardware/jobs/numeric-calibration",
     response_model=JobRead,
     status_code=201,
@@ -608,6 +643,7 @@ async def start_numeric_calibration(
     repository: HardwareRepositoryDependency,
     coordinator: CoordinatorDependency,
     jobs_repository: RepositoryDependency,
+    calibration_store: CalibrationStoreDependency,
     settings: SettingsDependency,
 ) -> dict[str, object]:
     if payload.role is None:
@@ -619,13 +655,23 @@ async def start_numeric_calibration(
         profile=profile,
         confirmed=payload.confirm_safety,
     )
-    await asyncio.to_thread(
-        _require_calibration_prerequisite,
-        jobs_repository,
-        profile_id=payload.profile_id,
-        role=payload.role,
-        confirm_motors_initialized=payload.confirm_motors_initialized,
+    equivalent_profiles = await asyncio.to_thread(
+        repository.equivalent_profiles, payload.profile_id
     )
+    existing_calibration = await asyncio.to_thread(
+        calibration_store.inspect,
+        profile,
+        payload.role,
+        equivalent_profiles,
+    )
+    if existing_calibration is None:
+        await asyncio.to_thread(
+            _require_calibration_prerequisite,
+            jobs_repository,
+            profile_id=payload.profile_id,
+            role=payload.role,
+            confirm_motors_initialized=payload.confirm_motors_initialized,
+        )
     return await asyncio.to_thread(
         coordinator.create_hardware_job,
         operation="numeric_calibrate",
@@ -644,7 +690,7 @@ async def start_teleoperation(
     payload: HardwareJobStart,
     repository: HardwareRepositoryDependency,
     coordinator: CoordinatorDependency,
-    jobs_repository: RepositoryDependency,
+    calibration_store: CalibrationStoreDependency,
     settings: SettingsDependency,
 ) -> dict[str, object]:
     profile = await asyncio.to_thread(repository.get, payload.profile_id)
@@ -656,10 +702,10 @@ async def start_teleoperation(
     )
     for role in ("leader", "follower"):
         await asyncio.to_thread(
-            _require_completed_checkpoint,
-            jobs_repository,
-            profile_id=payload.profile_id,
-            operation="calibrate",
+            _require_valid_calibration,
+            calibration_store,
+            repository,
+            profile=profile,
             role=role,
         )
     return await asyncio.to_thread(
@@ -721,9 +767,21 @@ async def get_numeric_calibration_live(
 )
 async def list_camera_configs(
     repository: CameraRepositoryDependency,
+    hardware_repository: HardwareRepositoryDependency,
     profile_id: str | None = None,
 ) -> dict[str, object]:
-    items = await asyncio.to_thread(repository.list, profile_id)
+    if profile_id is None:
+        items = await asyncio.to_thread(repository.list)
+    else:
+        equivalents = await asyncio.to_thread(
+            hardware_repository.equivalent_profiles, profile_id
+        )
+        equivalent_ids = {str(item["id"]) for item in equivalents}
+        items = [
+            item
+            for item in await asyncio.to_thread(repository.list)
+            if str(item["profile_id"]) in equivalent_ids
+        ]
     return {"items": items}
 
 
@@ -782,9 +840,21 @@ async def preview_camera(
 )
 async def list_capture_recipes(
     repository: CaptureRepositoryDependency,
+    hardware_repository: HardwareRepositoryDependency,
     profile_id: str | None = None,
 ) -> dict[str, object]:
-    return {"items": await asyncio.to_thread(repository.list, profile_id)}
+    if profile_id is None:
+        return {"items": await asyncio.to_thread(repository.list)}
+    equivalents = await asyncio.to_thread(
+        hardware_repository.equivalent_profiles, profile_id
+    )
+    equivalent_ids = {str(item["id"]) for item in equivalents}
+    items = [
+        item
+        for item in await asyncio.to_thread(repository.list)
+        if str(item["profile_id"]) in equivalent_ids
+    ]
+    return {"items": items}
 
 
 @router.post(
@@ -796,10 +866,18 @@ async def list_capture_recipes(
 async def create_capture_recipe(
     payload: CaptureRecipeCreate,
     repository: CaptureRepositoryDependency,
+    hardware_repository: HardwareRepositoryDependency,
 ) -> dict[str, object]:
     values = payload.model_dump()
     validate_capture_recipe(values)
-    return await asyncio.to_thread(repository.create, **values)
+    equivalents = await asyncio.to_thread(
+        hardware_repository.equivalent_profiles, payload.profile_id
+    )
+    return await asyncio.to_thread(
+        repository.create,
+        equivalent_profile_ids={str(item["id"]) for item in equivalents},
+        **values,
+    )
 
 
 @router.get(
@@ -1015,11 +1093,14 @@ def _replay_preflight_report(
     dataset_id: str,
     profile_id: str,
     inspection: DatasetInspectionService,
-    jobs: JobRepository,
+    profile: dict[str, object],
+    equivalent_profiles: list[dict[str, object]],
+    calibration_store: CalibrationStore,
 ) -> dict[str, object]:
     report = inspection.schema_report(dataset_id)
     checks = list(report["checks"])
-    profile_matches = report["profile_id"] == profile_id
+    equivalent_ids = {str(item["id"]) for item in equivalent_profiles}
+    profile_matches = str(report["profile_id"]) in equivalent_ids
     checks.append(
         {
             "code": "profile.match",
@@ -1028,21 +1109,18 @@ def _replay_preflight_report(
             "summary": "与采集时硬件配置一致" if profile_matches else "所选配置不是采集时使用的配置",
         }
     )
-    all_jobs = jobs.list_jobs(limit=200)
     for role in ("leader", "follower"):
-        completed = any(
-            job["kind"] in {"so101_calibrate", "so101_numeric_calibrate"}
-            and job["state"] == "succeeded"
-            and job["parameters"].get("profile_id") == profile_id
-            and job["parameters"].get("role") == role
-            for job in all_jobs
+        completed = calibration_store.inspect(
+            profile,
+            role,
+            equivalent_profiles,
         )
         checks.append(
             {
                 "code": f"calibration.{role}",
                 "title": f"{role.title()} 校准记录",
-                "passed": completed,
-                "summary": "校准记录存在" if completed else "尚无成功校准记录",
+                "passed": completed is not None,
+                "summary": "有效校准文件存在" if completed else "尚无有效校准文件",
             }
         )
     report["checks"] = checks
@@ -1060,15 +1138,20 @@ async def replay_preflight(
     profile_id: str,
     inspection: DatasetInspectionDependency,
     hardware: HardwareRepositoryDependency,
-    jobs: RepositoryDependency,
+    calibration_store: CalibrationStoreDependency,
 ) -> dict[str, object]:
-    await asyncio.to_thread(hardware.get, profile_id)
+    profile = await asyncio.to_thread(hardware.get, profile_id)
+    equivalent_profiles = await asyncio.to_thread(
+        hardware.equivalent_profiles, profile_id
+    )
     return await asyncio.to_thread(
         _replay_preflight_report,
         dataset_id=dataset_id,
         profile_id=profile_id,
         inspection=inspection,
-        jobs=jobs,
+        profile=profile,
+        equivalent_profiles=equivalent_profiles,
+        calibration_store=calibration_store,
     )
 
 
@@ -1083,7 +1166,7 @@ async def start_replay(
     index: DatasetIndexDependency,
     inspection: DatasetInspectionDependency,
     hardware: HardwareRepositoryDependency,
-    jobs: RepositoryDependency,
+    calibration_store: CalibrationStoreDependency,
     coordinator: CoordinatorDependency,
     settings: SettingsDependency,
 ) -> dict[str, object]:
@@ -1099,16 +1182,21 @@ async def start_replay(
         raise UnsafeCaptureConfigurationError("回放 episode 编号超出范围")
     if episode["label"] != "keep":
         raise UnsafeCaptureConfigurationError("只有明确标记为“保留”的 episode 才能真机回放")
+    profile = await asyncio.to_thread(hardware.get, payload.profile_id)
+    equivalent_profiles = await asyncio.to_thread(
+        hardware.equivalent_profiles, payload.profile_id
+    )
     report = await asyncio.to_thread(
         _replay_preflight_report,
         dataset_id=payload.dataset_id,
         profile_id=payload.profile_id,
         inspection=inspection,
-        jobs=jobs,
+        profile=profile,
+        equivalent_profiles=equivalent_profiles,
+        calibration_store=calibration_store,
     )
     if not report["compatible"]:
         raise UnsafeCaptureConfigurationError("schema、硬件来源或校准检查未通过，已阻止回放")
-    profile = await asyncio.to_thread(hardware.get, payload.profile_id)
     resolved_profile = await asyncio.to_thread(
         _require_hardware_action,
         settings=settings,
@@ -1365,7 +1453,9 @@ def _inference_preflight_report(
     models: ModelIndex,
     datasets: DatasetIndex,
     inspection: DatasetInspectionService,
-    jobs: JobRepository,
+    profile: dict[str, object],
+    equivalent_profiles: list[dict[str, object]],
+    calibration_store: CalibrationStore,
 ) -> dict[str, object]:
     model = models.get(model_id)
     source = datasets.get(str(model["dataset_id"]))
@@ -1394,7 +1484,8 @@ def _inference_preflight_report(
             "summary": "配置和权重文件存在" if checkpoint_ready else "检查点配置或权重不完整",
         }
     )
-    profile_matches = model["profile_id"] == profile_id
+    equivalent_ids = {str(item["id"]) for item in equivalent_profiles}
+    profile_matches = str(model["profile_id"]) in equivalent_ids
     checks.append(
         {
             "code": "inference.profile",
@@ -1403,19 +1494,19 @@ def _inference_preflight_report(
             "summary": "与训练数据使用相同硬件配置" if profile_matches else "所选硬件不是训练数据的来源",
         }
     )
-    calibrated = any(
-        job["kind"] in {"so101_calibrate", "so101_numeric_calibrate"}
-        and job["state"] == "succeeded"
-        and job["parameters"].get("profile_id") == profile_id
-        and job["parameters"].get("role") == "follower"
-        for job in jobs.list_jobs(limit=200)
+    calibrated = calibration_store.inspect(
+        profile,
+        "follower",
+        equivalent_profiles,
     )
     checks.append(
         {
             "code": "inference.calibration",
             "title": "Follower 校准记录",
-            "passed": calibrated,
-            "summary": "校准记录存在" if calibrated else "没有找到成功的 Follower 校准记录",
+            "passed": calibrated is not None,
+            "summary": "Follower 有效校准文件存在"
+            if calibrated
+            else "没有找到有效的 Follower 校准文件",
         }
     )
     report["profile_id"] = profile_id
@@ -1436,9 +1527,12 @@ async def inference_preflight(
     datasets: DatasetIndexDependency,
     inspection: DatasetInspectionDependency,
     hardware: HardwareRepositoryDependency,
-    jobs: RepositoryDependency,
+    calibration_store: CalibrationStoreDependency,
 ) -> dict[str, object]:
-    await asyncio.to_thread(hardware.get, profile_id)
+    profile = await asyncio.to_thread(hardware.get, profile_id)
+    equivalent_profiles = await asyncio.to_thread(
+        hardware.equivalent_profiles, profile_id
+    )
     return await asyncio.to_thread(
         _inference_preflight_report,
         model_id=model_id,
@@ -1446,7 +1540,9 @@ async def inference_preflight(
         models=models,
         datasets=datasets,
         inspection=inspection,
-        jobs=jobs,
+        profile=profile,
+        equivalent_profiles=equivalent_profiles,
+        calibration_store=calibration_store,
     )
 
 
@@ -1464,12 +1560,15 @@ async def start_inference(
     inspection: DatasetInspectionDependency,
     hardware: HardwareRepositoryDependency,
     cameras: CameraRepositoryDependency,
-    jobs: RepositoryDependency,
+    calibration_store: CalibrationStoreDependency,
     coordinator: CoordinatorDependency,
     settings: SettingsDependency,
 ) -> dict[str, object]:
     model = await asyncio.to_thread(models.get, payload.model_id)
     profile = await asyncio.to_thread(hardware.get, payload.profile_id)
+    equivalent_profiles = await asyncio.to_thread(
+        hardware.equivalent_profiles, payload.profile_id
+    )
     report = await asyncio.to_thread(
         _inference_preflight_report,
         model_id=payload.model_id,
@@ -1477,7 +1576,9 @@ async def start_inference(
         models=models,
         datasets=datasets,
         inspection=inspection,
-        jobs=jobs,
+        profile=profile,
+        equivalent_profiles=equivalent_profiles,
+        calibration_store=calibration_store,
     )
     if not report["compatible"]:
         raise UnsafeTrainingConfigurationError("模型、数据 schema、硬件来源或校准检查未通过")
@@ -1613,13 +1714,17 @@ async def start_capture(
     recipes: CaptureRepositoryDependency,
     hardware: HardwareRepositoryDependency,
     cameras: CameraRepositoryDependency,
-    jobs: RepositoryDependency,
+    calibration_store: CalibrationStoreDependency,
     coordinator: CoordinatorDependency,
     datasets: DatasetIndexDependency,
     settings: SettingsDependency,
 ) -> dict[str, object]:
     recipe = await asyncio.to_thread(recipes.get, payload.recipe_id)
     profile = await asyncio.to_thread(hardware.get, str(recipe["profile_id"]))
+    equivalent_profiles = await asyncio.to_thread(
+        hardware.equivalent_profiles, str(profile["id"])
+    )
+    equivalent_profile_ids = {str(item["id"]) for item in equivalent_profiles}
     resolved_profile = await asyncio.to_thread(
         _require_hardware_action,
         settings=settings,
@@ -1628,10 +1733,10 @@ async def start_capture(
     )
     for role in ("leader", "follower"):
         await asyncio.to_thread(
-            _require_completed_checkpoint,
-            jobs,
-            profile_id=str(profile["id"]),
-            operation="calibrate",
+            _require_valid_calibration,
+            calibration_store,
+            hardware,
+            profile=profile,
             role=role,
         )
     camera_configs = [
@@ -1690,7 +1795,10 @@ async def start_capture(
         dataset = await asyncio.to_thread(datasets.get, payload.dataset_id)
         if dataset["status"] in {"preparing", "recording", "finalizing", "uploading"}:
             raise UnsafeCaptureConfigurationError("这个数据集当前仍有采集或写入任务")
-        if dataset["profile_id"] != profile["id"] or dataset["repo_id"] != recipe["repo_id"]:
+        if (
+            str(dataset["profile_id"]) not in equivalent_profile_ids
+            or dataset["repo_id"] != recipe["repo_id"]
+        ):
             raise UnsafeCaptureConfigurationError("恢复目标与配方的硬件配置或数据集标识不一致")
         if not (Path(str(dataset["root"])) / "meta" / "info.json").is_file():
             raise UnsafeCaptureConfigurationError("本地数据集缺少 LeRobot 元数据，不能安全恢复")

@@ -4,7 +4,7 @@ import re
 from datetime import datetime
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from armcanvas.domain.jobs import JobState
 
@@ -178,6 +178,20 @@ class HardwareProfileRead(HardwareProfileCreate):
     id: str
     created_at: datetime
     updated_at: datetime
+    reused: bool = False
+    equivalent_profile_ids: list[str] = Field(default_factory=list)
+
+
+class HardwareProfileRename(BaseModel):
+    name: str = Field(min_length=1, max_length=120)
+
+    @field_validator("name")
+    @classmethod
+    def normalize_name(cls, value: str) -> str:
+        normalized = value.strip()
+        if not normalized:
+            raise ValueError("硬件配置名称不能为空")
+        return normalized
 
 
 class HardwareProfileListResponse(BaseModel):
@@ -210,6 +224,7 @@ class HardwareJobInput(BaseModel):
     action: Literal[
         "continue",
         "recalibrate",
+        "begin_episode",
         "finish_episode",
         "discard_episode",
         "stop_session",
@@ -426,11 +441,20 @@ class DiagnosticBundleRead(BaseModel):
     download_url: str
 
 
+class CalibrationFileRead(BaseModel):
+    role: Literal["leader", "follower"]
+    saved_at: datetime
+    source_profile_id: str
+    checksum_sha256: str
+    recovered_from_equivalent_profile: bool
+
+
 class HardwareCheckpointRead(BaseModel):
     operation: Literal["setup_motors", "calibrate", "teleoperate"]
     role: Literal["leader", "follower"] | None
     completed: bool
     latest_job: JobRead | None = None
+    calibration_file: CalibrationFileRead | None = None
 
 
 class HardwareProgressResponse(BaseModel):

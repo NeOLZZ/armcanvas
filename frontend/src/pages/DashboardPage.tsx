@@ -34,6 +34,21 @@ function RecentJob({ job, onOpen }: { job: Job; onOpen: () => void }) {
   );
 }
 
+function jobDestination(job: Job): string {
+  const profile = String(job.parameters.profile_id ?? "");
+  const role = String(job.parameters.role ?? "");
+  if (job.kind === "so101_setup_motors") return `/setup/motors/session?job=${job.id}&profile=${profile}&role=${role}`;
+  if (job.kind === "so101_numeric_calibrate") return `/setup/calibration/numeric?job=${job.id}&profile=${profile}&role=${role}`;
+  if (job.kind === "so101_teleoperate") return `/operate/session?job=${job.id}&profile=${profile}`;
+  if (job.kind === "so101_capture") return `/capture/session?job=${job.id}`;
+  if (job.kind === "so101_replay") return `/replay/session?job=${job.id}`;
+  if (job.kind === "policy_training") return `/training/session?job=${job.id}`;
+  if (job.kind === "policy_inference") return `/inference/session?job=${job.id}`;
+  if (job.kind === "dataset_derive") return "/datasets";
+  if (job.kind === "so101_calibrate") return `/setup/calibration?profile=${profile}`;
+  return "/";
+}
+
 export function DashboardPage() {
   const navigate = useNavigate();
   const dashboard = useDashboard();
@@ -158,15 +173,14 @@ export function DashboardPage() {
 
       <section className="card recent-section">
         <div className="card-heading">
-          <div><span className="section-kicker">保持掌控</span><h2>最近任务</h2></div>
-          <button className="text-button" onClick={() => navigate("/tasks")}>任务中心 <ArrowRight size={15} /></button>
+          <div><span className="section-kicker">保持掌控</span><h2>最近运行记录</h2></div>
         </div>
         {!dashboard.data?.recent_jobs.length && (
           <div className="empty-row"><Clock3 size={20} /><span><strong>还没有运行记录</strong><small>开始初始化、校准或采集后，进度和日志会显示在这里。</small></span></div>
         )}
         <div className="recent-jobs-list">
           {dashboard.data?.recent_jobs.map((job) => (
-            <RecentJob key={job.id} job={job} onOpen={() => navigate(job.kind === "so101_capture" ? `/capture/session?job=${job.id}` : job.kind === "policy_training" ? `/training/session?job=${job.id}` : job.kind === "policy_inference" ? `/inference/session?job=${job.id}` : `/tasks?job=${job.id}`)} />
+            <RecentJob key={job.id} job={job} onOpen={() => navigate(jobDestination(job))} />
           ))}
         </div>
       </section>

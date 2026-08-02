@@ -20,7 +20,7 @@ export function TeleoperationPage() {
 
   const begin = () => {
     if (!profileId) return;
-    start.mutate({ operation: "teleoperate", profileId }, { onSuccess: (job) => navigate(`/tasks?job=${job.id}`) });
+    start.mutate({ operation: "teleoperate", profileId }, { onSuccess: (job) => navigate(`/operate/session?job=${job.id}&profile=${profileId}`) });
   };
 
   return <div className="page-stack narrow-page teleop-page">
@@ -36,6 +36,6 @@ export function TeleoperationPage() {
     <label className={`motion-confirm ${confirmed ? "confirmed" : ""}`}><input type="checkbox" checked={confirmed} onChange={(event) => setConfirmed(event.target.checked)} /><span><StopCircle size={20} /></span><div><strong>我已清空工作区，并能立即物理断电</strong><p>这个勾选只对本次启动有效。</p></div></label>
     {start.error && <ErrorPanel error={start.error} />}
     <button className="button button-danger teleop-start" disabled={!canStart || start.isPending} onClick={begin}><Activity size={17} /> {start.isPending ? "正在连接…" : "开始真实遥操作"}</button>
-    <p className="technical-footnote">运行后将进入任务中心，在那里查看六关节遥测并安全停止。</p>
+    <p className="technical-footnote">运行后进入专用遥操作页面，可同时查看实时相机画面、六关节遥测并安全停止。</p>
   </div>;
 }

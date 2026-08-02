@@ -1,5 +1,5 @@
-import { AlertTriangle, Check, Circle, Database, Flag, RotateCcw, Square, Timer } from "lucide-react";
-import { useMemo } from "react";
+import { AlertTriangle, Check, Circle, Database, Flag, Keyboard, Play, RotateCcw, Square, Timer } from "lucide-react";
+import { useEffect, useMemo } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
 import { useDataset, useJob, useJobEvents, useJobStream, useSendJobInput } from "../api/queries";
@@ -22,32 +22,49 @@ export function CaptureSessionPage() {
     return [...items].reverse().find((event) => event.kind === "capture_state");
   }, [events.data]);
   const stage = String(latestCapture?.payload.event ?? "preparing");
+  const waitingToRecord = stage === "waiting_to_record" && job.data?.state === "running";
   const recording = stage === "recording" && job.data?.state === "running";
   const active = Boolean(job.data && !terminalStates.has(job.data.state));
   const episode = latestCapture?.payload.episode;
   const remaining = latestCapture?.payload.remaining;
 
-  const command = (action: "finish_episode" | "discard_episode" | "stop_session") => {
+  const command = (action: "begin_episode" | "finish_episode" | "discard_episode" | "stop_session") => {
     if (jobId) send.mutate({ jobId, action });
   };
+
+  useEffect(() => {
+    const handleShortcut = (event: KeyboardEvent) => {
+      if (event.code !== "Space" || event.repeat || event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) return;
+      const target = event.target;
+      if (target instanceof HTMLElement && target.closest("input, textarea, select, button, [contenteditable='true']")) return;
+      if (send.isPending || (!waitingToRecord && !recording)) return;
+      event.preventDefault();
+      if (!jobId) return;
+      send.mutate({ jobId, action: waitingToRecord ? "begin_episode" : "finish_episode" });
+    };
+    window.addEventListener("keydown", handleShortcut);
+    return () => window.removeEventListener("keydown", handleShortcut);
+  }, [jobId, recording, send, waitingToRecord]);
 
   if (!jobId) return <div className="card not-found"><AlertTriangle size={30} /><h1>缺少采集任务</h1><p>请从数据采集页启动一次采集。</p><button className="button button-primary" onClick={() => navigate("/capture")}>返回数据采集</button></div>;
 
   return <div className="page-stack narrow-page capture-session-page">
-    <section className="page-hero compact-hero"><div><span className="eyebrow"><Timer size={15} /> 采集会话</span><h1>{job.data?.title ?? "正在恢复采集任务"}</h1><p>只有明确点击“提前完成”才会保存当前片段；丢弃、正常停止或异常中断都不会把未完成片段算作成功 episode。</p></div>{job.data && <StatusPill kind="job" value={job.data.state} />}</section>
+    <section className="page-hero compact-hero"><div><span className="eyebrow"><Timer size={15} /> 遥操作采集会话</span><h1>{job.data?.title ?? "正在恢复采集任务"}</h1><p>Leader 始终遥操作 Follower；按一次空格开始当前 episode，再按一次空格结束并保存。异常中断不会保存未完成片段。</p></div>{job.data && <StatusPill kind="job" value={job.data.state} />}</section>
     {job.isPending && <LoadingPanel message="正在恢复采集状态" />}
     {job.error && <ErrorPanel error={job.error} retry={() => void job.refetch()} />}
     {job.data && <>
       <section className={`capture-live-card card stage-${stage}`}>
-        <div className="capture-live-icon">{recording ? <Circle size={28} fill="currentColor" /> : stage === "countdown" ? <Timer size={28} /> : <Database size={28} />}</div>
-        <div className="capture-live-copy"><span className="section-kicker">当前状态</span><h2>{job.data.message}</h2><p>{stage === "countdown" ? `请摆好双臂和场景，${remaining ?? "—"} 秒后自动开始。` : recording ? `正在录制第 ${episode ?? "—"} 个 episode。动作完成后可提前保存。` : stage === "resetting" ? "保持遥操作，尽快把物体和机械臂恢复到起始位置。" : "系统正在连接、保存或完成数据，请不要拔线。"}</p></div>
+        <div className="capture-live-icon">{recording ? <Circle size={28} fill="currentColor" /> : stage === "countdown" ? <Timer size={28} /> : waitingToRecord ? <Keyboard size={28} /> : <Database size={28} />}</div>
+        <div className="capture-live-copy"><span className="section-kicker">当前状态</span><h2>{job.data.message}</h2><p>{stage === "countdown" ? `请把手放回 Leader，${remaining ?? "—"} 秒后开始录制。` : recording ? `正在录制第 ${episode ?? "—"} 个 episode；完成动作后按空格结束并保存。` : waitingToRecord ? `Follower 仍在跟随 Leader。场景准备好后按空格开始第 ${episode ?? "—"} 个 episode。` : stage === "resetting" ? "保持遥操作，把物体和机械臂恢复到起始位置；系统随后会等待你按空格。" : "系统正在连接、保存或完成数据，请不要拔线。"}</p></div>
         <strong className="capture-progress-number">{job.data.progress}%</strong>
         <div className="large-progress"><i style={{ width: `${job.data.progress}%` }} /></div>
       </section>
       <section className="capture-controls card">
-        <div><span className="section-kicker">浏览器控制</span><h2>这个 episode 怎么处理？</h2><p>正式采集期间相机由采集进程独占，因此这里不重复打开预览。</p></div>
+        <div><span className="section-kicker">键盘控制</span><h2>空格键控制每段的开始与结束</h2><p>快捷键只在当前页面且输入框未聚焦时生效。采集进程同时执行遥操作、读取相机并写入数据。</p></div>
+        <div className={`capture-shortcut ${recording ? "recording" : waitingToRecord ? "ready" : ""}`}><Keyboard size={20} /><kbd>Space</kbd><span><strong>{waitingToRecord ? "开始录制" : recording ? "结束并保存" : "等待系统就绪"}</strong><small>{recording ? "当前 episode 正在写入" : "Leader → Follower 遥操作保持启用"}</small></span></div>
         <div className="capture-control-buttons">
-          <button className="button button-primary" disabled={!recording || send.isPending} onClick={() => command("finish_episode")}><Flag size={16} /> 提前完成并保存</button>
+          <button className="button button-primary" disabled={!waitingToRecord || send.isPending} onClick={() => command("begin_episode")}><Play size={16} /> 开始录制（空格）</button>
+          <button className="button button-primary" disabled={!recording || send.isPending} onClick={() => command("finish_episode")}><Flag size={16} /> 结束并保存（空格）</button>
           <button className="button button-secondary" disabled={!recording || send.isPending} onClick={() => command("discard_episode")}><RotateCcw size={16} /> 丢弃并重录本段</button>
           <button className="button button-danger" disabled={!active || send.isPending || job.data.state === "finalizing"} onClick={() => command("stop_session")}><Square size={15} /> 正常停止并完成数据集</button>
         </div>

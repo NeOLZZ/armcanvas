@@ -1,12 +1,13 @@
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 import signal
 import sys
 import threading
 import time
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import Any
 
@@ -30,6 +31,7 @@ class CaptureControl:
             "exit_early": False,
             "rerecord_episode": False,
             "stop_recording": False,
+            "start_episode": False,
         }
         self.stage = "preparing"
         self.normal_stop = False
@@ -46,6 +48,13 @@ class CaptureControl:
                 self.normal_stop = True
                 self.events["stop_recording"] = True
                 self.events["exit_early"] = True
+                _emit("command_received", action=action)
+                return
+            if action == "begin_episode":
+                if self.stage != "waiting_to_record":
+                    _emit("command_rejected", action=action, reason="当前还不能开始新的 episode")
+                    return
+                self.events["start_episode"] = True
                 _emit("command_received", action=action)
                 return
             if self.stage != "recording":
@@ -71,6 +80,18 @@ class CaptureControl:
         with self._lock:
             self.events["exit_early"] = False
             self.events["rerecord_episode"] = False
+
+    def prepare_episode_start(self) -> None:
+        with self._lock:
+            self.events["start_episode"] = False
+            self.stage = "waiting_to_record"
+
+    def consume_episode_start(self) -> bool:
+        with self._lock:
+            if not self.events["start_episode"]:
+                return False
+            self.events["start_episode"] = False
+            return True
 
 
 def _read_commands(control: CaptureControl) -> None:
@@ -133,6 +154,41 @@ def _countdown(control: CaptureControl, episode_number: int) -> bool:
         _emit("countdown", episode=episode_number, remaining=remaining)
         time.sleep(1)
     return not control.events["stop_recording"]
+
+
+def _wait_for_episode_start(
+    *,
+    control: CaptureControl,
+    episode_number: int,
+    follower: Any,
+    leader: Any,
+    fps: int,
+    teleop_processor: Any,
+    robot_processor: Any,
+    observation_processor: Any,
+    task: str,
+    record_loop: Callable[..., None],
+) -> bool:
+    """Keep teleoperation active without writing frames until the user starts."""
+
+    control.reset_episode_flags()
+    control.prepare_episode_start()
+    _emit("waiting_to_record", episode=episode_number)
+    while not control.events["stop_recording"]:
+        if control.consume_episode_start():
+            return True
+        record_loop(
+            robot=follower,
+            events=control.events,
+            fps=fps,
+            teleop_action_processor=teleop_processor,
+            robot_action_processor=robot_processor,
+            robot_observation_processor=observation_processor,
+            teleop=leader,
+            control_time_s=0.25,
+            single_task=task,
+        )
+    return False
 
 
 def _capture(spec: Mapping[str, Any], control: CaptureControl) -> None:
@@ -234,6 +290,19 @@ def _capture(spec: Mapping[str, Any], control: CaptureControl) -> None:
             target = int(recipe["episode_count"])
             while saved_this_session < target and not control.events["stop_recording"]:
                 episode_number = dataset.num_episodes + 1
+                if not _wait_for_episode_start(
+                    control=control,
+                    episode_number=episode_number,
+                    follower=follower,
+                    leader=leader,
+                    fps=int(recipe["fps"]),
+                    teleop_processor=teleop_processor,
+                    robot_processor=robot_processor,
+                    observation_processor=observation_processor,
+                    task=str(recipe["task"]),
+                    record_loop=record_loop,
+                ):
+                    break
                 if not _countdown(control, episode_number):
                     break
                 control.reset_episode_flags()
@@ -294,17 +363,6 @@ def _capture(spec: Mapping[str, Any], control: CaptureControl) -> None:
                 control.reset_episode_flags()
                 control.set_stage("resetting")
                 _emit("resetting", next_episode=dataset.num_episodes + 1)
-                record_loop(
-                    robot=follower,
-                    events=control.events,
-                    fps=int(recipe["fps"]),
-                    teleop_action_processor=teleop_processor,
-                    robot_action_processor=robot_processor,
-                    robot_observation_processor=observation_processor,
-                    teleop=leader,
-                    control_time_s=int(recipe["reset_duration_s"]),
-                    single_task=str(recipe["task"]),
-                )
         control.set_stage("finalizing")
         status = "interrupted" if control.signal_stop else "ready"
         _update_manifest(
@@ -324,10 +382,8 @@ def _capture(spec: Mapping[str, Any], control: CaptureControl) -> None:
         )
     except Exception as exc:
         if dataset is not None and dataset.has_pending_frames():
-            try:
+            with contextlib.suppress(Exception):
                 dataset.clear_episode_buffer()
-            except Exception:  # noqa: BLE001 - preserve the original capture failure
-                pass
         _update_manifest(index, dataset_id, status="failed", last_error=repr(exc))
         raise
     finally:

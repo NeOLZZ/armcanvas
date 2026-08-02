@@ -39,7 +39,12 @@ class CaptureRecipeRepository:
             "updated_at": recipe.updated_at,
         }
 
-    def create(self, **values: object) -> dict[str, object]:
+    def create(
+        self,
+        *,
+        equivalent_profile_ids: set[str] | None = None,
+        **values: object,
+    ) -> dict[str, object]:
         profile_id = str(values["profile_id"])
         camera_ids = [str(item) for item in values["camera_ids"]]  # type: ignore[index]
         now = _now()
@@ -52,7 +57,8 @@ class CaptureRecipeRepository:
             found = {camera.id for camera in cameras}
             if found != set(camera_ids):
                 raise UnsafeCaptureConfigurationError("采集配方包含不存在的相机配置")
-            if any(camera.profile_id != profile_id for camera in cameras):
+            allowed_profile_ids = equivalent_profile_ids or {profile_id}
+            if any(camera.profile_id not in allowed_profile_ids for camera in cameras):
                 raise UnsafeCaptureConfigurationError("所有相机必须属于所选硬件配置")
             recipe = CaptureRecipeModel(
                 id=str(uuid.uuid4()),

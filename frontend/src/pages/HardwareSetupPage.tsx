@@ -1,8 +1,8 @@
-import { AlertTriangle, ArrowRight, Check, Cpu, RefreshCw, ShieldCheck, Usb, Zap } from "lucide-react";
+import { AlertTriangle, ArrowRight, Check, Cpu, History, Pencil, RefreshCw, Save, ShieldCheck, Usb, X, Zap } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-import { useCreateHardwareProfile, useSerialDiscovery } from "../api/queries";
+import { useCreateHardwareProfile, useHardwareProfiles, useRenameHardwareProfile, useSerialDiscovery } from "../api/queries";
 import { ErrorPanel, LoadingPanel } from "../components/Feedback";
 
 type ArmRole = "leader" | "follower";
@@ -18,7 +18,11 @@ type Identification = {
 export function HardwareSetupPage() {
   const navigate = useNavigate();
   const serial = useSerialDiscovery();
+  const profiles = useHardwareProfiles();
   const create = useCreateHardwareProfile();
+  const rename = useRenameHardwareProfile();
+  const [renamingId, setRenamingId] = useState<string>();
+  const [renameValue, setRenameValue] = useState("");
   const [name, setName] = useState("我的 SO-101");
   const [leaderPort, setLeaderPort] = useState("");
   const [followerPort, setFollowerPort] = useState("");
@@ -32,6 +36,7 @@ export function HardwareSetupPage() {
   ] as const;
   const allSafe = safetyItems.every(([key]) => safety[key]);
   const ports = useMemo(() => serial.data?.items ?? [], [serial.data?.items]);
+  const existingProfiles = profiles.data?.items ?? [];
   const canSave = !identification && allSafe && name.trim() !== "" && leaderPort !== "" && followerPort !== "" && leaderPort !== followerPort;
   const stableSerialFor = (path: string) => {
     const serialNumber = ports.find((port) => port.path === path)?.serial_number;
@@ -138,6 +143,61 @@ export function HardwareSetupPage() {
         </button>
       </section>
 
+      {existingProfiles.length > 0 && (
+        <section className="card existing-profile-card">
+          <header>
+            <History size={19} />
+            <div>
+              <span className="section-kicker">重启后直接继续</span>
+              <h2>检测到已保存的硬件配置</h2>
+              <p>同一对 USB 控制板无需重新绑定；已有校准文件会自动核对和恢复。</p>
+            </div>
+          </header>
+          <div className="existing-profile-list">
+            {existingProfiles.map((profile) => (
+              <div key={profile.id}>
+                <span>
+                  {renamingId === profile.id ? (
+                    <label className="profile-rename-field">
+                      <span>配置名称</span>
+                      <input
+                        autoFocus
+                        maxLength={120}
+                        value={renameValue}
+                        onChange={(event) => setRenameValue(event.target.value)}
+                        onKeyDown={(event) => {
+                          if (event.key === "Escape") setRenamingId(undefined);
+                          if (event.key === "Enter" && renameValue.trim()) {
+                            rename.mutate(
+                              { profileId: profile.id, name: renameValue },
+                              { onSuccess: () => setRenamingId(undefined) },
+                            );
+                          }
+                        }}
+                      />
+                    </label>
+                  ) : <strong>{profile.name}</strong>}
+                  <small>
+                    Leader {profile.leader_serial_number ?? profile.leader_port} · Follower{" "}
+                    {profile.follower_serial_number ?? profile.follower_port}
+                  </small>
+                </span>
+                <div className="existing-profile-actions">
+                  {renamingId === profile.id ? <>
+                    <button className="button button-primary" disabled={!renameValue.trim() || rename.isPending} onClick={() => rename.mutate({ profileId: profile.id, name: renameValue }, { onSuccess: () => setRenamingId(undefined) })}><Save size={14} /> 保存名称</button>
+                    <button className="icon-button" aria-label="取消改名" onClick={() => setRenamingId(undefined)}><X size={16} /></button>
+                  </> : <>
+                    <button className="button button-secondary" onClick={() => { setRenamingId(profile.id); setRenameValue(profile.name); }}><Pencil size={14} /> 改名</button>
+                    <button className="button button-primary" onClick={() => navigate(`/setup/calibration?profile=${profile.id}`)}>继续使用 <ArrowRight size={15} /></button>
+                  </>}
+                </div>
+              </div>
+            ))}
+          </div>
+          {rename.error && <ErrorPanel error={rename.error} />}
+        </section>
+      )}
+
       <section className="setup-step card">
         <div className="setup-step-number">1</div>
         <div className="setup-step-body">
@@ -192,7 +252,7 @@ export function HardwareSetupPage() {
           <label className="field"><span>配置名称</span><input value={name} maxLength={120} onChange={(event) => setName(event.target.value)} /></label>
           {create.error && <ErrorPanel error={create.error} />}
           <button className="button button-primary" disabled={!canSave || create.isPending} onClick={save}>
-            {create.isPending ? "正在保存…" : "保存并进入舵机初始化"} <ArrowRight size={16} />
+            {create.isPending ? "正在保存…" : "保存或复用配置并继续"} <ArrowRight size={16} />
           </button>
         </div>
       </section>

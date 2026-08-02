@@ -100,6 +100,13 @@ def test_dataset_index_writes_an_atomic_armcanvas_manifest(tmp_path: Path) -> No
 
 def test_capture_controls_only_finish_or_discard_during_recording() -> None:
     control = CaptureControl()
+    control.request("begin_episode")
+    assert control.events["start_episode"] is False
+
+    control.prepare_episode_start()
+    control.request("begin_episode")
+    assert control.consume_episode_start() is True
+
     control.request("finish_episode")
     assert control.events["exit_early"] is False
 

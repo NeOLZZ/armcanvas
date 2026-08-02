@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from fastapi.testclient import TestClient
 
+from armcanvas.persistence.models import HardwareProfileModel
+
 
 def _payload(**overrides):
     payload = {
@@ -61,6 +63,104 @@ def test_profile_persists_and_preflight_reports_live_status(app_client: TestClie
     }
     assert isinstance(preflight.json()["blockers"], list)
     assert isinstance(preflight.json()["warnings"], list)
+
+
+def test_same_usb_serial_pair_reuses_existing_profile(app_client: TestClient) -> None:
+    first = app_client.post(
+        "/api/v1/hardware/profiles",
+        json=_payload(
+            leader_serial_number="leader-serial",
+            follower_serial_number="follower-serial",
+        ),
+    ).json()
+    second = app_client.post(
+        "/api/v1/hardware/profiles",
+        json=_payload(
+            name="重新识别后的名称",
+            leader_port="/dev/ttyACM2",
+            follower_port="/dev/ttyACM3",
+            leader_serial_number="leader-serial",
+            follower_serial_number="follower-serial",
+        ),
+    ).json()
+
+    assert second["id"] == first["id"]
+    assert second["reused"] is True
+    assert second["leader_port"] == "/dev/ttyACM2"
+    assert len(app_client.get("/api/v1/hardware/profiles").json()["items"]) == 1
+
+
+def test_legacy_duplicate_profiles_are_hidden_and_renamed_together(app_client: TestClient) -> None:
+    first = app_client.post(
+        "/api/v1/hardware/profiles",
+        json=_payload(
+            leader_serial_number="leader-serial",
+            follower_serial_number="follower-serial",
+        ),
+    ).json()
+    camera = app_client.post(
+        "/api/v1/hardware/cameras",
+        json={
+            "profile_id": first["id"],
+            "name": "旧配置相机",
+            "path": "/dev/video0",
+            "width": 640,
+            "height": 480,
+            "fps": 30,
+            "rotation": 0,
+        },
+    ).json()
+    repository = app_client.app.state.hardware_repository
+    second = repository.create(
+        **_payload(
+            leader_serial_number="another-leader",
+            follower_serial_number="another-follower",
+        )
+    )
+    with repository.database.sessions.begin() as session:
+        model = session.get(HardwareProfileModel, second["id"])
+        assert model is not None
+        model.leader_serial_number = "leader-serial"
+        model.follower_serial_number = "follower-serial"
+
+    listed = app_client.get("/api/v1/hardware/profiles").json()["items"]
+    assert len(listed) == 1
+    assert set(listed[0]["equivalent_profile_ids"]) == {first["id"], second["id"]}
+    visible_id = listed[0]["id"]
+    visible_cameras = app_client.get(
+        f"/api/v1/hardware/cameras?profile_id={visible_id}"
+    ).json()["items"]
+    assert [item["id"] for item in visible_cameras] == [camera["id"]]
+
+    recipe = app_client.post(
+        "/api/v1/capture/recipes",
+        json={
+            "name": "兼容旧配置的采集",
+            "profile_id": visible_id,
+            "repo_id": "tester/equivalent-profile",
+            "task": "移动方块",
+            "episode_count": 2,
+            "episode_duration_s": 10,
+            "reset_duration_s": 5,
+            "fps": 30,
+            "camera_ids": [camera["id"]],
+            "push_to_hub": False,
+            "hub_private": True,
+        },
+    )
+    assert recipe.status_code == 201
+    assert len(
+        app_client.get(f"/api/v1/capture/recipes?profile_id={visible_id}").json()["items"]
+    ) == 1
+
+    renamed = app_client.post(
+        f"/api/v1/hardware/profiles/{visible_id}/rename",
+        json={"name": "桌面抓取双臂"},
+    )
+    assert renamed.status_code == 200
+    assert {item["name"] for item in repository.equivalent_profiles(first["id"])} == {
+        "桌面抓取双臂"
+    }
 
 
 def test_serial_discovery_is_read_only_and_structured(app_client: TestClient) -> None:

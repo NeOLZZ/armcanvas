@@ -74,7 +74,7 @@ def install_error_handlers(app: FastAPI) -> None:
                 "resource_busy",
                 "任务需要的设备或资源正在被占用",
                 {"resource_key": exc.resource_key, "holder_job_id": exc.holder_job_id},
-                ("打开任务中心查看正在运行的任务", "等待任务结束，或先安全停止它"),
+                ("返回对应操作页面查看正在运行的会话", "等待任务结束，或先安全停止它"),
             ),
         )
 

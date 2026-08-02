@@ -260,6 +260,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/hardware/profiles/{profile_id}/rename": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Rename Hardware Profile */
+        post: operations["rename_hardware_profile_api_v1_hardware_profiles__profile_id__rename_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/hardware/profiles/{profile_id}/preflight": {
         parameters: {
             query?: never;
@@ -305,23 +322,6 @@ export interface paths {
         put?: never;
         /** Start Motor Setup */
         post: operations["start_motor_setup_api_v1_hardware_jobs_setup_motors_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/hardware/jobs/calibrate": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Start Calibration */
-        post: operations["start_calibration_api_v1_hardware_jobs_calibrate_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -974,6 +974,25 @@ export interface components {
             config: string;
             /** Database */
             database: string;
+        };
+        /** CalibrationFileRead */
+        CalibrationFileRead: {
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "leader" | "follower";
+            /**
+             * Saved At
+             * Format: date-time
+             */
+            saved_at: string;
+            /** Source Profile Id */
+            source_profile_id: string;
+            /** Checksum Sha256 */
+            checksum_sha256: string;
+            /** Recovered From Equivalent Profile */
+            recovered_from_equivalent_profile: boolean;
         };
         /** CameraBackendRead */
         CameraBackendRead: {
@@ -1671,6 +1690,7 @@ export interface components {
             /** Completed */
             completed: boolean;
             latest_job?: components["schemas"]["JobRead"] | null;
+            calibration_file?: components["schemas"]["CalibrationFileRead"] | null;
         };
         /** HardwareJobInput */
         HardwareJobInput: {
@@ -1678,7 +1698,7 @@ export interface components {
              * Action
              * @enum {string}
              */
-            action: "continue" | "recalibrate" | "finish_episode" | "discard_episode" | "stop_session" | "begin_replay" | "stop_replay" | "begin_inference" | "stop_inference";
+            action: "continue" | "recalibrate" | "begin_episode" | "finish_episode" | "discard_episode" | "stop_session" | "begin_replay" | "stop_replay" | "begin_inference" | "stop_inference";
         };
         /** HardwareJobStart */
         HardwareJobStart: {
@@ -1802,6 +1822,18 @@ export interface components {
              * Format: date-time
              */
             updated_at: string;
+            /**
+             * Reused
+             * @default false
+             */
+            reused: boolean;
+            /** Equivalent Profile Ids */
+            equivalent_profile_ids?: string[];
+        };
+        /** HardwareProfileRename */
+        HardwareProfileRename: {
+            /** Name */
+            name: string;
         };
         /** HardwareProgressResponse */
         HardwareProgressResponse: {
@@ -3315,6 +3347,59 @@ export interface operations {
             };
         };
     };
+    rename_hardware_profile_api_v1_hardware_profiles__profile_id__rename_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                profile_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HardwareProfileRename"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HardwareProfileRead"];
+                };
+            };
+            /** @description 资源不存在 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 资源正忙 */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 请求校验失败 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     hardware_preflight_api_v1_hardware_profiles__profile_id__preflight_get: {
         parameters: {
             query?: never;
@@ -3414,57 +3499,6 @@ export interface operations {
         };
     };
     start_motor_setup_api_v1_hardware_jobs_setup_motors_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["HardwareJobStart"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["JobRead"];
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description 资源正忙 */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description 请求校验失败 */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    start_calibration_api_v1_hardware_jobs_calibrate_post: {
         parameters: {
             query?: never;
             header?: never;

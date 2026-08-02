@@ -45,7 +45,6 @@ const primaryNavigation: NavItem[] = [
 ];
 
 const secondaryNavigation: NavItem[] = [
-  { label: "任务中心", icon: Boxes, href: "/tasks" },
   { label: "设置", icon: Settings, href: "/settings" },
 ];
 
@@ -54,9 +53,11 @@ const titles: Record<string, { section: string; title: string }> = {
   "/setup/environment": { section: "初始设置", title: "环境体检" },
   "/setup/hardware": { section: "初始设置", title: "硬件与供电" },
   "/setup/calibration": { section: "初始设置", title: "舵机初始化与校准" },
+  "/setup/motors/session": { section: "初始设置", title: "舵机初始化" },
   "/setup/calibration/numeric": { section: "初始设置", title: "数值辅助校准" },
   "/setup/camera": { section: "初始设置", title: "相机与深度流" },
   "/operate": { section: "操作", title: "遥操作" },
+  "/operate/session": { section: "操作", title: "实时遥操作" },
   "/capture": { section: "数据", title: "采集配方" },
   "/capture/session": { section: "数据", title: "采集会话" },
   "/datasets": { section: "数据", title: "本地数据集" },
@@ -66,7 +67,6 @@ const titles: Record<string, { section: string; title: string }> = {
   "/models": { section: "模型", title: "模型资产" },
   "/inference": { section: "推理", title: "模型推理" },
   "/inference/session": { section: "推理", title: "推理会话" },
-  "/tasks": { section: "工作台", title: "任务中心" },
   "/settings": { section: "工作台", title: "设置与诊断" },
 };
 

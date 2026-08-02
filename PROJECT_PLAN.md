@@ -180,11 +180,11 @@ flowchart LR
 | 总览 | 环境、设备、最近任务、数据集、训练运行和阻塞问题 |
 | 初始设置 | 环境体检、硬件配置、串口、舵机、校准和相机向导 |
 | 操作 | 遥操作、实时相机、关节遥测、停止控制 |
-| 采集 | 采集配方、倒计时、episode 状态、提前完成、丢弃重录、结束收尾 |
+| 采集 | Leader/Follower 遥操作采集、空格开始/结束、episode 状态、丢弃重录、结束收尾 |
 | 数据 | 数据集、episode 播放、状态曲线、质量标签、派生数据集、Hub 状态 |
 | 训练 | 策略模板、资源估算、训练参数、日志、指标、检查点和产物 |
 | 推理 | 模型部署、真机任务执行、安全停止、结果与视频 |
-| 任务中心 | 所有后台任务、日志、进度、取消、恢复和失败诊断 |
+| 专用会话 | 初始化、遥操作、采集、训练、回放和推理各自显示进度、停止与恢复入口 |
 | 设置 | 存储、Hub/W&B、网络访问、兼容版本、诊断包 |
 
 ## 8. 技术架构
@@ -404,8 +404,8 @@ backend/
 
 工作：
 
-- Capture Recipe、倒计时、episode 状态机和相机预览；
-- 提前完成、丢弃重录、正常停止、finalize、resume；
+- Capture Recipe、等待开始、倒计时、episode 状态机和相机预览；
+- 空格开始/结束、丢弃重录、正常停止、finalize、resume；
 - 本地数据索引、manifest、磁盘空间预估；
 - Hugging Face 登录检测和可选上传。
 
@@ -568,7 +568,7 @@ Phase 1 的适配器、诊断和任务系统输入。
 1. [x] 建立 FastAPI 与 React/TypeScript 前后端，支持分别启动；
 2. [x] 建立 SQLite/Alembic 模式、任务状态机、JSONL 日志和资源锁；
 3. [x] 实现 WebSocket 实时更新、事件序号补拉、取消和后端重启收敛；
-4. [x] 完成纯中文总览、环境体检、任务中心和 Mock Robot 页面；
+4. [x] 完成纯中文总览、环境体检和 Mock Robot 页面；后续将通用任务中心替换为各流程专用会话页；
 5. [x] 从 OpenAPI 生成 TypeScript 类型，并检查合约是否过期；
 6. [x] 建立 GitHub Actions、lint、unit/API contract test 和 Playwright Chromium 冒烟测试；
 7. [x] 验证页面刷新重连和后端重启 `interrupted` 语义。
@@ -597,8 +597,8 @@ Phase 2 开始，目标是在明确供电和安全确认后，完成 SO-101 的�
 
 1. [x] 实现可复用 Capture Recipe、单任务描述、episode 数量/时长/复位时间与相机选择；
 2. [x] 实现新建与 resume 两种明确写入语义，恢复采集按“本次新增数量”计数；
-3. [x] 实现三秒倒计时、录制、保存、复位、finalize 和可选上传状态机；
-4. [x] 实现提前完成并保存、丢弃并重录、正常停止并 finalize 三种浏览器控制；
+3. [x] 实现等待空格开始、三秒倒计时、录制、保存、复位、finalize 和可选上传状态机；
+4. [x] 实现空格结束并保存、丢弃并重录、正常停止并 finalize 三种浏览器控制；
 5. [x] 实现异常/取消时丢弃未保存 episode、父进程退出保护和相机/串口/数据集资源锁；
 6. [x] 复用 LeRobot v0.6.0 `record_loop`、`LeRobotDataset.create/resume` 和 schema 兼容检查；
 7. [x] 实现 ArmCanvas 本地 manifest、数据集索引、占用大小和保守磁盘空间预估；

@@ -13,7 +13,7 @@ import {
   Save,
   ShieldAlert,
 } from "lucide-react";
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useMemo, useState, type FormEvent } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
 import { cameraPreviewUrl } from "../api/client";
@@ -36,7 +36,8 @@ export function CapturePage() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const profiles = useHardwareProfiles();
-  const [profileId, setProfileId] = useState(params.get("profile") ?? "");
+  const [profileChoice, setProfileChoice] = useState(params.get("profile") ?? "");
+  const profileId = profileChoice || profiles.data?.items[0]?.id || "";
   const cameras = useCameraConfigs(profileId);
   const progress = useHardwareProgress(profileId);
   const preflight = useHardwarePreflight(profileId);
@@ -45,7 +46,8 @@ export function CapturePage() {
   const hub = useHuggingFaceStatus();
   const createRecipe = useCreateCaptureRecipe();
   const startCapture = useStartCapture();
-  const [selectedRecipeId, setSelectedRecipeId] = useState("");
+  const [recipeChoice, setRecipeChoice] = useState("");
+  const selectedRecipeId = recipeChoice || recipes.data?.items[0]?.id || "";
   const [cameraIds, setCameraIds] = useState<string[]>([]);
   const [previewId, setPreviewId] = useState<string>();
   const [name, setName] = useState("抓取方块入门采集");
@@ -62,21 +64,12 @@ export function CapturePage() {
   const [resumeDatasetId, setResumeDatasetId] = useState(params.get("dataset") ?? "");
   const [confirmed, setConfirmed] = useState(false);
 
-  useEffect(() => {
-    if (!profileId && profiles.data?.items[0]) setProfileId(profiles.data.items[0].id);
-  }, [profileId, profiles.data]);
-
-  useEffect(() => {
-    setCameraIds([]);
-    setSelectedRecipeId("");
-    setPreviewId(undefined);
-  }, [profileId]);
-
-  useEffect(() => {
-    if (!selectedRecipeId && recipes.data?.items[0]) setSelectedRecipeId(recipes.data.items[0].id);
-  }, [recipes.data, selectedRecipeId]);
-
   const selectedRecipe = recipes.data?.items.find((item) => item.id === selectedRecipeId);
+  const selectedProfile = profiles.data?.items.find((item) => item.id === profileId);
+  const equivalentProfileIds = useMemo(
+    () => selectedProfile?.equivalent_profile_ids ?? (profileId ? [profileId] : []),
+    [profileId, selectedProfile?.equivalent_profile_ids],
+  );
   const estimate = useCaptureEstimate(selectedRecipeId);
   const calibration = progress.data?.checkpoints.filter((item) => item.operation === "calibrate") ?? [];
   const calibrated = calibration.length === 2 && calibration.every((item) => item.completed);
@@ -84,11 +77,11 @@ export function CapturePage() {
     () =>
       (datasets.data?.items ?? []).filter(
         (item) =>
-          item.profile_id === profileId &&
+          equivalentProfileIds.includes(item.profile_id) &&
           (!selectedRecipe || item.repo_id === selectedRecipe.repo_id) &&
           !["preparing", "recording", "finalizing", "uploading"].includes(item.status),
       ),
-    [datasets.data, profileId, selectedRecipe],
+    [datasets.data, equivalentProfileIds, selectedRecipe],
   );
   const uploadReady = !selectedRecipe?.push_to_hub || hub.data?.authenticated;
   const canStart = Boolean(
@@ -120,7 +113,7 @@ export function CapturePage() {
         push_to_hub: pushToHub,
         hub_private: true,
       },
-      { onSuccess: (recipe) => setSelectedRecipeId(recipe.id) },
+      { onSuccess: (recipe) => setRecipeChoice(recipe.id) },
     );
   };
 
@@ -161,7 +154,7 @@ export function CapturePage() {
           <h2>选择双臂和相机</h2>
           <label className="field">
             <span>硬件配置</span>
-            <select value={profileId} onChange={(event) => setProfileId(event.target.value)}>
+            <select value={profileId} onChange={(event) => { setProfileChoice(event.target.value); setCameraIds([]); setRecipeChoice(""); setPreviewId(undefined); setConfirmed(false); }}>
               <option value="">请选择</option>
               {profiles.data?.items.map((profile) => <option key={profile.id} value={profile.id}>{profile.name}</option>)}
             </select>
@@ -191,7 +184,7 @@ export function CapturePage() {
             <label className="field field-wide"><span>单一任务描述</span><textarea value={task} onChange={(event) => setTask(event.target.value)} rows={3} required /></label>
             <label className="field"><span>本次 episode 数</span><input type="number" min={1} max={1000} value={episodeCount} onChange={(event) => setEpisodeCount(Number(event.target.value))} /></label>
             <label className="field"><span>每段录制秒数</span><input type="number" min={2} max={3600} value={episodeDuration} onChange={(event) => setEpisodeDuration(Number(event.target.value))} /></label>
-            <label className="field"><span>场景复位秒数</span><input type="number" min={0} max={600} value={resetDuration} onChange={(event) => setResetDuration(Number(event.target.value))} /></label>
+            <label className="field"><span>复位参考秒数</span><input type="number" min={0} max={600} value={resetDuration} onChange={(event) => setResetDuration(Number(event.target.value))} /><small>每段结束后仍由你按空格开始下一段，不会自动开录。</small></label>
             <label className="field"><span>采集帧率</span><select value={fps} onChange={(event) => setFps(Number(event.target.value) as 15 | 20 | 30 | 60)}><option value={15}>15 FPS</option><option value={20}>20 FPS</option><option value={30}>30 FPS</option><option value={60}>60 FPS</option></select></label>
           </div>
           <label className={`simple-check ${pushToHub ? "checked" : ""}`}><input type="checkbox" checked={pushToHub} onChange={(event) => setPushToHub(event.target.checked)} /><Cloud size={17} /><span><strong>采集完成后上传 Hugging Face</strong><small>默认关闭；开启后使用本机凭据并创建私有数据集。</small></span></label>
@@ -206,7 +199,7 @@ export function CapturePage() {
         <div>
           <span className="section-kicker">启动前确认</span>
           <h2>选择配方和写入方式</h2>
-          <label className="field"><span>已保存配方</span><select value={selectedRecipeId} onChange={(event) => { setSelectedRecipeId(event.target.value); setConfirmed(false); }}><option value="">请选择</option>{recipes.data?.items.map((recipe) => <option key={recipe.id} value={recipe.id}>{recipe.name} · 本次新增 {recipe.episode_count} 段</option>)}</select></label>
+          <label className="field"><span>已保存配方</span><select value={selectedRecipeId} onChange={(event) => { setRecipeChoice(event.target.value); setConfirmed(false); }}><option value="">请选择</option>{recipes.data?.items.map((recipe) => <option key={recipe.id} value={recipe.id}>{recipe.name} · 本次新增 {recipe.episode_count} 段</option>)}</select></label>
           <div className="capture-mode-grid">
             <label className={mode === "new" ? "selected" : ""}><input type="radio" checked={mode === "new"} onChange={() => setMode("new")} /><Database size={18} /><span><strong>新建数据集</strong><small>从 episode 0 开始。</small></span></label>
             <label className={mode === "resume" ? "selected" : ""}><input type="radio" checked={mode === "resume"} onChange={() => setMode("resume")} /><ArrowRight size={18} /><span><strong>恢复并追加</strong><small>保留原数据，本次再新增配方中的数量。</small></span></label>

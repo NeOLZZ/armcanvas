@@ -17,6 +17,7 @@ from armcanvas.cameras.preview import CameraPreviewService
 from armcanvas.datasets.index import DatasetIndex
 from armcanvas.datasets.inspection import DatasetInspectionService
 from armcanvas.domain.jobs import TERMINAL_JOB_STATES, JobNotFoundError
+from armcanvas.hardware.calibration_store import CalibrationStore
 from armcanvas.inference.index import InferenceIndex
 from armcanvas.jobs.runner import JobCoordinator
 from armcanvas.paths import AppPaths
@@ -40,6 +41,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     paths.ensure()
     repository = JobRepository(database, JobLogStore(paths.logs / "jobs"))
     hardware_repository = HardwareProfileRepository(database)
+    calibration_store = CalibrationStore(paths)
     camera_repository = CameraConfigRepository(database)
     capture_repository = CaptureRecipeRepository(database)
     training_repository = TrainingRecipeRepository(database)
@@ -52,6 +54,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         await asyncio.to_thread(database.initialize)
+        profiles = await asyncio.to_thread(hardware_repository.list)
+        await asyncio.to_thread(
+            calibration_store.reconcile_profiles,
+            profiles,
+            hardware_repository.equivalent_profiles,
+        )
         active_jobs = await asyncio.to_thread(repository.list_jobs, limit=200)
         active_jobs = [
             job
@@ -128,6 +136,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.database = database
     app.state.repository = repository
     app.state.hardware_repository = hardware_repository
+    app.state.calibration_store = calibration_store
     app.state.camera_repository = camera_repository
     app.state.capture_repository = capture_repository
     app.state.training_repository = training_repository

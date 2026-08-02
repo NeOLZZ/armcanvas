@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import threading
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
@@ -32,10 +33,40 @@ def _profile(client: TestClient) -> dict[str, object]:
     ).json()
 
 
-def test_real_hardware_jobs_still_require_page_confirmation(app_client: TestClient) -> None:
+def _write_calibration(
+    client: TestClient, profile_id: str, role: str = "leader"
+) -> Path:
+    store = client.app.state.calibration_store
+    path = store.path_for(profile_id, role)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    payload = {
+        motor: {
+            "id": index,
+            "drive_mode": 0,
+            "homing_offset": 0,
+            "range_min": 0 if motor == "wrist_roll" else 500,
+            "range_max": 4095 if motor == "wrist_roll" else 3500,
+        }
+        for index, motor in enumerate(
+            (
+                "shoulder_pan",
+                "shoulder_lift",
+                "elbow_flex",
+                "wrist_flex",
+                "wrist_roll",
+                "gripper",
+            ),
+            start=1,
+        )
+    }
+    path.write_text(json.dumps(payload), encoding="utf-8")
+    return path
+
+
+def test_motor_setup_still_requires_page_confirmation(app_client: TestClient) -> None:
     profile = _profile(app_client)
     response = app_client.post(
-        "/api/v1/hardware/jobs/calibrate",
+        "/api/v1/hardware/jobs/setup-motors",
         json={"profile_id": profile["id"], "role": "leader", "confirm_safety": False},
     )
 
@@ -112,6 +143,23 @@ def test_numeric_calibration_counts_as_the_role_calibration_checkpoint(
     repository.transition(job["id"], "finalizing", message="收尾")
     repository.transition(job["id"], "succeeded", message="完成", progress=100)
     repository.release_resources(job["id"])
+    _write_calibration(app_client, str(profile["id"]))
+
+    retry = repository.create_job(
+        kind="so101_numeric_calibrate",
+        title="Leader 数值辅助校准重试",
+        resource_keys=("serial:/dev/ttyACM0",),
+        parameters={
+            "profile_id": profile["id"],
+            "role": "leader",
+            "hardware_access": True,
+            "interactive": True,
+        },
+    )
+    repository.transition(retry["id"], "preparing", message="准备")
+    repository.transition(retry["id"], "running", message="运行")
+    repository.transition(retry["id"], "failed", message="重试失败")
+    repository.release_resources(retry["id"])
 
     progress = app_client.get(f"/api/v1/hardware/profiles/{profile['id']}/progress").json()
     leader = next(
@@ -121,7 +169,8 @@ def test_numeric_calibration_counts_as_the_role_calibration_checkpoint(
     )
 
     assert leader["completed"] is True
-    assert leader["latest_job"]["kind"] == "so101_numeric_calibrate"
+    assert leader["calibration_file"]["role"] == "leader"
+    assert leader["latest_job"]["state"] == "failed"
 
 
 def test_numeric_calibration_reference_and_endpoint_commands_reach_worker(

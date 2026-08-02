@@ -5,6 +5,7 @@ from fastapi import Request
 from armcanvas.cameras.preview import CameraPreviewService
 from armcanvas.datasets.index import DatasetIndex
 from armcanvas.datasets.inspection import DatasetInspectionService
+from armcanvas.hardware.calibration_store import CalibrationStore
 from armcanvas.inference.index import InferenceIndex
 from armcanvas.jobs.runner import JobCoordinator
 from armcanvas.persistence.camera_repository import CameraConfigRepository
@@ -26,6 +27,10 @@ def get_coordinator(request: Request) -> JobCoordinator:
 
 def get_hardware_repository(request: Request) -> HardwareProfileRepository:
     return request.app.state.hardware_repository
+
+
+def get_calibration_store(request: Request) -> CalibrationStore:
+    return request.app.state.calibration_store
 
 
 def get_camera_repository(request: Request) -> CameraConfigRepository:

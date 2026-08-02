@@ -6,10 +6,10 @@
 ## 决策
 
 ArmCanvas 使用自己的受监管 Python 工作进程调用 LeRobot v0.6.0 的 `record_loop`、
-`LeRobotDataset.create/resume` 和兼容性检查。浏览器只能发送枚举动作：提前完成、丢弃重录、
-正常停止。工作进程通过结构化 stdout 事件反馈倒计时、录制、保存、复位、finalize 和上传状态。
+`LeRobotDataset.create/resume` 和兼容性检查。浏览器只能发送枚举动作：开始 Episode、结束并保存、
+丢弃重录、正常停止。空格键只是当前采集页内对开始/结束枚举动作的快捷映射，不会注册全局热键。工作进程通过结构化 stdout 事件反馈等待、倒计时、录制、保存、复位、finalize 和上传状态。
 
-不向桌面注入方向键或 Escape，也不依赖前端窗口拥有系统键盘焦点。停止和异常时，当前未保存
+不向桌面注入方向键或 Escape；快捷键仅在当前页面获得焦点且输入控件未聚焦时生效。停止和异常时，当前未保存
 episode 会调用 `clear_episode_buffer()`，已保存 episode 才进入 manifest 的计数。
 
 ## 原因

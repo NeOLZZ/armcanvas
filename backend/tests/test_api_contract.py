@@ -27,10 +27,10 @@ def test_health_system_info_and_openapi_contract(app_client: TestClient) -> None
         "/api/v1/jobs/{job_id}/cancel",
         "/api/v1/hardware/serial",
         "/api/v1/hardware/profiles",
+        "/api/v1/hardware/profiles/{profile_id}/rename",
         "/api/v1/hardware/profiles/{profile_id}/preflight",
         "/api/v1/hardware/profiles/{profile_id}/progress",
         "/api/v1/hardware/jobs/setup-motors",
-        "/api/v1/hardware/jobs/calibrate",
         "/api/v1/hardware/jobs/numeric-calibration",
         "/api/v1/hardware/jobs/teleoperate",
         "/api/v1/jobs/{job_id}/input",
@@ -51,6 +51,7 @@ def test_health_system_info_and_openapi_contract(app_client: TestClient) -> None
     }
     assert required_paths <= schema["paths"].keys()
     assert "/api/v1/jobs/mock" not in schema["paths"]
+    assert "/api/v1/hardware/jobs/calibrate" not in schema["paths"]
     assert "JobRead" in schema["components"]["schemas"]
 
 

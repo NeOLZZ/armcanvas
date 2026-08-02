@@ -150,6 +150,7 @@ export function useSendJobInput() {
       action:
         | "continue"
         | "recalibrate"
+        | "begin_episode"
         | "finish_episode"
         | "discard_episode"
         | "stop_session"
@@ -189,6 +190,18 @@ export function useCreateHardwareProfile() {
   });
 }
 
+export function useRenameHardwareProfile() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ profileId, name }: { profileId: string; name: string }) =>
+      api.renameHardwareProfile(profileId, name),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.profiles });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.dashboard });
+    },
+  });
+}
+
 export function useHardwarePreflight(profileId?: string) {
   return useQuery({
     queryKey: queryKeys.preflight(profileId ?? ""),
@@ -211,21 +224,12 @@ export function useStartHardwareJob() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (input: {
-      operation: "setup" | "calibrate" | "teleoperate";
+      operation: "setup" | "teleoperate";
       profileId: string;
       role?: "leader" | "follower";
-      confirmMotorsInitialized?: boolean;
     }) => {
       if (input.operation === "setup") {
         return api.startMotorSetup(input.profileId, input.role!, true);
-      }
-      if (input.operation === "calibrate") {
-        return api.startCalibration(
-          input.profileId,
-          input.role!,
-          true,
-          input.confirmMotorsInitialized,
-        );
       }
       return api.startTeleoperation(input.profileId, true);
     },

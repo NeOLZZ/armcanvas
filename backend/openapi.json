@@ -898,6 +898,78 @@
         }
       }
     },
+    "/api/v1/hardware/profiles/{profile_id}/rename": {
+      "post": {
+        "tags": [
+          "硬件设置"
+        ],
+        "summary": "Rename Hardware Profile",
+        "operationId": "rename_hardware_profile_api_v1_hardware_profiles__profile_id__rename_post",
+        "parameters": [
+          {
+            "name": "profile_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Profile Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HardwareProfileRename"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HardwareProfileRead"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "资源不存在",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "资源正忙",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/hardware/profiles/{profile_id}/preflight": {
       "get": {
         "tags": [
@@ -1029,67 +1101,6 @@
         ],
         "summary": "Start Motor Setup",
         "operationId": "start_motor_setup_api_v1_hardware_jobs_setup_motors_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/HardwareJobStart"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/JobRead"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "资源不存在",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "资源正忙",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "请求校验失败",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/hardware/jobs/calibrate": {
-      "post": {
-        "tags": [
-          "校准"
-        ],
-        "summary": "Start Calibration",
-        "operationId": "start_calibration_api_v1_hardware_jobs_calibrate_post",
         "requestBody": {
           "content": {
             "application/json": {
@@ -3724,6 +3735,44 @@
         ],
         "title": "AppPathRead"
       },
+      "CalibrationFileRead": {
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "leader",
+              "follower"
+            ],
+            "title": "Role"
+          },
+          "saved_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Saved At"
+          },
+          "source_profile_id": {
+            "type": "string",
+            "title": "Source Profile Id"
+          },
+          "checksum_sha256": {
+            "type": "string",
+            "title": "Checksum Sha256"
+          },
+          "recovered_from_equivalent_profile": {
+            "type": "boolean",
+            "title": "Recovered From Equivalent Profile"
+          }
+        },
+        "type": "object",
+        "required": [
+          "role",
+          "saved_at",
+          "source_profile_id",
+          "checksum_sha256",
+          "recovered_from_equivalent_profile"
+        ],
+        "title": "CalibrationFileRead"
+      },
       "CameraBackendRead": {
         "properties": {
           "id": {
@@ -5370,6 +5419,16 @@
                 "type": "null"
               }
             ]
+          },
+          "calibration_file": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CalibrationFileRead"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -5387,6 +5446,7 @@
             "enum": [
               "continue",
               "recalibrate",
+              "begin_episode",
               "finish_episode",
               "discard_episode",
               "stop_session",
@@ -5669,6 +5729,18 @@
             "type": "string",
             "format": "date-time",
             "title": "Updated At"
+          },
+          "reused": {
+            "type": "boolean",
+            "title": "Reused",
+            "default": false
+          },
+          "equivalent_profile_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Equivalent Profile Ids"
           }
         },
         "type": "object",
@@ -5682,6 +5754,21 @@
           "updated_at"
         ],
         "title": "HardwareProfileRead"
+      },
+      "HardwareProfileRename": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "HardwareProfileRename"
       },
       "HardwareProgressResponse": {
         "properties": {
